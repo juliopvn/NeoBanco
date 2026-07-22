@@ -1,0 +1,183 @@
+# ============================================================================
+# REFERENCIA — NO SE EJECUTA
+#
+# Este es el .gitlab-ci.yml del proyecto ya terminado. Se entrega como .txt
+# a proposito: GitLab solo ejecuta un fichero llamado exactamente
+# '.gitlab-ci.yml' en la raiz del repositorio, asi que con este nombre queda
+# inerte y tu fork no despliega nada hasta que tu decidas.
+#
+# Uselo para comparar contra el suyo cuando llegue a los prompts 7 a 12.
+# Copiarlo tal cual y renombrarlo se nota: le faltaran las decisiones que
+# hay detras de cada bloque, que es lo que se evalua.
+# ============================================================================
+
+# CI/CD de banca2 sobre la plataforma de codecrypto.
+#
+# banca2 usa MongoDB y SMTP. NO usa Postgres ni RustFS, así que no se incluyen
+# sus provisiones: aprovisionarlos crearía recursos que ningún código toca.
+# (RustFS volverá cuando se implementen los justificantes PDF — ARQ.md §4.7.)
+#
+# Mailpit sí se incluye aunque el deploy inyecte SMTP_* de todas formas: su job
+# comprueba que el SMTP responde ANTES de desplegar, y en esta aplicación el
+# magic link es la única forma de entrar. Sin correo, nadie inicia sesión.
+include:
+  - project: 'internos/templates-cicd'
+    ref: main
+    file:
+      - 'templates/provision-mongo.yml'
+      - 'templates/provision-mailpit.yml'
+      - 'templates/build-deploy.yml'
+
+# Los stages (provision, build, deploy) los declara `base.yml`. Este fichero ya
+# no declara ninguno propio: hacerlo tendría precedencia y obligaría a repetir
+# los tres.
+
+stages:
+  - verificar
+  - provision
+  - build
+  - deploy
+
+# ---------------------------------------------------------------------------
+# Entornos por rama: staging y prod. `main` NO despliega.
+#
+#   staging  -> https://jviejo-banca2-staging.alumnos.codecrypto.academy
+#   prod     -> https://jviejo-banca2-prod.alumnos.codecrypto.academy
+#
+# Cada uno es un entorno COMPLETO e independiente: contenedor propio, URL
+# propia y BASE DE DATOS PROPIA. Poder probar una migración o un borrado
+# masivo en staging sin tocar los datos de prod es justamente para lo que
+# sirve tener dos.
+#
+# `main` queda como rama de integración: se verifica pero no llega a ningún
+# servidor. A prod se llega haciendo merge de main a prod.
+#
+# CUIDADO: borrar una rama NO elimina su contenedor ni su base. Hay que
+# pararlo a mano en la VM. Por eso la lista es explícita y no `/.*/`.
+# ---------------------------------------------------------------------------
+variables:
+  RAMAS_DESPLEGABLES: '/^(staging|prod)$/'
+
+# ---------------------------------------------------------------------------
+# Verificación en los runners `cloudrun`.
+#
+# Son executor *shell*: ignoran `image:` y no admiten `services:`, así que no
+# hay forma de levantar un contenedor de MongoDB. En su lugar se usa
+# `mongodb-memory-server`, que arranca un `mongod` en proceso. Tiene que ser un
+# replica set aunque sea de un nodo: toda operación con saldo va en una
+# transacción y eso un standalone no lo admite.
+#
+# El anfitrión es Ubuntu 24.04 con node y npm ya instalados (comprobado), así
+# que no hace falta `image:` ni instalar nada del sistema.
+#
+# Medido en el runner: 52 s en total — npm ci 21 s (incluye la descarga del
+# binario de mongod), lint 3 s, typecheck 5 s y los 221 tests 14 s, con el
+# replica set listo en 0,2 s.
+# ---------------------------------------------------------------------------
+verificar:
+  stage: verificar
+  tags: [cloudrun]
+  needs: []
+
+  variables:
+    MONGO_EN_MEMORIA: '1'
+    # Ubuntu 24.04 (noble) aún no tiene binarios propios de MongoDB 7.
+    MONGOMS_DISTRO: 'ubuntu-22.04'
+    MONGOMS_DOWNLOAD_DIR: '$CI_PROJECT_DIR/.cache/mongodb-binaries'
+
+  # Sin esto son ~100 MB de descarga en cada pipeline: el runner es efímero.
+  cache:
+    key: mongo-binarios-v1
+    paths:
+      - .cache/mongodb-binaries
+
+  script:
+    - 'echo "--- entorno ---"; node --version; npm --version'
+    - time npm ci
+    - time npm run lint
+    - time npm run typecheck
+    - time npm test
+
+  # Los e2e no entran: necesitan la app servida y un Mailpit real. Se ejecutan
+  # en local con `npm run test:e2e` (ver README).
+  #
+  # En `main`, en las ramas que despliegan y en las peticiones de fusión.
+  #
+  # NO en todas las ramas: se probó y saturaba la cola. Los runners de Cloud
+  # Run viven unos 85 s, así que una verificación por cada rama de trabajo
+  # dejaba los pipelines en `pending`.
+  #
+  # Sí se mantiene en staging y prod aunque partan de `main`, y no por
+  # duplicar trabajo:
+  #
+  #   · No cuesta tiempo. `verificar` y `build` arrancan a la vez y verificar
+  #     siempre termina antes: 52 s frente a 66-90 s. Quitarlo no adelanta el
+  #     despliegue ni un segundo.
+  #   · Nada obliga a que staging y prod vengan de `main`. Es una convención,
+  #     no una regla: un push directo o un force-push a `prod` desplegaría a
+  #     producción sin comprobar nada.
+  #   · Es el gate del deploy. `deploy` declara `needs: [verificar, ...]`; si
+  #     el job no existe en ese pipeline habría que marcarlo `optional`, y
+  #     entonces el despliegue deja de estar bloqueado por nada.
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ $RAMAS_DESPLEGABLES'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+# ---------------------------------------------------------------------------
+# Todo el pipeline en los runners `cloudrun`.
+#
+# El reparto original de la plataforma manda `provision_*` y `deploy` al runner
+# Docker de la VM (`vps-dind-shared`), pero ese runner está en estado `stale`:
+# los jobs se quedaban en `pending` indefinidamente.
+#
+# Para poder etiquetarlos `cloudrun` hubo que arreglar antes las plantillas:
+# `.provision_ssh` instalaba curl/jq/openssh con `apk`, y un executor shell
+# ignora el `image: alpine` y corre sobre el anfitrión, que es Ubuntu. El
+# anfitrión ya trae esas utilidades, así que `internos/templates-cicd` pasó a
+# comprobar antes de instalar (anchor `.asegurar_utilidades`).
+#
+# OJO: aquí solo se sobrescribe `tags`. NO usar `extends` — `extends` es una
+# clave como otra cualquiera, así que la definición local sustituiría a la de
+# la plantilla y los jobs perderían su `extends: .provision_ssh`, es decir,
+# todo el before_script que monta el agente SSH y los known_hosts.
+#
+# Cuando `vps-dind-shared` vuelva, basta con retirar estos cuatro bloques.
+# ---------------------------------------------------------------------------
+provision_mongo:
+  tags: [cloudrun]
+
+provision_mailpit:
+  tags: [cloudrun]
+
+deploy:
+  tags: [cloudrun]
+  # NADA llega al servidor sin pasar lint, typecheck y los 221 tests.
+  #
+  # El gate va en `deploy` y no en `build` a propósito: el build corre en
+  # runners efímeros que hay que despertar, y encadenarlo tras los tests
+  # arriesga que se duerman antes de empezar. Así el build aprovecha el runner
+  # despierto, pero el artefacto solo se despliega si la verificación pasó.
+  needs:
+    - job: verificar
+    - job: build
+      artifacts: true
+    - job: provision_mongo
+      optional: true
+    - job: provision_mailpit
+      optional: true
+
+# `wake_cloudrun_runners` avisa al dispatcher para que arranque más runners
+# efímeros. Su diseño lo sitúa en el runner de la VM; estando este caído, se
+# etiqueta `cloudrun` como mejor esfuerzo: si ya hay un runner despierto,
+# levanta los demás; si no hay ninguno, no habría podido ejecutarse de todas
+# formas.
+wake_cloudrun_runners:
+  tags: [cloudrun]
+  # La plantilla pide instanciarlo con el número de jobs `cloudrun` del
+  # pipeline. Aquí son 5: verificar, provision_mongo, provision_mailpit, build
+  # y deploy. Estaba sin poner, así que se quedaba en el valor por defecto (1)
+  # y los cuatro restantes esperaban a que un runner se liberase — con runners
+  # que viven ~85 s, la cola no drenaba.
+  variables:
+    WAKE_RUNNERS: '5'

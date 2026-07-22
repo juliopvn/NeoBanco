@@ -29,15 +29,23 @@ Con este proyecto el alumno aprende:
 |---|---|
 | `IDEAS.md` | Los requisitos de partida: funcionalidad, arquitectura y modelo de datos |
 | `IDEAS2.md` | Una segunda tanda de requisitos, que llega **cuando el proyecto ya está hecho** |
-| `PROMPT.md` | La secuencia de prompts, en orden |
+| `PROMPT.md` | La secuencia de **14 prompts**, en orden, con notas sobre las trampas de cada uno |
+| `gitlab-ci.yml.txt` | El fichero de despliegue del proyecto terminado, **como referencia** |
 
 **No hay código.** Eso es lo que tienes que producir.
+
+`gitlab-ci.yml.txt` va con esa extensión a propósito: GitLab solo ejecuta un
+fichero llamado exactamente `.gitlab-ci.yml` en la raíz, así que este queda
+inerte y tu fork no despliega nada hasta que tú lo decidas. Úsalo para comparar
+contra el tuyo cuando llegues a los prompts 7 a 12.
 
 ## 🚀 Cómo trabajar
 
 1. Haz **fork** de este repositorio a tu espacio personal y clónalo.
 2. Abre tu asistente de IA en la carpeta del proyecto.
-3. Ejecuta los prompts de `PROMPT.md` **en orden**, uno a uno.
+3. Ejecuta los prompts de `PROMPT.md` **en orden**, uno a uno. Son 14: los seis
+   primeros construyen el proyecto y lo someten a una revisión crítica; el
+   resto lo despliegan y lo arreglan contra un entorno real.
 4. Tras cada prompt, **revisa lo que ha hecho antes de seguir**. Este es el
    trabajo de verdad; el resto lo escribe la máquina.
 
