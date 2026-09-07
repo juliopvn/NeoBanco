@@ -91,3 +91,13 @@ y comprueba que falla.
 El repositorio con el proyecto terminado, desplegado, y con la retrospectiva del
 prompt 5. Se valora tanto lo que funciona como que **hayas dejado escrito con
 honestidad lo que no** — qué quedó pendiente, qué se rompió y por qué.
+
+<!-- BEGIN cc:que-se-valora -->
+## 📋 Qué se valora
+
+¡Hola! Para que tengas claro qué miramos al corregir tu proyecto del Neobanco, te cuento en qué nos fijamos:
+
+Lo que más pesa es que tu Neobanco funcione como se espera y cumpla con todo lo que te pedimos en el enunciado. También es importante que tu código esté bien organizado y sea de calidad, y que tu vídeo demo sea claro y muestre bien tu trabajo. Por último, aunque con un peso menor, valoramos que expliques tus decisiones y que tu documentación sea útil.
+
+Recuerda que el enunciado es la guía principal, y no te preocupes, no te penalizaremos por cosas que no se pidan explícitamente en él.
+<!-- END cc:que-se-valora -->
