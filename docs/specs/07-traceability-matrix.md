@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.5 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.5 (aprobado)
+> **Versión:** 0.6 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.6 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -152,7 +152,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.4. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.5. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -192,3 +192,10 @@ Solo lo ejecutado y en verde a cierre de A.4. Un requisito aparece como **parcia
 | FR-026 | `tests/integration/cuentas.test.ts` (destino cerrado revierte el cargo) | A.4 | ✅ |
 | FR-027 | `tests/integration/cuentas.test.ts` (5 transferencias concurrentes de 3000 sobre 10000) | A.4 | ✅ |
 | FR-028 | `tests/integration/cuentas.test.ts` (invariante saldo == Σ movimientos al final) | A.4 | ✅ |
+| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada e importes inválidos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5 | parcial: la creación real de la sesión de Checkout no se ha probado contra Stripe (sin claves en local) |
+| FR-031 | `tests/integration/stripe.test.ts` (abono con movimiento `deposito`, pagos asíncronos), `tests/e2e/depositos.spec.ts` (webhook firmado contra la ruta) | A.5 | ✅ |
+| FR-032 | `tests/integration/stripe.test.ts` (3 entregas seguidas, 8 simultáneas, completed + async, caída entre abono y marca), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
+| FR-033 | `tests/integration/stripe.test.ts` (cuerpo alterado, otro secreto, firma ausente o vacía, firma antigua), `tests/e2e/depositos.spec.ts` (400) | A.5 | ✅ |
+| FR-034 | `tests/integration/stripe.test.ts` (3000 de 10000 → 7000, tipo `retirada`), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
+| FR-035 | `tests/integration/stripe.test.ts` (10000 sí, 10001 no), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
+| FR-036 | `tests/integration/stripe.test.ts` (2 × 6000 simultáneas; 10 × 3000) | A.5 | ✅ |
