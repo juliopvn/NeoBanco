@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.3 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.3 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -149,3 +149,36 @@ KPI-01 ← NFR-004, FR-028 · KPI-02 ← FR-001..094 · KPI-03 ← criterios E2E
 | REG | 2 | 2 | 0 | 0 |
 | OPS | 6 | 5 | 0 (OPS-006 no definido, fuera de alcance) | 0 |
 Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
+
+## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
+
+Solo lo ejecutado y en verde a cierre de A.3. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+
+| Req | Test(s) | Fase | Cobertura |
+|---|---|---|---|
+| FR-010 | `src/domain/domain.test.ts` (IBAN ES), `tests/integration/esquema.test.ts` (IBAN único) | A.2 | parcial (falta alta por UI/API, A.4) |
+| FR-014 | `tests/integration/ledger.test.ts` (operar cuenta cerrada) | A.2 | parcial (el rechazo; falta cierre de cuenta, A.4) |
+| FR-020 | `src/domain/domain.test.ts`, `tests/integration/ledger.test.ts` | A.2 | ✅ |
+| FR-021 | `tests/integration/ledger.test.ts` (idempotencia secuencial, paralela y con conflicto) | A.2 | ✅ |
+| FR-026 | `tests/integration/ledger.test.ts` (abono a cuenta inexistente o cerrada revierte el cargo) | A.2 | ✅ a nivel de libro |
+| FR-027 | `ledger.test.ts`, `esquema.test.ts` (`$jsonSchema`), `domain.test.ts` | A.2 | ✅ |
+| FR-036 | `tests/integration/ledger.test.ts` (20 × 3000 sobre 10000; 2 × 6000) | A.2 | ✅ a nivel de libro |
+| FR-090 | `esquema.test.ts` (auditoría), `domain.test.ts` | A.2 | ✅ |
+| FR-091 | `tests/integration/esquema.test.ts` (integridad referencial) | A.2 | ✅ |
+| NFR-001 | `src/domain/domain.test.ts`, `ledger.test.ts` (decimales y cero), `esquema.test.ts` | A.2 | ✅ |
+| NFR-002 | `tests/integration/ledger.test.ts`, `servicios.test.ts` (rollback de Mongo) | A.1–A.2 | ✅ |
+| NFR-003 | `tests/integration/ledger.test.ts` | A.2 | ✅ |
+| NFR-004 | `tests/integration/ledger.test.ts` (300 operaciones aleatorias y verificador) | A.2 | ✅ |
+| NFR-008 | `src/infrastructure/config.test.ts` | A.1 | ✅ |
+| NFR-013 | regla ESLint de `src/domain` + `domain.test.ts` sin I/O | A.1–A.2 | ✅ |
+| NFR-009 | — (implementado en `src/infrastructure/mongo.ts`, sin test propio) | A.1 | ⏳ sin test |
+| FR-001 | `tests/integration/auth.test.ts` (email en Mailpit; inexistente sin envío), `tests/e2e/auth.spec.ts` (flujo completo) | A.3 | ✅ |
+| FR-002 | `tests/integration/auth.test.ts` (en base solo el hash) | A.3 | ✅ |
+| FR-003 | `src/domain/auth.test.ts` (14/15/16 min), `tests/integration/auth.test.ts` | A.3 | ✅ |
+| FR-004 | `tests/integration/auth.test.ts` (reutilización y 10 canjes simultáneos), `tests/e2e/auth.spec.ts` | A.3 | ✅ |
+| FR-005 | `src/domain/auth.test.ts`, `src/infrastructure/session.test.ts` (7 d, firma), `tests/e2e/auth.spec.ts` (httpOnly, SameSite=Lax) | A.3 | ✅ |
+| FR-006 | `tests/integration/auth.test.ts` (sexta solicitud), `tests/e2e/auth.spec.ts` (429) | A.3 | ✅ |
+| FR-007 | — | A.10 | ⏳ sin test (seed) |
+| FR-008 | `tests/integration/auth.test.ts` (`loadOwnedAccount`) | A.3 | parcial (solo a nivel de servicio; HTTP en A.4) |
+| FR-009 | `tests/e2e/auth.spec.ts` (401 sin sesión, redirección a `/login`, cookie manipulada) | A.3 | parcial (aún no hay server actions ni rutas por rol) |
+| NFR-006 | los mismos que FR-006 | A.3 | ✅ |
