@@ -1,6 +1,6 @@
 # AGENTS.md — NeoBanco
 
-> **Versión:** 0.1 · **Estado:** Borrador (fase A.1) · **Firma:** ⏳ PENDIENTE (JCPVN)
+> **Versión:** 0.1 · **Estado:** Aprobado (fase A.1) · **Firma:** JCPVN · 2026-12-15 · v0.1 (aprobado)
 
 Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs aprobadas en `docs/specs/` (gate firmado v0.1). Contexto completo: `PROMPT_NeoBanco.md`.
 
