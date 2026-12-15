@@ -1,6 +1,6 @@
 # 01 — Requisitos de NeoBanco
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 > **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT; E2 = decisiones de JCPVN del 2026-12-15 sobre pendientes y conflictos).
 > **Regla:** nada fuera de estas fuentes entra como hecho. ⏳ = pendiente de decisión humana; ⚠️ = conflicto.
 > La IA redacta; **la validación, confirmación y firma son humanas**.
@@ -114,6 +114,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | FR-047 | El sistema debe rechazar una compra que supere el límite. | M | I |
 | FR-048 | El sistema debe rechazar una compra de débito sin saldo suficiente. | M | P A.6 |
 | FR-049 | El usuario debe ver los movimientos de tarjeta tanto de débito como de crédito. | M | I2 |
+| FR-095 | El usuario debe poder cancelar una tarjeta propia; una tarjeta de crédito con crédito dispuesto pendiente no puede cancelarse hasta liquidarlo (v0.7; necesario para BR-02 y el estado `activa→cancelada`). | M | E2/A.6, P §3 |
 
 ### 3.6 Domiciliaciones (F4)
 | ID | Requisito | Prior. | Fuente |
