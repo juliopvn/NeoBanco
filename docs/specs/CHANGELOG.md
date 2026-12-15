@@ -2,6 +2,17 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.3 — 2026-12-15 · Ajustes tras A.2 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| `estado` de usuario descartado | 03-specs/02-structural-spec.md (v0.1 → v0.3) | Se quita `estado` de la colección `usuario`: ningún FR lo define ni lo usa. Si se necesita bloqueo de usuarios, será un FR nuevo. |
+| Cobertura por tests | 07-traceability-matrix.md (v0.2 → v0.3) | Nueva §8 con requisitos → tests de A.1, A.2 y A.3. No se tocan las demás tablas. Marca NFR-009 como sin test. |
+| Bloque de Next.js aceptado | AGENTS.md (v0.1 → v0.2) | Se versiona el bloque `nextjs-agent-rules` y `nextjs-agent-upgrade` que `next dev` añade automáticamente. Texto generado por Next, sin edición manual. |
+
+Sin requisitos nuevos: FR 74, NFR 18, REG 2, OPS 6.
+
 ## v0.2 — 2026-12-15 · Cierre de pendientes y conflictos (E2) · Firmado JCPVN 2026-12-15
 Decisiones de JCPVN, aplicadas de forma quirúrgica (solo las líneas afectadas; sin rehacer documentos):
 
