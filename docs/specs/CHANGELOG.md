@@ -2,6 +2,15 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.5 — 2026-12-15 · Ajustes de A.4 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Destino de la transferencia | 03-specs/01-functional-spec.md (v0.4 → v0.5) | `POST /api/transferencias` recibe `ibanDestino`: IBAN de NeoBanco ⇒ interna; otro IBAN ES válido ⇒ externa simulada. Se documenta el cuerpo y que la respuesta solo incluye el movimiento del origen. |
+| Tamaño máximo de página | 03-specs/01-functional-spec.md | Máximo 100, marcado [SUPUESTO]. |
+| Cobertura por tests de A.4 | 07-traceability-matrix.md (v0.4 → v0.5) | §8: FR-011–013, 022–028 y cierre de FR-008, FR-010, FR-014. |
+
 ## v0.4 — 2026-12-15 · Cierre de pendientes tras A.3 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
