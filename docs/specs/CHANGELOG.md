@@ -2,6 +2,18 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.4 — 2026-12-15 · Cierre de pendientes tras A.3 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| NFR-009 con test | 07-traceability-matrix.md (§8) | NFR-009 pasa de «sin test» a ✅ (`mongo-singleton.test.ts`). |
+| FR-079: el admin ve los adjuntos | 02-acceptance-criteria.md (nuevo AC-FR-079-3), 07-traceability-matrix.md (columna AC de FR-079) | AC-FR-079-2 ya excluía al admin del 403/404; ahora hay un escenario explícito. AC 78 → 79. |
+| Límite conocido del rate limit | 02-acceptance-criteria.md (AC-FR-006-1) | Se documenta que el 429 solo aparece para emails registrados. Sin cambios de código. |
+| Token inválido en el enlace | 03-specs/01-functional-spec.md (v0.2 → v0.4) | `GET /api/auth/verify` redirige a `/login?error=token_invalid` cuando el token no es válido (el catálogo `TOKEN_INVALID` 400 queda para uso por API). Sin cambios de código. |
+| Enlace del correo | 02-acceptance-criteria.md (AC-FR-001-1) | `/auth/verify?token=…` → `/api/auth/verify?token=…`, el endpoint que define la spec funcional. Sin cambios de código. |
+| DNI opcional solo para `admin` | 03-specs/02-structural-spec.md (v0.3 → v0.4) | Resuelve el DNI del admin inicial (FR-007): el DNI es obligatorio para `usuario` y opcional para `admin`; el índice único `uq_dni` pasa a parcial. Sin variable de entorno nueva. |
+
 ## v0.3 — 2026-12-15 · Ajustes tras A.2 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
