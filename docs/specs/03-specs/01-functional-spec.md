@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.5 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.5 (aprobado)
+> **Versión:** 0.6 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.6 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -30,6 +30,7 @@
 | IMPERSONATION_READ_ONLY | 403 | Escritura durante impersonación |
 | INVALID_SIGNATURE | 400 | Webhook con firma inválida |
 | IDEMPOTENCY_CONFLICT | 409 | Misma clave con payload distinto |
+| SERVICE_UNAVAILABLE | 503 | Servicio no configurado, p. ej. sin `STRIPE_SECRET_KEY` (v0.6) |
 
 ## 2. Endpoints
 ### Auth
@@ -46,12 +47,12 @@
 | GET | /api/cuentas/{id} | usuario | Detalle + movimientos paginados | FR-012 |
 | POST | /api/cuentas/{id}/cerrar | usuario | Cierra | FR-013, 014 |
 | POST | /api/transferencias | usuario | Cuerpo `{origenId, ibanDestino, importeCents}` y cabecera `Idempotency-Key`. El destino es un IBAN ES válido: si es de una cuenta de NeoBanco la transferencia es interna (cargo + abono con `operacionId`); si no, externa simulada (solo cargo). La respuesta incluye solo el movimiento del origen (v0.5) | FR-020–028 |
-| POST | /api/retiradas | usuario | Retira fondos | FR-034–036 |
+| POST | /api/retiradas | usuario | Cuerpo `{cuentaId, importeCents}` y cabecera `Idempotency-Key`; destino simulado, solo cargo (v0.6) | FR-034–036 |
 ### Depósitos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| POST | /api/depositos | usuario | Crea sesión Stripe Checkout | FR-030 |
-| POST | /api/stripe/webhook | Stripe (firma) | Abona; cuerpo crudo | FR-031–033 |
+| POST | /api/depositos | usuario | Cuerpo `{cuentaId, importeCents}`; crea un `depositoStripe` pendiente y una sesión de Checkout (pago único, EUR) y devuelve `{depositoId, checkoutUrl}`; no cambia el saldo (v0.6) | FR-030 |
+| POST | /api/stripe/webhook | Stripe (firma) | Abona; cuerpo crudo. Abona con `checkout.session.completed` y `checkout.session.async_payment_succeeded` solo si `payment_status` no es `unpaid`; `async_payment_failed` marca el depósito como fallido; otros eventos se ignoran con 200 (v0.6) | FR-031–033 |
 ### Tarjetas
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
