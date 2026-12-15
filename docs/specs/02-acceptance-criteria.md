@@ -1,6 +1,6 @@
 # 02 — Criterios de aceptación
 
-> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
+> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
 > FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
 > Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
 > Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
@@ -43,9 +43,18 @@ Característica: Autenticación por magic link
   Escenario: Cookie de sesión
     Cuando se verifica un token válido
     Entonces la cookie es httpOnly y SameSite=Lax (o Strict)
+  # AC-FR-005-2
+  Esquema del escenario: Caducidad de la sesión
+    Dado una sesión creada hace <dias>
+    Cuando se usa
+    Entonces el resultado es <res>
+    Ejemplos:
+      | dias                | res       |
+      | 6 días 23 h 59 min  | válida    |
+      | 7 días              | rechazada |
   # AC-FR-006-1
   Escenario: Rate limit
-    Cuando se hacen 6 solicitudes seguidas para el mismo email (⏳ umbral 5 por P-05)
+    Cuando se hacen 6 solicitudes seguidas para el mismo email (umbral: 5 por 15 min)
     Entonces la sexta devuelve 429 y no envía email
   # AC-FR-007-1
   Escenario: Seed del admin
@@ -219,6 +228,30 @@ Característica: Tarjetas
     Dado la cuenta A con 500
     Cuando se compra 501 con débito
     Entonces se rechaza y no hay movimientos
+  # AC-FR-044-1
+  Esquema del escenario: Límite diario de débito
+    Dado una tarjeta de débito con límite 5000, gastado hoy 4000 (UTC) y la cuenta A con 10000
+    Cuando compra <imp>
+    Entonces el resultado es <res>
+    Ejemplos:
+      | imp  | res       |
+      | 1000 | aceptado  |
+      | 1001 | rechazado |
+  # AC-FR-044-2
+  Escenario: Nuevo día
+    Dado la misma tarjeta con gastado 5000 el día anterior (UTC)
+    Cuando compra 5000 al día siguiente
+    Entonces se acepta
+  # AC-FR-046-1
+  Escenario: Liquidar crédito
+    Dado una tarjeta de crédito con límite 20000, dispuesto 8000 y la cuenta A con 10000
+    Cuando Ana liquida
+    Entonces A=2000, dispuesto=0 y existe un movimiento de la cuenta por 8000
+  # AC-FR-046-2
+  Escenario: Liquidar sin saldo
+    Dado dispuesto 12000 y la cuenta A con 10000
+    Cuando Ana liquida
+    Entonces se rechaza con INSUFFICIENT_FUNDS y A y dispuesto no cambian
   # AC-FR-049-1
   Escenario: Movimientos visibles
     Dado compras con una tarjeta de débito y otra de crédito
@@ -268,6 +301,11 @@ Característica: Tributos
   Escenario: Justificante
     Cuando se paga un tributo
     Entonces existe un PDF en S3 referenciado por el pago
+  # AC-FR-064-2
+  Escenario: S3 caído al generar el justificante
+    Dado que el almacenamiento S3 no responde
+    Cuando Ana paga 8000 del tributo T desde A (10000)
+    Entonces A=2000, el pago existe sin justificanteKey y al pedir el justificante se regenera y se guarda
   # AC-FR-065-1
   Escenario: Justificante ajeno
     Cuando Bruno pide el justificante de Ana
@@ -305,6 +343,38 @@ Característica: Préstamos
   Escenario: Autoaprobación
     Cuando un usuario (no admin) intenta aprobar su propia solicitud
     Entonces 403
+  # AC-FR-077-1
+  Esquema del escenario: Expiración
+    Dado un préstamo aprobado hace <edad>
+    Cuando Ana intenta aceptarlo
+    Entonces el resultado es <res>
+    Ejemplos:
+      | edad               | res                                  |
+      | 6 días 23 h 59 min | aceptado                             |
+      | 7 días             | rechazado y el estado pasa a expirado |
+      | 8 días             | rechazado y el estado pasa a expirado |
+  # AC-FR-078-1
+  Esquema del escenario: TIN por tipo
+    Cuando Ana consulta una solicitud de tipo <tipo>
+    Entonces ve TIN <tin>
+    Ejemplos:
+      | tipo       | tin  |
+      | personal   | 8 %  |
+      | coche      | 6 %  |
+      | hipoteca   | 3 %  |
+  # AC-FR-078-2
+  Escenario: Cuadro de amortización informativo
+    Dado una solicitud de 100000 céntimos, 12 meses, tipo personal (TIN 8 %)
+    Cuando Ana ve el cuadro
+    Entonces la cuota es 8699 los meses 1 a 11, la del mes 12 es 8697, la suma de cuotas es 104386, el saldo final es 0 y no se crea ningún movimiento
+  # AC-FR-079-1
+  Escenario: Adjuntar documento
+    Cuando Ana adjunta un documento a su solicitud
+    Entonces queda guardado en S3 y referenciado por la solicitud
+  # AC-FR-079-2
+  Escenario: Documento ajeno
+    Cuando un usuario que no es el solicitante ni admin pide el documento
+    Entonces 403/404
 
 Característica: Admin e impersonación
   # AC-FR-080-1
@@ -354,11 +424,7 @@ Característica: Transversales
 ```
 
 ### Sin criterio por información pendiente
-- **FR-044** (límite diario de débito, ⏳ P-01).
-- **FR-046** (liquidación de crédito, ⏳ P-04).
-- **FR-077** (expiración, ⏳ P-03).
-- **FR-078** (TIN, ⏳ P-02).
-- **FR-079** (adjuntos de préstamo, S; criterio diferido hasta decidir su inclusión).
+Ninguno (E2, 2026-12-15): FR-044, 046, 077, 078 y 079 tienen ya su criterio.
 
 ## Parte B — EARS
 
@@ -378,8 +444,8 @@ Característica: Transversales
 | EARS-NFR-011-1 | Ubicuo | El sistema deberá escribir logs JSON con operacionId a stdout. |
 | EARS-NFR-012-1 | Evento | Cuando cambia EMAIL_PROVIDER o la configuración S3, el sistema deberá usar el otro adaptador sin cambios de dominio. |
 | EARS-NFR-013-1 | Ubicuo | El dominio no deberá importar Next.js ni el driver de Mongo. |
-| EARS-NFR-014-1 | Evento | ⏳ Cuando se ejecuta una operación de dinero, el sistema deberá responder con p95 ≤ 500 ms en local. |
-| EARS-NFR-015-1 | Ubicuo | ⏳ La UI deberá cumplir WCAG 2.1 AA. |
+| EARS-NFR-014-1 | Evento | Cuando se ejecuta una operación de dinero, el sistema deberá responder con p95 ≤ 500 ms en local. |
+| EARS-NFR-015-1 | Ubicuo | La UI deberá cumplir WCAG 2.1 AA. |
 | EARS-NFR-016-1 | Ubicuo | La documentación deberá marcar como pendiente todo lo no construido. |
 | EARS-NFR-017-1 | Ubicuo | El repositorio no deberá contener secretos ni emails reales. |
 | EARS-NFR-018-1 | Ubicuo | Los tests deberán crear saldos solo mediante servicios de dominio. |
@@ -387,8 +453,8 @@ Característica: Transversales
 ### B.2 REG
 | ID | Patrón | Criterio |
 |---|---|---|
-| EARS-REG-001-1 | Ubicuo | ⏳ El sistema no deberá recibir ni almacenar datos de tarjeta de pago; Stripe Checkout los gestiona. |
-| EARS-REG-002-1 | Ubicuo | ⏳ El sistema no deberá registrar DNI ni email en logs. |
+| EARS-REG-001-1 | Ubicuo | El sistema no deberá recibir ni almacenar datos de tarjeta de pago; Stripe Checkout los gestiona. |
+| EARS-REG-002-1 | Ubicuo | El sistema no deberá registrar DNI ni email en logs. |
 
 ### B.3 OPS
 | ID | Patrón | Criterio |
