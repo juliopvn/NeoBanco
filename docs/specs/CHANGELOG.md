@@ -1,0 +1,27 @@
+# Registro de cambios de la especificación
+
+> Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
+
+## v0.2 — 2026-12-15 · Cierre de pendientes y conflictos (E2) · Firmado JCPVN 2026-12-15
+Decisiones de JCPVN, aplicadas de forma quirúrgica (solo las líneas afectadas; sin rehacer documentos):
+
+| ID | Decisión | Archivos tocados |
+|---|---|---|
+| P-01 | Límite diario de débito = `limiteCents` de la tarjeta; día en UTC | 01 (FR-044), 02 (AC-FR-044-1/2), 03.1 (BR-04), 03.3 |
+| P-02 | TIN: personal 8 %, coche 6 %, hipoteca 3 %; cuadro francés de cuota constante, informativo | 01 (FR-078), 02 (AC-FR-078-1/2), 03.1 (BR-11), 04-contracts |
+| P-03 | Expiración del préstamo aprobado: edad ≥ 7 días, evaluada al consultar o aceptar | 01 (FR-077), 02 (AC-FR-077-1), 03.1 (BR-10), 03.3, 04-contracts |
+| P-04 | Liquidación de crédito: acción explícita del usuario, cargo del dispuesto (requiere saldo) | 01 (FR-046), 02 (AC-FR-046-1/2), 03.1 (BR-12) |
+| P-05 | Confirmados: 5 solicitudes/15 min (NFR-006), p95 ≤ 500 ms (NFR-014), WCAG 2.1 AA (NFR-015), SLO 99 %, REG-001/002; OPS-006 RPO/RTO fuera de alcance | 01, 02 (EARS), 03.3, 03.4 |
+| P-06 | Importe de tributo libre (lo introduce el usuario) | 01 (FR-061) |
+| C-01..C-04 | Confirmadas las resoluciones propuestas (C-03: staging = Preview con alias fijo) | 01 §7.1, ADR-006, ADR-007 |
+| FR-079 | Adjuntos de préstamo entran en el alcance | 02 (AC-FR-079-1/2) |
+| F-07 | Si falla S3, el pago se mantiene y el justificante se regenera | 01 (FR-064), 02 (AC-FR-064-2), 03.3 |
+| Sesión | 7 días | 01 (FR-005), 02 (AC-FR-005-2), 03.3, ADR-003 |
+| Resiliencia | Timeouts 5 s; sin circuit breaker; carga no definida (uso de demo) | 06, ADR-002 |
+| Migraciones | Sin scripts; índices y `$jsonSchema` idempotentes al arrancar/seed | 03.4 |
+| Zona horaria | UTC | 01 (FR-044, FR-077), 03.3 |
+
+Archivos regenerados por script (solo celdas de estado): `07-traceability-matrix.md`. Gate actualizado en `08`.
+No se añadieron requisitos nuevos: FR 74, NFR 18, REG 2, OPS 6 (sin cambios). Añadidos 11 escenarios BDD (AC 67 → 78). EARS 26.
+
+## v0.1 — 2026-12-14 · Paquete inicial · Firmado JCPVN
