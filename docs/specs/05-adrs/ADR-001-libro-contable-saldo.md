@@ -1,7 +1,7 @@
 # ADR-001 — Saldo como proyección con invariante frente al libro
 
-- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
-- **Fecha:** 2026-12-14 · **Versión:** 0.1
+- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+- **Fecha:** 2026-12-15 · **Versión:** 0.2
 - **Decisores:** JCPVN
 - **Requisitos:** FR-020, FR-027, FR-028, NFR-004
 
@@ -23,4 +23,4 @@ R exige que el saldo sea exactamente la suma de movimientos; E1/Q1–Q3 eligió 
 ## Consecuencias
 - ✅ Lectura rápida y sin negativos por concurrencia.
 - ⚠️ Riesgo de divergencia: mitigado por transacción y test de invariante.
-- ⏳ Estrategia de reconciliación operativa no definida.
+- No hay proceso de reconciliación operativa; la verificación es el test de invariante (alcance de formación).
