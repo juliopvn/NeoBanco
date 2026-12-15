@@ -90,14 +90,19 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     last4: { bsonType: "string", pattern: "^\\d{4}$" },
     limiteCents: cents(1),
     estado: { enum: ["activa", "cancelada"] },
+    version: cents(0),
   }),
-  tarjetaMovimiento: jsonSchema(["tarjeta_id", "importeCents", "concepto", "fecha"], {
-    tarjeta_id: str,
-    importeCents: cents(1),
-    concepto: str,
-    fecha: date,
-    movimiento_id: str,
-  }),
+  tarjetaMovimiento: jsonSchema(
+    ["tarjeta_id", "idempotencyKey", "importeCents", "concepto", "fecha"],
+    {
+      tarjeta_id: str,
+      idempotencyKey: str,
+      importeCents: cents(1),
+      concepto: str,
+      fecha: date,
+      movimiento_id: str,
+    },
+  ),
   domiciliacion: jsonSchema(["cuenta_id", "referenciaMandato", "empresa", "fecha", "estado"], {
     cuenta_id: str,
     referenciaMandato: str,
@@ -176,7 +181,10 @@ export const INDEXES: Record<CollectionName, IndexDescription[]> = {
     { key: { operacionId: 1 }, name: "ix_operacion" },
   ],
   tarjeta: [{ key: { cuenta_id: 1 }, name: "ix_cuenta" }],
-  tarjetaMovimiento: [{ key: { tarjeta_id: 1, fecha: -1 }, name: "ix_tarjeta_fecha" }],
+  tarjetaMovimiento: [
+    { key: { tarjeta_id: 1, fecha: -1 }, name: "ix_tarjeta_fecha" },
+    { key: { tarjeta_id: 1, idempotencyKey: 1 }, name: "uq_tarjeta_idempotency", unique: true },
+  ],
   domiciliacion: [
     { key: { referenciaMandato: 1 }, name: "uq_mandato", unique: true },
     { key: { cuenta_id: 1 }, name: "ix_cuenta" },

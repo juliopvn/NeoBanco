@@ -70,11 +70,14 @@ export const tarjetaSchema = z.object({
   last4: z.string().regex(/^\d{4}$/),
   limiteCents: positiveCentsSchema,
   estado: z.enum(["activa", "cancelada"]),
+  /** v0.7: contador de concurrencia; cada operación sobre la tarjeta lo incrementa (serializa compras, liquidación y cancelación). */
+  version: z.number().int().nonnegative().optional(),
 });
 
 export const tarjetaMovimientoSchema = z.object({
   ...base,
   tarjeta_id: id,
+  idempotencyKey: z.string().min(1), // v0.7: compra idempotente (03.1 §1)
   importeCents: positiveCentsSchema,
   concepto: z.string().min(1),
   fecha: z.date(),
