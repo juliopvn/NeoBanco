@@ -1,0 +1,30 @@
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import type { Role, SessionUser } from "@/domain/auth";
+import { DomainError } from "@/domain/errors";
+import { SESSION_COOKIE, sessionUserFromCookie } from "./auth";
+import { getConfig } from "./config";
+import { getDb } from "./mongo";
+
+/** FR-009: todo route handler y server action llama a esto; sin sesión 401, con rol insuficiente 403. */
+export async function requireUser(role?: Role): Promise<SessionUser> {
+  const jar = await cookies();
+  const user = await sessionUserFromCookie(
+    { db: await getDb(), secret: getConfig().AUTH_SECRET },
+    jar.get(SESSION_COOKIE)?.value,
+  );
+  if (!user) throw new DomainError("UNAUTHENTICATED", "sesión requerida");
+  if (role && user.role !== role) throw new DomainError("FORBIDDEN", "permiso insuficiente");
+  return user;
+}
+
+/** Traduce los errores de dominio al catálogo HTTP; lo inesperado es 500 sin detalles. */
+export function problem(e: unknown): NextResponse {
+  if (e instanceof DomainError) {
+    return NextResponse.json({ code: e.code, message: e.message }, { status: e.http });
+  }
+  console.error(
+    JSON.stringify({ level: "error", msg: "error no controlado", name: (e as Error)?.name }),
+  );
+  return NextResponse.json({ code: "INTERNAL", message: "error interno" }, { status: 500 });
+}

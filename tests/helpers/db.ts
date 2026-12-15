@@ -29,6 +29,8 @@ export async function createTestDb(): Promise<TestDb> {
 }
 
 let counter = 0;
+/** Único por ejecución: los buzones de Mailpit persisten entre ejecuciones. */
+const RUN = randomUUID().slice(0, 8);
 /** DNI sintético válido en formato (ficticio, para tests). */
 export function fakeDni(): string {
   counter += 1;
@@ -36,5 +38,5 @@ export function fakeDni(): string {
 }
 export function fakeEmail(): string {
   counter += 1;
-  return `usuario${counter}@example.com`;
+  return `usuario${counter}.${RUN}@example.com`;
 }

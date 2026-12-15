@@ -15,7 +15,12 @@ export async function createUser(
   data: { dni: string; nombre: string; email: string; role: "admin" | "usuario" },
   actor = "system",
 ): Promise<UsuarioDoc> {
-  const doc = usuarioSchema.parse({ _id: newId(), ...auditCreate(actor, nowOf(ctx)), ...data });
+  const doc = usuarioSchema.parse({
+    _id: newId(),
+    ...auditCreate(actor, nowOf(ctx)),
+    ...data,
+    email: data.email.trim().toLowerCase(),
+  });
   try {
     await collections(ctx.db).usuario.insertOne(doc);
   } catch (e) {
