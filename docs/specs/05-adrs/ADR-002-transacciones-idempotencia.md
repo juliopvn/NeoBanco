@@ -1,7 +1,7 @@
 # ADR-002 — Transacciones de Mongo e idempotencia por clave única
 
-- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
-- **Fecha:** 2026-12-14 · **Versión:** 0.1
+- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+- **Fecha:** 2026-12-15 · **Versión:** 0.2
 - **Decisores:** JCPVN
 - **Requisitos:** FR-021, FR-026, FR-032, NFR-002, NFR-003
 
@@ -22,4 +22,4 @@ Las operaciones deben ser atómicas e idempotentes; Mongo requiere replica set p
 ## Consecuencias
 - ✅ Cargo y abono atómicos.
 - ⚠️ Contención en cuentas calientes: aceptable en formación.
-- ⏳ Timeouts de transacción por fijar.
+- Timeouts de llamadas externas y de operación: 5 s (E2).
