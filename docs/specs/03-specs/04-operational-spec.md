@@ -1,6 +1,6 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
+> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
 
 ## 1. Entornos
 | Entorno | Datos | Integraciones |
@@ -14,7 +14,7 @@
 flowchart LR
  I[install]-->L[lint+typecheck]-->U[unit]-->G[integration]-->E[e2e]-->B[build]-->S[deploy staging]-->SS[smoke]-->|tag v*, aprobación|P[deploy prod]-->PS[smoke]
 ```
-Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en `vercel.json`; prod con Environment `production` y aprobación manual; seeds por `workflow_dispatch`; rollback re-promoviendo el despliegue anterior (OPS-004). Migraciones: ⏳ PENDIENTE (JCPVN) estrategia de cambios de esquema.
+Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en `vercel.json`; prod con Environment `production` y aprobación manual; seeds por `workflow_dispatch`; rollback re-promoviendo el despliegue anterior (OPS-004). Migraciones: sin scripts de migración; índices y `$jsonSchema` se aplican de forma idempotente al arrancar/seed (E2).
 
 ## 3. Observabilidad
 Local: trazas y logs OTel en OpenObserve. Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, tarjeta y tokens. Health: `/api/health`.
@@ -30,4 +30,4 @@ Fuera de local no hay alertas automáticas (P B.6). Detección manual:
 - **RB-02 Webhook:** 1) revisar entregas en el panel de Stripe; 2) verificar `STRIPE_WEBHOOK_SECRET` del entorno; 3) reenviar el evento (la idempotencia lo protege).
 
 ## 5. Pendientes operativos
-⏳ RPO/RTO y backups (OPS-006); ⏳ migraciones; ⏳ ventanas de despliegue (no aplican, sin jobs críticos).
+RPO/RTO y backups: no definidos (OPS-006, E2). Ventanas de despliegue: no aplican (sin jobs críticos).
