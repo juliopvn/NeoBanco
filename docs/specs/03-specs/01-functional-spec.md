@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -36,7 +36,7 @@
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
 | POST | /api/auth/magic-link | público | Solicita enlace | FR-001, 006 |
-| GET | /api/auth/verify | público | Canjea token y crea sesión | FR-002–005 |
+| GET | /api/auth/verify | público | Canjea token y crea sesión; redirige a `/`. Por ser un enlace de navegador, un token inválido, caducado o usado redirige a `/login?error=token_invalid` (v0.4) | FR-002–005 |
 | POST | /api/auth/logout | autenticado | Cierra sesión | FR-005 |
 ### Cuentas y libro
 | Método | Ruta | Rol | Descripción | FR |
