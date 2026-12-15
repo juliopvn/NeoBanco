@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.6 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.6 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -57,9 +57,10 @@
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
 | POST/GET | /api/tarjetas | usuario | Crea / lista | FR-040–042 |
-| POST | /api/tarjetas/{id}/compras | usuario | Simula compra | FR-043–048 |
+| POST | /api/tarjetas/{id}/compras | usuario | Cuerpo `{concepto, importeCents}` y cabecera `Idempotency-Key`. Débito: carga la cuenta (libro) si cabe en el límite diario y hay saldo. Crédito: acumula sin tocar la cuenta. Una tarjeta cancelada rechaza con `INVALID_TRANSITION` (v0.7) | FR-043–048 |
 | GET | /api/tarjetas/{id}/movimientos | usuario | Movimientos | FR-049 |
-| POST | /api/tarjetas/{id}/liquidar | usuario | Liquida crédito (acción explícita) | FR-046 |
+| POST | /api/tarjetas/{id}/liquidar | usuario | Liquida crédito (acción explícita); cabecera `Idempotency-Key`; solo tarjetas de crédito con dispuesto > 0 (v0.7) | FR-046 |
+| POST | /api/tarjetas/{id}/cancelar | usuario | Cancela la tarjeta; un crédito con dispuesto no se cancela (v0.7) | FR-095 |
 ### Mandatos y tributos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
