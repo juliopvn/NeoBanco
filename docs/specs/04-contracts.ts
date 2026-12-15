@@ -1,5 +1,5 @@
 /**
- * 04 — Contratos (Design by Contract) de NeoBanco. v0.1 Aprobado · Firma: JCPVN 2026-12-14 v0.1 (aprobado)
+ * 04 — Contratos (Design by Contract) de NeoBanco. v0.2 Aprobado · Firma: JCPVN 2026-12-15 v0.2 (aprobado)
  * Contratos: money, IBAN, transiciones de préstamo, límite de tarjeta, Ledger.postOperation, Prestamos.aceptar.
  * Compilar: npx tsc --strict --noEmit --target es2022 --lib es2022 04-contracts.ts
  */
@@ -35,6 +35,10 @@ export type OperationType =
   | "domiciliacion" | "tributo" | "prestamo";
 export const CURRENCY = "EUR"; // NFR-001
 export const MAGIC_LINK_TTL_DEFAULT_MIN = 15; // FR-003
+export const SESSION_TTL_DAYS = 7; // FR-005
+export const LOAN_EXPIRY_DAYS = 7; // FR-077
+export type LoanType = "personal" | "coche" | "hipoteca";
+export const LOAN_TIN_PERCENT: Record<LoanType, number> = { personal: 8, coche: 6, hipoteca: 3 }; // FR-078
 
 // 3. Puertos
 export interface Movement {
@@ -104,6 +108,31 @@ export function canTransitionLoan(from: LoanState, to: LoanState): boolean {
 /** FR-003: el token vale mientras edad < TTL. */
 export function tokenIsValid(ageMinutes: number, ttlMinutes: number, used: boolean): boolean {
   return !used && ageMinutes < ttlMinutes;
+}
+
+/** FR-077, BR-10: un préstamo aprobado expira cuando su edad desde la aprobación es >= 7 días. */
+export function loanIsExpired(ageMs: number): boolean {
+  requires(ageMs >= 0, "loanIsExpired", "FR-077", "edad no negativa");
+  return ageMs >= LOAN_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/** FR-078, BR-11: cuadro francés informativo (cuota constante; la última ajusta el residuo). No genera movimientos. */
+export function amortizationSchedule(principalCents: Cents, months: number, tinPercent: number): Cents[] {
+  requires(isMoney(principalCents) && principalCents > 0, "amortizationSchedule", "NFR-001", "principal entero positivo");
+  requires(Number.isInteger(months) && months > 0, "amortizationSchedule", "FR-070", "meses enteros positivos");
+  const i = tinPercent / 100 / 12;
+  const base = i === 0 ? principalCents / months : (principalCents * i) / (1 - Math.pow(1 + i, -months));
+  const payment = Math.round(base);
+  const payments: Cents[] = [];
+  let balance = principalCents;
+  for (let k = 1; k <= months; k++) {
+    const interest = Math.round(balance * i);
+    const principal = k === months ? balance : payment - interest;
+    payments.push(principal + interest);
+    balance -= principal;
+  }
+  ensures(balance === 0, "amortizationSchedule", "FR-078", "el saldo final debe ser 0");
+  return payments;
 }
 
 // 5. Invariantes de agregado
