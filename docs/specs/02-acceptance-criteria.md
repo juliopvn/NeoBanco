@@ -1,0 +1,401 @@
+# 02 — Criterios de aceptación
+
+> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
+> FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
+> Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
+> Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
+
+## Parte A — BDD
+
+```gherkin
+Característica: Autenticación por magic link
+  Antecedentes:
+    Dado el usuario "ana@example.com" con rol usuario y TTL de 15 minutos
+
+  # AC-FR-001-1
+  Escenario: Solicitud correcta
+    Cuando solicita un enlace para "ana@example.com"
+    Entonces Mailpit recibe 1 email con un enlace a /auth/verify?token=...
+  # AC-FR-001-2
+  Escenario: Email inexistente
+    Cuando solicita un enlace para "nadie@example.com"
+    Entonces la respuesta es idéntica a la del caso válido y no se envía email
+  # AC-FR-002-1
+  Escenario: Token guardado con hash
+    Cuando se genera el token
+    Entonces la colección magicLinkToken contiene solo el hash y nunca el token en claro
+  # AC-FR-003-1
+  Esquema del escenario: Caducidad
+    Dado un token emitido hace <min> minutos
+    Cuando se verifica
+    Entonces el resultado es <res>
+    Ejemplos:
+      | min | res       |
+      | 14  | aceptado  |
+      | 15  | rechazado |
+      | 16  | rechazado |
+  # AC-FR-004-1
+  Escenario: Reutilización
+    Dado un token ya verificado
+    Cuando se verifica de nuevo
+    Entonces es rechazado y no se crea sesión nueva
+  # AC-FR-005-1
+  Escenario: Cookie de sesión
+    Cuando se verifica un token válido
+    Entonces la cookie es httpOnly y SameSite=Lax (o Strict)
+  # AC-FR-006-1
+  Escenario: Rate limit
+    Cuando se hacen 6 solicitudes seguidas para el mismo email (⏳ umbral 5 por P-05)
+    Entonces la sexta devuelve 429 y no envía email
+  # AC-FR-007-1
+  Escenario: Seed del admin
+    Dado ADMIN_EMAIL definido
+    Cuando se ejecuta el seed dos veces
+    Entonces existe exactamente 1 usuario admin con ese email
+  # AC-FR-008-1 / AC-FR-009-1
+  Escenario: Cuenta ajena
+    Dado la cuenta A de Ana y la sesión de Bruno (usuario)
+    Cuando Bruno pide GET /api/cuentas/{A} o intenta transferir desde A
+    Entonces recibe 403/404 y no cambia ningún dato
+  # AC-FR-009-2
+  Escenario: Sin sesión
+    Cuando se invoca una server action sin sesión
+    Entonces se rechaza con 401
+
+Característica: Cuentas
+  Antecedentes:
+    Dado el usuario Ana con sesión
+  # AC-FR-010-1
+  Escenario: Abrir cuenta
+    Cuando abre una cuenta
+    Entonces se crea con estado abierta, saldoCents 0 y un IBAN ES de 24 caracteres con dígitos de control válidos
+  # AC-FR-010-2
+  Escenario: IBAN único
+    Dado un IBAN ya existente
+    Cuando se intenta insertar otra cuenta con ese IBAN
+    Entonces el índice único lo rechaza
+  # AC-FR-011-1
+  Escenario: Listar
+    Dado que Ana tiene 2 cuentas y Bruno 1
+    Cuando Ana lista
+    Entonces ve exactamente 2
+  # AC-FR-012-1
+  Escenario: Paginación
+    Dado una cuenta con 25 movimientos y tamaño de página 10
+    Cuando pide la página 3
+    Entonces recibe 5 movimientos ordenados del más reciente al más antiguo
+  # AC-FR-013-1
+  Esquema del escenario: Cierre
+    Dado una cuenta con saldo <saldo>, <tarj> tarjetas activas y <man> mandatos activos
+    Cuando intenta cerrarla
+    Entonces el resultado es <res>
+    Ejemplos:
+      | saldo | tarj | man | res       |
+      | 0     | 0    | 0   | cerrada   |
+      | 1     | 0    | 0   | rechazado |
+      | 0     | 1    | 0   | rechazado |
+      | 0     | 0    | 1   | rechazado |
+  # AC-FR-014-1
+  Escenario: Operar cuenta cerrada
+    Dado una cuenta cerrada
+    Cuando se intenta un depósito, retirada o transferencia
+    Entonces se rechaza con ACCOUNT_CLOSED y no hay movimientos nuevos
+
+Característica: Libro contable y transferencias
+  Antecedentes:
+    Dado la cuenta A con 10000 céntimos y la cuenta B con 0 de Ana y Bruno
+  # AC-FR-020-1
+  Escenario: Atomicidad
+    Cuando se postea una operación de 2 movimientos y falla el segundo
+    Entonces no queda ningún movimiento y los saldos no cambian
+  # AC-FR-021-1
+  Escenario: Idempotencia
+    Cuando se postea 3 veces la misma clave "k1"
+    Entonces hay 1 operación y las 3 respuestas son iguales
+  # AC-FR-022-1
+  Escenario: Transferencia interna
+    Cuando Ana transfiere 2500 de A a B
+    Entonces A=7500, B=2500 y ambos movimientos comparten operacionId
+  # AC-FR-023-1
+  Escenario: Transferencia externa simulada
+    Cuando Ana transfiere 1000 a un IBAN externo
+    Entonces A baja 1000 y solo existe el movimiento de cargo
+  # AC-FR-024-1
+  Esquema del escenario: Límite de saldo
+    Cuando se transfieren <imp> desde A (saldo 10000)
+    Entonces el resultado es <res>
+    Ejemplos:
+      | imp   | res       |
+      | 9999  | aceptado  |
+      | 10000 | aceptado  |
+      | 10001 | rechazado |
+  # AC-FR-025-1
+  Escenario: Mismo origen y destino
+    Cuando se transfiere de A a A
+    Entonces se rechaza con SAME_ACCOUNT
+  # AC-FR-026-1
+  Escenario: Fallo del abono
+    Dado que el abono en B falla en la transacción
+    Cuando se transfieren 2500 de A a B
+    Entonces A sigue en 10000 y no hay movimientos
+  # AC-FR-027-1
+  Escenario: Nunca negativo
+    Cuando se lanzan 5 cargos concurrentes de 3000 sobre A (10000)
+    Entonces se aceptan 3, se rechazan 2 y A=1000
+  # AC-FR-028-1
+  Escenario: Invariante
+    Dado cualquier secuencia de operaciones válidas
+    Entonces saldoCents de cada cuenta == suma de importeCents con signo de sus movimientos
+
+Característica: Depósitos y retiradas
+  # AC-FR-030-1
+  Escenario: Iniciar depósito
+    Cuando Ana crea un depósito de 5000 sobre A
+    Entonces se crea una sesión Stripe Checkout y un depositoStripe en estado pendiente sin cambiar el saldo
+  # AC-FR-031-1
+  Escenario: Abono por webhook
+    Cuando llega checkout.session.completed con firma válida por 5000
+    Entonces A sube 5000 con un movimiento tipo deposito
+  # AC-FR-032-1
+  Escenario: Webhook repetido
+    Cuando el mismo evento llega 3 veces
+    Entonces A sube 5000 una sola vez
+  # AC-FR-033-1
+  Escenario: Firma inválida
+    Cuando llega un evento con firma incorrecta
+    Entonces responde 400 y no cambia ningún dato
+  # AC-FR-034-1
+  Escenario: Retirada
+    Cuando Ana retira 3000 de A (10000)
+    Entonces A=7000 con movimiento tipo retirada
+  # AC-FR-035-1
+  Esquema del escenario: Límite de retirada
+    Cuando retira <imp> con saldo 10000
+    Entonces el resultado es <res>
+    Ejemplos:
+      | imp   | res       |
+      | 10000 | aceptado  |
+      | 10001 | rechazado |
+  # AC-FR-036-1
+  Escenario: Retiradas simultáneas
+    Cuando se lanzan 2 retiradas simultáneas de 6000 con saldo 10000
+    Entonces una se acepta, otra se rechaza y A=4000
+
+Característica: Tarjetas
+  Antecedentes:
+    Dado la cuenta A con 10000 céntimos
+  # AC-FR-040-1
+  Escenario: Crear
+    Cuando Ana crea una tarjeta de débito con límite 5000 sobre A
+    Entonces queda asociada a A en estado activa
+  # AC-FR-041-1
+  Escenario: Máscara
+    Cuando se lista la tarjeta
+    Entonces solo se ven los últimos 4 dígitos y el número completo no aparece en respuestas ni logs
+  # AC-FR-042-1
+  Escenario: Límite obligatorio
+    Cuando se crea una tarjeta sin límite o con límite no entero
+    Entonces se rechaza por validación zod
+  # AC-FR-043-1
+  Escenario: Simulador
+    Cuando Ana simula una compra "Supermercado" de 1500 con la tarjeta
+    Entonces se crea un tarjetaMovimiento
+  # AC-FR-045-1
+  Escenario: Crédito acumula
+    Dado una tarjeta de crédito con límite 20000
+    Cuando se hacen compras de 12000 y 8000
+    Entonces el dispuesto es 20000 y el saldo de A no cambia
+  # AC-FR-047-1
+  Esquema del escenario: Límite de gasto de crédito
+    Dado una tarjeta de crédito con límite 20000 y dispuesto 19000
+    Cuando compra <imp>
+    Entonces el resultado es <res>
+    Ejemplos:
+      | imp  | res       |
+      | 1000 | aceptado  |
+      | 1001 | rechazado |
+  # AC-FR-048-1
+  Escenario: Débito sin saldo
+    Dado la cuenta A con 500
+    Cuando se compra 501 con débito
+    Entonces se rechaza y no hay movimientos
+  # AC-FR-049-1
+  Escenario: Movimientos visibles
+    Dado compras con una tarjeta de débito y otra de crédito
+    Cuando Ana ve los movimientos de cada tarjeta
+    Entonces aparecen todas las compras de cada una
+
+Característica: Domiciliaciones
+  # AC-FR-050-1
+  Escenario: Crear mandato
+    Cuando Ana crea el mandato "MND-001" con empresa "Luz SA" sobre A
+    Entonces queda activo y asociado a A
+  # AC-FR-051-1
+  Escenario: Cuenta visible
+    Cuando Ana lista mandatos
+    Entonces cada mandato muestra el IBAN de su cuenta
+  # AC-FR-052-1
+  Escenario: Cancelar
+    Cuando Ana cancela "MND-001"
+    Entonces estado=cancelada
+  # AC-FR-053-1
+  Escenario: Cargo de mandato
+    Cuando el admin emite un cargo de 4500 sobre "MND-001" activo con saldo 10000
+    Entonces A=5500 con movimiento tipo domiciliacion
+  # AC-FR-054-1
+  Escenario: Mandato cancelado
+    Cuando el admin emite un cargo sobre un mandato cancelado
+    Entonces se rechaza con MANDATE_CANCELLED
+  # AC-FR-055-1
+  Escenario: Cargo sin saldo
+    Cuando el cargo es 10001 con saldo 10000
+    Entonces se rechaza y A no cambia
+
+Característica: Tributos
+  # AC-FR-060-1
+  Escenario: Catálogo
+    Cuando se lista el catálogo
+    Entonces cada tributo tiene emisora y ayuntamiento
+  # AC-FR-061-1 / AC-FR-062-1
+  Escenario: Pago
+    Cuando Ana paga 8000 del tributo T con referencia "REF-123" desde A (10000)
+    Entonces A=2000 y el pago muestra la cuenta A
+  # AC-FR-063-1
+  Escenario: Sin saldo
+    Cuando paga 10001 con saldo 10000
+    Entonces se rechaza
+  # AC-FR-064-1
+  Escenario: Justificante
+    Cuando se paga un tributo
+    Entonces existe un PDF en S3 referenciado por el pago
+  # AC-FR-065-1
+  Escenario: Justificante ajeno
+    Cuando Bruno pide el justificante de Ana
+    Entonces recibe 403/404
+
+Característica: Préstamos
+  # AC-FR-070-1
+  Escenario: Solicitar
+    Cuando Ana solicita 100000 a 24 meses tipo personal con destino A
+    Entonces estado=solicitado
+  # AC-FR-071-1
+  Escenario: Aprobar y rechazar
+    Cuando el admin aprueba una solicitud, y rechaza otra con motivo "Ingresos insuficientes"
+    Entonces estados aprobado y rechazado; el rechazo sin motivo se rechaza
+  # AC-FR-072-1 / AC-FR-073-1
+  Escenario: Aceptar
+    Dado un préstamo aprobado de 100000
+    Cuando Ana lo acepta
+    Entonces estado=aceptado y A sube 100000 en una sola operación
+  # AC-FR-074-1
+  Esquema del escenario: Transiciones inválidas
+    Dado un préstamo en <desde>
+    Cuando se intenta <accion>
+    Entonces resultado <res>
+    Ejemplos:
+      | desde      | accion   | res       |
+      | solicitado | aceptar  | rechazado |
+      | rechazado  | aprobar  | rechazado |
+      | aceptado   | rechazar | rechazado |
+  # AC-FR-075-1
+  Escenario: Aceptar dos veces
+    Cuando se acepta 2 veces el mismo préstamo
+    Entonces A sube 100000 una sola vez
+  # AC-FR-076-1
+  Escenario: Autoaprobación
+    Cuando un usuario (no admin) intenta aprobar su propia solicitud
+    Entonces 403
+
+Característica: Admin e impersonación
+  # AC-FR-080-1
+  Escenario: Listados
+    Cuando el admin abre el panel
+    Entonces ve todos los usuarios, sus cuentas y los préstamos en estado solicitado
+  # AC-FR-081-1 / AC-FR-082-1 / AC-FR-084-1
+  Escenario: Impersonar
+    Cuando el admin impersona a Ana
+    Entonces ve las cuentas de Ana, hay banner visible y existe un registro de auditoría con inicio
+  # AC-FR-083-1
+  Escenario: Solo lectura
+    Dado impersonación activa
+    Cuando intenta transferir, retirar o crear algo
+    Entonces 403 IMPERSONATION_READ_ONLY y nada cambia
+  # AC-FR-085-1
+  Escenario: Salida
+    Cuando el admin sale
+    Entonces el banner desaparece y la auditoría registra fin
+  # AC-FR-086-1
+  Escenario: Usuario normal
+    Cuando un usuario intenta impersonar
+    Entonces 403 y no hay registro de auditoría
+
+Característica: Transversales
+  # AC-FR-090-1
+  Escenario: Auditoría
+    Cuando se crea y se modifica cualquier entidad
+    Entonces createdAt/By y updatedAt/By están informados
+  # AC-FR-091-1
+  Escenario: Integridad referencial
+    Cuando se crea una tarjeta con cuenta_id inexistente
+    Entonces se rechaza
+  # AC-FR-092-1
+  Escenario: Seeds idempotentes
+    Cuando se ejecuta el seed dos veces
+    Entonces no hay duplicados y todos los saldos cumplen el invariante
+  # AC-FR-093-1
+  Escenario: Reset bloqueado
+    Dado APP_ENV=production
+    Cuando se ejecuta seed:reset
+    Entonces aborta sin borrar nada
+  # AC-FR-094-1
+  Escenario: Healthcheck
+    Cuando se detiene Mailpit
+    Entonces el healthcheck informa SMTP caído
+```
+
+### Sin criterio por información pendiente
+- **FR-044** (límite diario de débito, ⏳ P-01).
+- **FR-046** (liquidación de crédito, ⏳ P-04).
+- **FR-077** (expiración, ⏳ P-03).
+- **FR-078** (TIN, ⏳ P-02).
+- **FR-079** (adjuntos de préstamo, S; criterio diferido hasta decidir su inclusión).
+
+## Parte B — EARS
+
+### B.1 NFR
+| ID | Patrón | Criterio |
+|---|---|---|
+| EARS-NFR-001-1 | Ubicuo | El sistema deberá representar todo importe como entero de céntimos; un importe con decimales deberá ser rechazado por zod. |
+| EARS-NFR-002-1 | No deseado | Si falla cualquier escritura de una operación de dinero, entonces el sistema deberá revertir todas las escrituras de esa operación. |
+| EARS-NFR-003-1 | Evento | Cuando se recibe una clave de idempotencia repetida, el sistema deberá devolver el resultado original sin nuevo efecto. |
+| EARS-NFR-004-1 | Ubicuo | El sistema deberá mantener saldoCents igual a la suma de movimientos de cada cuenta. |
+| EARS-NFR-005-1 | Ubicuo | El sistema deberá enviar cabeceras de seguridad y una CSP en cada respuesta HTML. |
+| EARS-NFR-006-1 | No deseado | Si se supera el límite de solicitudes de magic link, entonces el sistema deberá responder 429. |
+| EARS-NFR-007-1 | Ubicuo | El sistema no deberá escribir DNI, número de tarjeta ni tokens en logs ni trazas. |
+| EARS-NFR-008-1 | No deseado | Si falta una variable de entorno obligatoria, entonces el sistema deberá no arrancar indicando cuál. |
+| EARS-NFR-009-1 | Ubicuo | El sistema deberá reutilizar un único cliente Mongo por proceso. |
+| EARS-NFR-010-1 | Estado | Mientras OTEL_ENABLED=false, el sistema no deberá exportar telemetría. |
+| EARS-NFR-011-1 | Ubicuo | El sistema deberá escribir logs JSON con operacionId a stdout. |
+| EARS-NFR-012-1 | Evento | Cuando cambia EMAIL_PROVIDER o la configuración S3, el sistema deberá usar el otro adaptador sin cambios de dominio. |
+| EARS-NFR-013-1 | Ubicuo | El dominio no deberá importar Next.js ni el driver de Mongo. |
+| EARS-NFR-014-1 | Evento | ⏳ Cuando se ejecuta una operación de dinero, el sistema deberá responder con p95 ≤ 500 ms en local. |
+| EARS-NFR-015-1 | Ubicuo | ⏳ La UI deberá cumplir WCAG 2.1 AA. |
+| EARS-NFR-016-1 | Ubicuo | La documentación deberá marcar como pendiente todo lo no construido. |
+| EARS-NFR-017-1 | Ubicuo | El repositorio no deberá contener secretos ni emails reales. |
+| EARS-NFR-018-1 | Ubicuo | Los tests deberán crear saldos solo mediante servicios de dominio. |
+
+### B.2 REG
+| ID | Patrón | Criterio |
+|---|---|---|
+| EARS-REG-001-1 | Ubicuo | ⏳ El sistema no deberá recibir ni almacenar datos de tarjeta de pago; Stripe Checkout los gestiona. |
+| EARS-REG-002-1 | Ubicuo | ⏳ El sistema no deberá registrar DNI ni email en logs. |
+
+### B.3 OPS
+| ID | Patrón | Criterio |
+|---|---|---|
+| EARS-OPS-001-1 | No deseado | Si algún test falla, entonces el pipeline no deberá desplegar. |
+| EARS-OPS-002-1 | Evento | Cuando se hace push a main en GitHub y los tests pasan, el pipeline deberá desplegar staging. |
+| EARS-OPS-002-2 | Evento | Cuando se crea un tag v*, el pipeline deberá esperar aprobación manual antes de producción. |
+| EARS-OPS-003-1 | Evento | Cuando se lanza el workflow de seeds, el sistema deberá cargar los datos del entorno elegido. |
+| EARS-OPS-004-1 | Evento | Cuando se promueve el despliegue anterior en Vercel, el sistema deberá servir la versión previa. |
+| EARS-OPS-005-1 | Ubicuo | AGENTS.md deberá documentar los pasos del espejo y la comprobación `git ls-remote`. |
