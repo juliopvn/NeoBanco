@@ -1,6 +1,6 @@
 # 03.2 — Especificación estructural
 
-> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 
 ## 1. C4 — Contexto
 ```mermaid
@@ -62,8 +62,8 @@ erDiagram
 | usuario | dni, nombre, email, role | únicos: email, dni (índice parcial: solo si hay DNI). DNI obligatorio para `usuario` y opcional para `admin` (v0.4). Sin `estado` (v0.3): ningún FR define bloqueo, suspensión ni baja de usuarios; si se necesitara, se abre como FR nuevo. |
 | cuenta | usuario_id, iban, saldoCents, estado, version | único iban; `saldoCents >= 0` ($jsonSchema) |
 | movimiento | cuenta_id, importeCents (con signo), tipo, operacionId, idempotencyKey, saldoPosteriorCents | único (idempotencyKey, cuenta_id); inmutable (append-only) |
-| tarjeta | cuenta_id, tipo, last4, limiteCents, estado | limiteCents entero > 0 |
-| tarjetaMovimiento | tarjeta_id, importeCents, concepto, fecha, movimiento_id? | — |
+| tarjeta | cuenta_id, tipo, last4, limiteCents, estado, version | limiteCents entero > 0. `version` (v0.7): contador de concurrencia que serializa compras, liquidación y cancelación. Solo se guardan los 4 últimos dígitos |
+| tarjetaMovimiento | tarjeta_id, idempotencyKey, importeCents, concepto, fecha, movimiento_id? | único (tarjeta_id, idempotencyKey) (v0.7). `movimiento_id` ausente = compra de crédito sin liquidar; el dispuesto es la suma de esas compras |
 | domiciliacion | cuenta_id, referenciaMandato, empresa, fecha, estado | único referenciaMandato |
 | tributo / pagoTributo | emisora, ayto / tributo_id, cuenta_id, referencia, importeCents, movimiento_id, justificanteKey | — |
 | solicitudPrestamo | usuario_id, cuenta_id, cantidadCents, meses, tipo, estado, validadoPor, motivoRechazo, fechas | estado enum |
