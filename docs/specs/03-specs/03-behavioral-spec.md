@@ -1,6 +1,6 @@
 # 03.3 — Especificación comportamental
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.6 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.6 (aprobado)
 
 ## 1. Máquinas de estado
 ```mermaid
@@ -36,6 +36,8 @@ Otras: cuenta `abierta→cerrada` (guarda BR-02, final); tarjeta `activa→cance
 | F-07 | S3/R2 caído | error de subida | la operación de dinero no se revierte; sin `justificanteKey`; el justificante se regenera al solicitarlo | derivado, E2 | degradación |
 | F-08 | Mongo transitorio (tx) | TransientTransactionError | reintento acotado | derivado | retry |
 | F-09 | Doble envío con la misma clave | índice único | resultado original | R | idempotency |
+| F-10 | Pago recibido que no se puede abonar (cuenta cerrada tras iniciar el depósito, importe o moneda distintos al pedido) (v0.6) | comprobación en el webhook | el depósito pasa a `fallido`, no se abona, se registra en el log y responde 200; sin reembolso automático (fuera de alcance) | derivado, Stripe | idempotency |
+| F-11 | Proceso caído entre el abono y la marca `completado` (v0.6) | el depósito sigue `pendiente` | el reintento de Stripe repite el abono sin efecto (clave `stripe-deposito:<id>`) y cierra la marca | derivado | idempotency |
 
 ## 3. Reglas temporales
 | Regla | Valor | Zona | FR |
