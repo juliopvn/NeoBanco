@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.6 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.6 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -48,6 +48,7 @@ Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comporta
 | FR-047 | I | AC-FR-047-1 | F, E (tarjetas) | creditPurchaseAllowed | ADR-001 | mongodb | ✅ |
 | FR-048 | P A.6 | AC-FR-048-1 | F, E (tarjetas) | — | ADR-001 | mongodb | ✅ |
 | FR-049 | I2 | AC-FR-049-1 | F, E (tarjetas) | — | ADR-001 | mongodb | ✅ |
+| FR-095 | E2/A.6, P §3 | AC-FR-095-1, AC-FR-095-2 | F, E (tarjetas) | — | ADR-001 | mongodb | ✅ |
 | FR-050 | I | AC-FR-050-1 | F, E (mandatos) | — | ADR-002 | mongodb | ✅ |
 | FR-051 | I2 | AC-FR-051-1 | F, E (mandatos) | — | ADR-002 | mongodb | ✅ |
 | FR-052 | P A.7 | AC-FR-052-1 | F, E (mandatos) | — | ADR-002 | mongodb | ✅ |
@@ -144,7 +145,7 @@ KPI-01 ← NFR-004, FR-028 · KPI-02 ← FR-001..094 · KPI-03 ← criterios E2E
 ## 7. Resumen de cobertura (contado por script)
 | Tipo | Total | Con AC/EARS | Pendientes ⏳ | ⚠️ |
 |---|---|---|---|---|
-| FR | 74 | 74 | 0 | 0 |
+| FR | 75 | 75 | 0 | 0 |
 | NFR | 18 | 18 | 0 | 0 |
 | REG | 2 | 2 | 0 | 0 |
 | OPS | 6 | 5 | 0 (OPS-006 no definido, fuera de alcance) | 0 |
@@ -152,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.5. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.6. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -199,3 +200,14 @@ Solo lo ejecutado y en verde a cierre de A.5. Un requisito aparece como **parcia
 | FR-034 | `tests/integration/stripe.test.ts` (3000 de 10000 → 7000, tipo `retirada`), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
 | FR-035 | `tests/integration/stripe.test.ts` (10000 sí, 10001 no), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
 | FR-036 | `tests/integration/stripe.test.ts` (2 × 6000 simultáneas; 10 × 3000) | A.5 | ✅ |
+| FR-040 | `tests/integration/tarjetas.test.ts` (alta, ajena, cerrada), `tests/e2e/tarjetas.spec.ts` | A.6 | ✅ |
+| FR-041 | `src/domain/tarjetas.test.ts` (máscara), `tests/integration/tarjetas.test.ts` (ningún número largo en documento ni DTO), `tests/e2e/tarjetas.spec.ts` (API sin números largos) | A.6 | ✅ |
+| FR-042 | `src/domain/tarjetas.test.ts`, `tests/integration/tarjetas.test.ts` (sin límite, 0, negativo, decimal) | A.6 | ✅ |
+| FR-043 | `tests/integration/tarjetas.test.ts`, `tests/e2e/tarjetas.spec.ts` (simulador) | A.6 | ✅ |
+| FR-044 | `tests/integration/tarjetas.test.ts` (4000+1000/1001; cambio de día UTC a las 00:00:00.000; 10 compras simultáneas), `tests/e2e/tarjetas.spec.ts` | A.6 | ✅ |
+| FR-045 | `tests/integration/tarjetas.test.ts` (12000 + 8000; el saldo no cambia) | A.6 | ✅ |
+| FR-046 | `tests/integration/tarjetas.test.ts` (8000 → A=2000; sin saldo no cambia nada; repetida; compras simultáneas), `tests/e2e/tarjetas.spec.ts` | A.6 | ✅ |
+| FR-047 | `tests/integration/tarjetas.test.ts` (19000 + 1000/1001; 10 × 3000), `tests/e2e/tarjetas.spec.ts` | A.6 | ✅ |
+| FR-048 | `tests/integration/tarjetas.test.ts` (500, compra 501; 5 × 1000 con 3000) | A.6 | ✅ |
+| FR-049 | `tests/integration/tarjetas.test.ts` (débito y crédito, paginados), `tests/e2e/tarjetas.spec.ts` | A.6 | ✅ |
+| FR-095 | `tests/integration/tarjetas.test.ts` (cancelar, crédito con deuda, cerrar cuenta, carrera con una compra) | A.6 | ✅ |
