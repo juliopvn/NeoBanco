@@ -1,18 +1,18 @@
 # 08 — Gate de validación
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 > La IA propone el estado; **la aprobación es solo humana**.
 
 ## 1–4. Comprobaciones
 | # | Criterio | Estado | Evidencia |
 |---|---|---|---|
-| R1 | Requisitos con fuente | ✅ | 74 FR, 18 NFR, 2 REG, 6 OPS, cada uno con fuente |
+| R1 | Requisitos con fuente | ✅ | 75 FR, 18 NFR, 2 REG, 6 OPS, cada uno con fuente |
 | R2 | Nada inventado | ✅ | P-01..P-06 resueltos por JCPVN (E2, 2026-12-15) |
 | R3 | NFR con métrica | ✅ | NFR-006/014/015 confirmados (E2) |
 | R4 | Alcance y exclusiones | ✅ | 01 §1.4 |
 | R5 | Conflictos visibles | ✅ | C-01..C-04 |
 | R6 | Glosario | ✅ | 10 términos |
-| A1 | Cobertura AC de FR | ✅ | 74/74 (script) |
+| A1 | Cobertura AC de FR | ✅ | 75/75 (script) |
 | A2 | Casos de rotura del README | ✅ | F-01..F-04, AC-FR-026/027/032/036/047/083 |
 | A3 | Valores límite | ✅ | saldo, límite crédito, TTL token |
 | A4 | EARS para NFR/REG/OPS | ✅ | 26 criterios |
