@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.3 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.3 (aprobado)
+> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -69,7 +69,7 @@ Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comporta
 | FR-076 | P A.8 | AC-FR-076-1 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-077 | E1/Q13, E2/P-03 | AC-FR-077-1 | F, E (prestamos) | loanIsExpired | ADR-002 | object_storage | ✅ |
 | FR-078 | E1/Q14, E2/P-02 | AC-FR-078-1, AC-FR-078-2 | F, E (prestamos) | amortizationSchedule | ADR-002 | object_storage | ✅ |
-| FR-079 | E1/Q19 | AC-FR-079-1, AC-FR-079-2 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
+| FR-079 | E1/Q19 | AC-FR-079-1, AC-FR-079-2, AC-FR-079-3 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-080 | P A.9 | AC-FR-080-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-081 | I2 | AC-FR-081-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-082 | E1/Q17 | AC-FR-082-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
@@ -171,7 +171,7 @@ Solo lo ejecutado y en verde a cierre de A.3. Un requisito aparece como **parcia
 | NFR-004 | `tests/integration/ledger.test.ts` (300 operaciones aleatorias y verificador) | A.2 | ✅ |
 | NFR-008 | `src/infrastructure/config.test.ts` | A.1 | ✅ |
 | NFR-013 | regla ESLint de `src/domain` + `domain.test.ts` sin I/O | A.1–A.2 | ✅ |
-| NFR-009 | — (implementado en `src/infrastructure/mongo.ts`, sin test propio) | A.1 | ⏳ sin test |
+| NFR-009 | `tests/integration/mongo-singleton.test.ts` (20 llamadas concurrentes, mismo cliente) | A.3 | ✅ |
 | FR-001 | `tests/integration/auth.test.ts` (email en Mailpit; inexistente sin envío), `tests/e2e/auth.spec.ts` (flujo completo) | A.3 | ✅ |
 | FR-002 | `tests/integration/auth.test.ts` (en base solo el hash) | A.3 | ✅ |
 | FR-003 | `src/domain/auth.test.ts` (14/15/16 min), `tests/integration/auth.test.ts` | A.3 | ✅ |
