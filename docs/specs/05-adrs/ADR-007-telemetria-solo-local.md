@@ -1,9 +1,9 @@
 # ADR-007 — Telemetría solo en local
 
-- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
-- **Fecha:** 2026-12-14 · **Versión:** 0.1
+- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+- **Fecha:** 2026-12-15 · **Versión:** 0.2
 - **Decisores:** JCPVN
-- **Requisitos:** NFR-010, NFR-011, CON-06, ⚠️ C-02
+- **Requisitos:** NFR-010, NFR-011, CON-06, C-02 (resuelto, E2)
 
 ## Contexto
 E1/P §7.4: OpenObserve únicamente en local.
