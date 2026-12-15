@@ -153,6 +153,11 @@ describe("entidades y auditoría (FR-090)", () => {
     expect(usuarioSchema.safeParse({ ...u, email: "no-es-email" }).success).toBe(false);
     expect(usuarioSchema.safeParse({ ...u, dni: "123" }).success).toBe(false);
     expect(usuarioSchema.safeParse({ ...u, role: "root" }).success).toBe(false);
+    // v0.4: el DNI es obligatorio salvo para el admin
+    const sinDni = { ...u, dni: undefined };
+    expect(usuarioSchema.safeParse(sinDni).success).toBe(false);
+    expect(usuarioSchema.safeParse({ ...sinDni, role: "admin" }).success).toBe(true);
+    expect(usuarioSchema.safeParse({ ...sinDni, role: "admin", dni: "123" }).success).toBe(false);
   });
   it("auditUpdate no toca created*", () => {
     expect(auditUpdate("u2", now)).toEqual({ updatedAt: now, updatedBy: "u2" });

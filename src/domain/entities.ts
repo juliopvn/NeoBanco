@@ -19,13 +19,22 @@ export const OPERATION_TYPES = [
 export const LOAN_TYPES = ["personal", "coche", "hipoteca"] as const;
 export const LOAN_STATES = ["solicitado", "aprobado", "rechazado", "aceptado", "expirado"] as const;
 
-export const usuarioSchema = z.object({
-  ...base,
-  dni: z.string().regex(/^\d{8}[A-Z]$/, "DNI inválido"),
-  nombre: z.string().min(1),
-  email: z.email(),
-  role: z.enum(ROLES),
-});
+/** El DNI es obligatorio para los clientes (`usuario`) y opcional para el `admin` (v0.4). */
+export const usuarioSchema = z
+  .object({
+    ...base,
+    dni: z
+      .string()
+      .regex(/^\d{8}[A-Z]$/, "DNI inválido")
+      .optional(),
+    nombre: z.string().min(1),
+    email: z.email(),
+    role: z.enum(ROLES),
+  })
+  .refine((u) => u.role === "admin" || u.dni !== undefined, {
+    path: ["dni"],
+    message: "el DNI es obligatorio para los usuarios",
+  });
 
 export const cuentaSchema = z.object({
   ...base,

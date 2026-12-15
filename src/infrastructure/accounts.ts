@@ -12,7 +12,7 @@ const nowOf = (ctx: Ctx) => (ctx.now ?? (() => new Date()))();
 
 export async function createUser(
   ctx: Ctx,
-  data: { dni: string; nombre: string; email: string; role: "admin" | "usuario" },
+  data: { dni?: string; nombre: string; email: string; role: "admin" | "usuario" },
   actor = "system",
 ): Promise<UsuarioDoc> {
   const doc = usuarioSchema.parse({

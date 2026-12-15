@@ -49,6 +49,53 @@ describe("esquema, validadores e índices", () => {
     expect(await rejects(collections(t.db).cuenta.insertOne({ ...acc, _id: newId() }))).toBe(true);
   });
 
+  it("DNI: obligatorio para usuario, opcional para admin; varios admin sin DNI conviven; el DNI duplicado sigue prohibido", async () => {
+    const mk = (role: "admin" | "usuario", dni?: string) =>
+      createUser(t.ctx, { nombre: "X", role, email: fakeEmail(), ...(dni ? { dni } : {}) });
+    expect(await rejects(mk("usuario"))).toBe(true);
+    expect((await mk("admin"))._id).toBeTruthy();
+    expect((await mk("admin"))._id).toBeTruthy();
+    const dni = fakeDni();
+    await mk("admin", dni);
+    expect(await rejects(mk("usuario", dni))).toBe(true);
+    // Mongo también lo exige aunque se salte el dominio
+    const raw = rawCol("usuario");
+    const base = {
+      createdAt: new Date(),
+      createdBy: "x",
+      updatedAt: new Date(),
+      updatedBy: "x",
+      nombre: "X",
+    };
+    expect(
+      await rejects(raw.insertOne({ ...base, _id: newId(), email: fakeEmail(), role: "usuario" })),
+    ).toBe(true);
+    expect(
+      await rejects(raw.insertOne({ ...base, _id: newId(), email: fakeEmail(), role: "admin" })),
+    ).toBe(false);
+  });
+
+  it("ensureSchema recrea un uq_dni antiguo no parcial sin perder datos", async () => {
+    const old = await createTestDb();
+    try {
+      const col = old.db.collection("usuario");
+      await col.dropIndex("uq_dni");
+      await col.createIndex({ dni: 1 }, { name: "uq_dni", unique: true });
+      const u = await createUser(old.ctx, {
+        dni: fakeDni(),
+        nombre: "X",
+        email: fakeEmail(),
+        role: "usuario",
+      });
+      await ensureSchema(old.db);
+      const idx = (await col.indexes()).find((i) => i.name === "uq_dni");
+      expect(idx?.partialFilterExpression).toEqual({ dni: { $type: "string" } });
+      expect(await col.countDocuments({ _id: u._id as never })).toBe(1);
+    } finally {
+      await old.close();
+    }
+  });
+
   it("el índice único de idempotencia impide dos movimientos con la misma (clave, cuenta)", async () => {
     const acc = await openAccount(t.ctx, (await user())._id);
     const mov = {

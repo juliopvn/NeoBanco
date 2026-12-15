@@ -25,12 +25,18 @@ const date = { bsonType: "date" };
 const cents = (min?: number) => ({ bsonType: INT, ...(min === undefined ? {} : { minimum: min }) });
 
 export const VALIDATORS: Record<CollectionName, Document> = {
-  usuario: jsonSchema(["dni", "nombre", "email", "role"], {
-    dni: { bsonType: "string", pattern: "^\\d{8}[A-Z]$" },
-    nombre: str,
-    email: str,
-    role: { enum: ["admin", "usuario"] },
-  }),
+  usuario: {
+    $and: [
+      jsonSchema(["nombre", "email", "role"], {
+        dni: { bsonType: "string", pattern: "^\\d{8}[A-Z]$" },
+        nombre: str,
+        email: str,
+        role: { enum: ["admin", "usuario"] },
+      }),
+      // v0.4: el DNI es obligatorio salvo para el admin.
+      { $or: [{ role: "admin" }, { dni: { $type: "string" } }] },
+    ],
+  },
   cuenta: jsonSchema(["usuario_id", "iban", "saldoCents", "fecha", "estado", "version"], {
     usuario_id: str,
     iban: { bsonType: "string", pattern: "^ES\\d{22}$" },
@@ -153,7 +159,12 @@ export const VALIDATORS: Record<CollectionName, Document> = {
 export const INDEXES: Record<CollectionName, IndexDescription[]> = {
   usuario: [
     { key: { email: 1 }, name: "uq_email", unique: true },
-    { key: { dni: 1 }, name: "uq_dni", unique: true },
+    {
+      key: { dni: 1 },
+      name: "uq_dni",
+      unique: true,
+      partialFilterExpression: { dni: { $type: "string" } },
+    },
   ],
   cuenta: [
     { key: { iban: 1 }, name: "uq_iban", unique: true },
@@ -214,7 +225,16 @@ export async function ensureSchema(db: Db): Promise<void> {
         validationAction: "error",
       });
     }
-    const indexes = INDEXES[name];
-    if (indexes.length > 0) await db.collection(name).createIndexes(indexes);
+    for (const index of INDEXES[name]) {
+      try {
+        await db.collection(name).createIndexes([index]);
+      } catch (e) {
+        // Un índice con el mismo nombre y otras opciones (p. ej. v0.4: `uq_dni` pasa a parcial) se recrea.
+        const code = (e as { code?: number }).code;
+        if ((code !== 85 && code !== 86) || !index.name) throw e;
+        await db.collection(name).dropIndex(index.name);
+        await db.collection(name).createIndexes([index]);
+      }
+    }
   }
 }
