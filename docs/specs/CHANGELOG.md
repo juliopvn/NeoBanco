@@ -2,6 +2,18 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.7 — 2026-12-15 · Ajustes de A.6 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Nuevo FR-095 (cancelar tarjeta) | 01-requirements.md (v0.2 → v0.7), 02-acceptance-criteria.md (AC-FR-095-1/2), 03-specs/01-functional-spec.md (`POST /api/tarjetas/{id}/cancelar`), 07-traceability-matrix.md, 08-validation-gate.md, README.md | Hace posible BR-02 y el estado `activa→cancelada`; un crédito con dispuesto no se cancela. FR 74 → 75; AC 79 → 81. |
+| `idempotencyKey` en `tarjetaMovimiento` | 03-specs/02-structural-spec.md (v0.4 → v0.7) | Idempotencia de la compra de tarjeta (03.1 §1); índice único (tarjeta_id, idempotencyKey). |
+| `version` en `tarjeta` | 03-specs/02-structural-spec.md | Contador de concurrencia que serializa compras, liquidación y cancelación. |
+| Dispuesto calculado | 03-specs/02-structural-spec.md | El dispuesto es la suma de las compras de crédito sin `movimiento_id`; no hay campo de deuda. |
+| Cuerpos de tarjetas | 03-specs/01-functional-spec.md (v0.6 → v0.7) | Compras, liquidación (con `Idempotency-Key`) y cancelación. |
+| Cobertura por tests de A.6 | 07-traceability-matrix.md (v0.6 → v0.7) | §8: FR-040 a FR-049 y FR-095. |
+
 ## v0.6 — 2026-12-15 · Ajustes de A.5 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
