@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
+> **Versión:** 0.5 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.5 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -8,7 +8,7 @@
 - Auth: cookie de sesión httpOnly. Roles `usuario` y `admin`. Cada handler comprueba sesión, rol y propiedad del recurso.
 - **Idempotencia:** `Idempotency-Key` obligatoria en: transferencia, retirada, compra de tarjeta, liquidación de crédito, pago de tributo, cargo de mandato, aceptar préstamo. Depósito: idempotente por `event.id` de Stripe.
 - Errores: JSON `{code, message}`, estilo RFC 9457 simplificado [SUPUESTO].
-- Paginación: `?page=&size=` (size por defecto 10).
+- Paginación: `?page=&size=` (size por defecto 10; máximo 100 [SUPUESTO], v0.5; fuera de rango = `VALIDATION_ERROR`).
 - Datos sensibles: nunca en respuestas completas ni logs (tarjeta enmascarada, sin DNI en logs).
 
 ### Catálogo de errores
@@ -45,7 +45,7 @@
 | GET | /api/cuentas | usuario | Lista propias | FR-011 |
 | GET | /api/cuentas/{id} | usuario | Detalle + movimientos paginados | FR-012 |
 | POST | /api/cuentas/{id}/cerrar | usuario | Cierra | FR-013, 014 |
-| POST | /api/transferencias | usuario | Interna o externa simulada | FR-020–028 |
+| POST | /api/transferencias | usuario | Cuerpo `{origenId, ibanDestino, importeCents}` y cabecera `Idempotency-Key`. El destino es un IBAN ES válido: si es de una cuenta de NeoBanco la transferencia es interna (cargo + abono con `operacionId`); si no, externa simulada (solo cargo). La respuesta incluye solo el movimiento del origen (v0.5) | FR-020–028 |
 | POST | /api/retiradas | usuario | Retira fondos | FR-034–036 |
 ### Depósitos
 | Método | Ruta | Rol | Descripción | FR |
