@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
+> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -58,7 +58,7 @@
 | POST/GET | /api/tarjetas | usuario | Crea / lista | FR-040–042 |
 | POST | /api/tarjetas/{id}/compras | usuario | Simula compra | FR-043–048 |
 | GET | /api/tarjetas/{id}/movimientos | usuario | Movimientos | FR-049 |
-| POST | /api/tarjetas/{id}/liquidar | usuario | ⏳ Liquida crédito (P-04) | FR-046 |
+| POST | /api/tarjetas/{id}/liquidar | usuario | Liquida crédito (acción explícita) | FR-046 |
 ### Mandatos y tributos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
@@ -103,9 +103,12 @@ Ejemplo crítico: `POST /api/transferencias` con `Idempotency-Key: k1`
 | BR-01 | cargo permitido ⇔ cuenta abierta ∧ saldoCents ≥ importe | ledger | FR-024, 027 |
 | BR-02 | cierre ⇔ saldo = 0 ∧ tarjetas activas = 0 ∧ mandatos activos = 0 | cuentas | FR-013 |
 | BR-03 | compra crédito ⇔ dispuesto + importe ≤ límite | tarjetas | FR-047 |
-| BR-04 | compra débito ⇔ BR-01 ∧ gastado hoy + importe ≤ límite ⏳P-01 | tarjetas | FR-044 |
+| BR-04 | compra débito ⇔ BR-01 ∧ gastado hoy (UTC) + importe ≤ `limiteCents` de la tarjeta | tarjetas | FR-044 |
 | BR-05 | transiciones préstamo: solicitado→aprobado\|rechazado; aprobado→aceptado\|expirado; el resto prohibido | préstamos | FR-074 |
 | BR-06 | solo admin aprueba/rechaza; el aprobador ≠ solicitante | préstamos | FR-076 |
 | BR-07 | impersonación ⇒ todos los métodos no GET se rechazan | proxy + servicios | FR-083 |
 | BR-08 | depósito se abona si firma válida ∧ `paymentId` no procesado | stripe | FR-031, 032 |
 | BR-09 | IBAN ES: 24 caracteres, control mod-97 = 1 | cuentas | FR-010 |
+| BR-10 | préstamo `aprobado` expira si edad desde la aprobación ≥ 7 días (UTC), evaluado al consultar o aceptar | préstamos | FR-077 |
+| BR-11 | cuota francesa = C·i/(1−(1+i)^−n), i = TIN/12, redondeo a céntimos; la última cuota ajusta el residuo; solo informativa | préstamos | FR-078 |
+| BR-12 | liquidar crédito = cargo del dispuesto en la cuenta, exige BR-01 y deja dispuesto = 0 | tarjetas | FR-046 |
