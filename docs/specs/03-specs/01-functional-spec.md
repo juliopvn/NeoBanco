@@ -1,0 +1,111 @@
+# 03.1 — Especificación funcional
+
+> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
+
+## 1. Convenciones
+- Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
+- Importes: enteros en céntimos (`amountCents`), moneda EUR. Fechas ISO-8601 UTC.
+- Auth: cookie de sesión httpOnly. Roles `usuario` y `admin`. Cada handler comprueba sesión, rol y propiedad del recurso.
+- **Idempotencia:** `Idempotency-Key` obligatoria en: transferencia, retirada, compra de tarjeta, liquidación de crédito, pago de tributo, cargo de mandato, aceptar préstamo. Depósito: idempotente por `event.id` de Stripe.
+- Errores: JSON `{code, message}`, estilo RFC 9457 simplificado [SUPUESTO].
+- Paginación: `?page=&size=` (size por defecto 10).
+- Datos sensibles: nunca en respuestas completas ni logs (tarjeta enmascarada, sin DNI en logs).
+
+### Catálogo de errores
+| code | HTTP | Significado |
+|---|---|---|
+| UNAUTHENTICATED | 401 | Sin sesión |
+| FORBIDDEN | 403 | Rol o propiedad insuficiente |
+| NOT_FOUND | 404 | Recurso inexistente o ajeno |
+| VALIDATION_ERROR | 400 | Fallo de zod |
+| RATE_LIMITED | 429 | Demasiadas solicitudes de magic link |
+| TOKEN_INVALID | 400 | Token caducado, usado o inexistente |
+| INSUFFICIENT_FUNDS | 422 | Saldo insuficiente |
+| ACCOUNT_CLOSED | 422 | Cuenta cerrada |
+| SAME_ACCOUNT | 422 | Origen = destino |
+| ACCOUNT_NOT_CLOSABLE | 422 | Saldo, tarjetas o mandatos activos |
+| CARD_LIMIT_EXCEEDED | 422 | Compra supera el límite |
+| MANDATE_CANCELLED | 422 | Mandato no activo |
+| INVALID_TRANSITION | 409 | Transición de préstamo inválida |
+| IMPERSONATION_READ_ONLY | 403 | Escritura durante impersonación |
+| INVALID_SIGNATURE | 400 | Webhook con firma inválida |
+| IDEMPOTENCY_CONFLICT | 409 | Misma clave con payload distinto |
+
+## 2. Endpoints
+### Auth
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| POST | /api/auth/magic-link | público | Solicita enlace | FR-001, 006 |
+| GET | /api/auth/verify | público | Canjea token y crea sesión | FR-002–005 |
+| POST | /api/auth/logout | autenticado | Cierra sesión | FR-005 |
+### Cuentas y libro
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| POST | /api/cuentas | usuario | Abre cuenta | FR-010 |
+| GET | /api/cuentas | usuario | Lista propias | FR-011 |
+| GET | /api/cuentas/{id} | usuario | Detalle + movimientos paginados | FR-012 |
+| POST | /api/cuentas/{id}/cerrar | usuario | Cierra | FR-013, 014 |
+| POST | /api/transferencias | usuario | Interna o externa simulada | FR-020–028 |
+| POST | /api/retiradas | usuario | Retira fondos | FR-034–036 |
+### Depósitos
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| POST | /api/depositos | usuario | Crea sesión Stripe Checkout | FR-030 |
+| POST | /api/stripe/webhook | Stripe (firma) | Abona; cuerpo crudo | FR-031–033 |
+### Tarjetas
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| POST/GET | /api/tarjetas | usuario | Crea / lista | FR-040–042 |
+| POST | /api/tarjetas/{id}/compras | usuario | Simula compra | FR-043–048 |
+| GET | /api/tarjetas/{id}/movimientos | usuario | Movimientos | FR-049 |
+| POST | /api/tarjetas/{id}/liquidar | usuario | ⏳ Liquida crédito (P-04) | FR-046 |
+### Mandatos y tributos
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| POST/GET | /api/mandatos | usuario | Crea / lista con cuenta | FR-050, 051 |
+| POST | /api/mandatos/{id}/cancelar | usuario | Cancela | FR-052 |
+| POST | /api/admin/mandatos/{id}/cargos | admin | Emite cargo | FR-053–055 |
+| GET | /api/tributos | usuario | Catálogo | FR-060 |
+| POST/GET | /api/pagos-tributo | usuario | Paga / lista con cuenta | FR-061–063 |
+| GET | /api/pagos-tributo/{id}/justificante | usuario | PDF del dueño | FR-064, 065 |
+### Préstamos
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| POST/GET | /api/prestamos | usuario | Solicita / lista | FR-070 |
+| POST | /api/admin/prestamos/{id}/aprobar | admin | Aprueba | FR-071, 074, 076 |
+| POST | /api/admin/prestamos/{id}/rechazar | admin | Rechaza con motivo | FR-071 |
+| POST | /api/prestamos/{id}/aceptar | usuario | Acepta y abona | FR-072–075 |
+### Admin
+| Método | Ruta | Rol | Descripción | FR |
+|---|---|---|---|---|
+| GET | /api/admin/usuarios, /cuentas, /prestamos?estado=solicitado | admin | Listados | FR-080 |
+| POST | /api/admin/impersonar/{usuarioId} | admin | Inicia | FR-081, 084, 086 |
+| POST | /api/admin/impersonar/salir | admin | Termina | FR-085 |
+| GET | /api/health | público | Mongo, SMTP, S3 | FR-094 |
+
+Ejemplo crítico: `POST /api/transferencias` con `Idempotency-Key: k1`
+```json
+{"fromAccountId":"…","to":{"type":"internal","accountId":"…"},"amountCents":2500,"concept":"Alquiler"}
+→ 201 {"operacionId":"op_…","movements":[{"accountId":"…","amountCents":-2500},{"accountId":"…","amountCents":2500}]}
+```
+
+## 3. Eventos de dominio (internos, sin bus externo [SUPUESTO])
+| Evento | Payload mínimo | Productor | Consumidor |
+|---|---|---|---|
+| OperacionRegistrada | operacionId, tipo | ledger | log/telemetría |
+| DepositoAbonado | paymentId, accountId | stripe webhook | ledger |
+| PrestamoAceptado | prestamoId | préstamos | ledger |
+| ImpersonacionIniciada/Finalizada | adminId, usuarioId | admin | auditoría |
+
+## 4. Reglas de negocio
+| ID | Regla | Dónde | Fuente |
+|---|---|---|---|
+| BR-01 | cargo permitido ⇔ cuenta abierta ∧ saldoCents ≥ importe | ledger | FR-024, 027 |
+| BR-02 | cierre ⇔ saldo = 0 ∧ tarjetas activas = 0 ∧ mandatos activos = 0 | cuentas | FR-013 |
+| BR-03 | compra crédito ⇔ dispuesto + importe ≤ límite | tarjetas | FR-047 |
+| BR-04 | compra débito ⇔ BR-01 ∧ gastado hoy + importe ≤ límite ⏳P-01 | tarjetas | FR-044 |
+| BR-05 | transiciones préstamo: solicitado→aprobado\|rechazado; aprobado→aceptado\|expirado; el resto prohibido | préstamos | FR-074 |
+| BR-06 | solo admin aprueba/rechaza; el aprobador ≠ solicitante | préstamos | FR-076 |
+| BR-07 | impersonación ⇒ todos los métodos no GET se rechazan | proxy + servicios | FR-083 |
+| BR-08 | depósito se abona si firma válida ∧ `paymentId` no procesado | stripe | FR-031, 032 |
+| BR-09 | IBAN ES: 24 caracteres, control mod-97 = 1 | cuentas | FR-010 |
