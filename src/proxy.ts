@@ -6,7 +6,14 @@ import { SESSION_COOKIE, verifySession } from "@/infrastructure/session";
  * Comprobación optimista de la cookie (FR-009). No sustituye la autorización real:
  * cada route handler y server action vuelve a comprobar sesión y rol con `requireUser`.
  */
-const PUBLIC = ["/", "/login", "/api/auth/magic-link", "/api/auth/verify", "/api/health"];
+const PUBLIC = [
+  "/",
+  "/login",
+  "/api/auth/magic-link",
+  "/api/auth/verify",
+  "/api/health",
+  "/api/stripe/webhook",
+];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

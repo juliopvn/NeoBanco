@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import type { Role, SessionUser } from "@/domain/auth";
 import { DomainError } from "@/domain/errors";
 import { SESSION_COOKIE, sessionUserFromCookie } from "./auth";
-import { getConfig } from "./config";
+import { ConfigError, getConfig } from "./config";
 import { getDb } from "./mongo";
 
 /** FR-009: todo route handler y server action llama a esto; sin sesión 401, con rol insuficiente 403. */
@@ -23,6 +23,9 @@ export async function requireUser(role?: Role): Promise<SessionUser> {
 export function problem(e: unknown): NextResponse {
   if (e instanceof DomainError) {
     return NextResponse.json({ code: e.code, message: e.message }, { status: e.http });
+  }
+  if (e instanceof ConfigError) {
+    return NextResponse.json({ code: "SERVICE_UNAVAILABLE", message: e.message }, { status: 503 });
   }
   console.error(
     JSON.stringify({ level: "error", msg: "error no controlado", name: (e as Error)?.name }),

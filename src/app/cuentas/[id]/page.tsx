@@ -6,6 +6,7 @@ import { getAccountDetail } from "@/infrastructure/accounts";
 import { pageUser } from "@/infrastructure/http-auth";
 import { getDb } from "@/infrastructure/mongo";
 import { AccountActions } from "../account-actions";
+import { DepositForm, WithdrawForm } from "./money-forms";
 import { TransferForm } from "./transfer-form";
 
 export const dynamic = "force-dynamic";
@@ -15,11 +16,11 @@ export default async function CuentaPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; deposito?: string }>;
 }) {
   const user = await pageUser("usuario");
   const { id } = await params;
-  const { page } = await searchParams;
+  const { page, deposito } = await searchParams;
   let d;
   try {
     d = await getAccountDetail({ db: await getDb() }, user, id, { page });
@@ -39,8 +40,17 @@ export default async function CuentaPage({
         Estado: <strong>{cuenta.estado}</strong> · Saldo:{" "}
         <strong>{formatCents(cuenta.saldoCents)}</strong>
       </p>
+      {deposito === "ok" && (
+        <p role="status">
+          Pago recibido por Stripe. El saldo se actualiza cuando se confirma el pago (puede tardar
+          unos segundos).
+        </p>
+      )}
+      {deposito === "cancelado" && <p role="status">Depósito cancelado: no se ha cobrado nada.</p>}
       {cuenta.estado === "abierta" && (
         <>
+          <DepositForm cuentaId={cuenta._id} />
+          <WithdrawForm cuentaId={cuenta._id} />
           <TransferForm origenId={cuenta._id} />
           <AccountActions mode="close" cuentaId={cuenta._id} />
         </>

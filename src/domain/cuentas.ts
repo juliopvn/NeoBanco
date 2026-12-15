@@ -46,3 +46,12 @@ export function parseOrThrow<T>(schema: z.ZodType<T>, raw: unknown): T {
   }
   return r.data;
 }
+
+/** FR-030: depósito sobre una cuenta propia; el importe en céntimos, positivo. */
+export const depositInputSchema = z.object({
+  cuentaId: z.string().min(1),
+  importeCents: positiveCentsSchema,
+});
+
+/** FR-034: retirada con destino simulado (solo cargo). */
+export const withdrawalInputSchema = depositInputSchema;

@@ -11,6 +11,8 @@ export default defineConfig({
     command: "npm run dev",
     url: "http://localhost:3000/api/health",
     reuseExistingServer: true,
+    // Secreto de webhook solo para estas pruebas (el e2e firma los eventos con él); no es un secreto real.
+    env: { STRIPE_WEBHOOK_SECRET: "whsec_test_secret_para_tests_0123456789" },
     timeout: 120_000,
   },
 });
