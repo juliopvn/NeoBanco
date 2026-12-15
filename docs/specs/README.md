@@ -1,11 +1,11 @@
 # Paquete de especificación SDD — NeoBanco
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 > Generado por IA a partir de `PROMPT_NeoBanco.md` y la entrevista. No sustituye al `README.md` raíz.
 
 | # | Artefacto | Contenido |
 |---|---|---|
-| 01 | `01-requirements.md` | 74 FR, 18 NFR, 2 REG, 6 OPS, 4 conflictos y 6 pendientes (todos resueltos en E2, 2026-12-15) |
+| 01 | `01-requirements.md` | 75 FR, 18 NFR, 2 REG, 6 OPS, 4 conflictos y 6 pendientes (todos resueltos en E2, 2026-12-15) |
 | 02 | `02-acceptance-criteria.md` | BDD por FR y 26 criterios EARS |
 | 03 | `03-specs/` | Funcional, estructural, comportamental, operativa |
 | 04 | `04-contracts.ts` | Contratos, compila con `tsc --strict` |
