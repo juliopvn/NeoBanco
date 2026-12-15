@@ -1,6 +1,6 @@
 # 02 — Criterios de aceptación
 
-> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
+> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
 > FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
 > Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
 > Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
@@ -258,6 +258,16 @@ Característica: Tarjetas
     Dado compras con una tarjeta de débito y otra de crédito
     Cuando Ana ve los movimientos de cada tarjeta
     Entonces aparecen todas las compras de cada una
+  # AC-FR-095-1
+  Escenario: Cancelar tarjeta
+    Dado una tarjeta de débito activa de Ana
+    Cuando Ana la cancela
+    Entonces estado=cancelada, rechaza nuevas compras con INVALID_TRANSITION y su cuenta puede cerrarse si el saldo es 0
+  # AC-FR-095-2
+  Escenario: Cancelar crédito con deuda
+    Dado una tarjeta de crédito con dispuesto 3000
+    Cuando Ana intenta cancelarla
+    Entonces se rechaza con INVALID_TRANSITION; tras liquidar (dispuesto 0) se cancela
 
 Característica: Domiciliaciones
   # AC-FR-050-1
