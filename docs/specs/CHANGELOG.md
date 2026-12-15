@@ -2,6 +2,17 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.6 — 2026-12-15 · Ajustes de A.5 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Código `SERVICE_UNAVAILABLE` (503) | 03-specs/01-functional-spec.md (v0.5 → v0.6) | Para un servicio no configurado (p. ej. sin `STRIPE_SECRET_KEY` en local). |
+| Cuerpos de `/api/depositos` y `/api/retiradas` | 03-specs/01-functional-spec.md | Entrada, salida y que el depósito no cambia el saldo. |
+| Eventos del webhook | 03-specs/01-functional-spec.md | Abona con `completed` y `async_payment_succeeded` si el pago no es `unpaid`; `async_payment_failed` marca fallido; el resto se ignora. Sigue la guía de fulfillment de Stripe. |
+| F-10 y F-11 | 03-specs/03-behavioral-spec.md (v0.2 → v0.6) | Pago que no se puede abonar (cuenta cerrada, importe o moneda distintos) y caída entre el abono y la marca. |
+| Cobertura por tests de A.5 | 07-traceability-matrix.md (v0.5 → v0.6) | §8: FR-030 a FR-036. FR-030 queda parcial (creación real de la sesión sin probar contra Stripe). |
+
 ## v0.5 — 2026-12-15 · Ajustes de A.4 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
