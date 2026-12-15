@@ -1,6 +1,6 @@
 # 03.2 — Especificación estructural
 
-> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
+> **Versión:** 0.3 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.3 (aprobado)
 
 ## 1. C4 — Contexto
 ```mermaid
@@ -59,7 +59,7 @@ erDiagram
 ```
 | Colección | Columnas clave | Restricciones |
 |---|---|---|
-| usuario | dni, nombre, email, role, estado | únicos: email, dni |
+| usuario | dni, nombre, email, role | únicos: email, dni. Sin `estado` (v0.3): ningún FR define bloqueo, suspensión ni baja de usuarios; si se necesitara, se abre como FR nuevo. |
 | cuenta | usuario_id, iban, saldoCents, estado, version | único iban; `saldoCents >= 0` ($jsonSchema) |
 | movimiento | cuenta_id, importeCents (con signo), tipo, operacionId, idempotencyKey, saldoPosteriorCents | único (idempotencyKey, cuenta_id); inmutable (append-only) |
 | tarjeta | cuenta_id, tipo, last4, limiteCents, estado | limiteCents entero > 0 |
