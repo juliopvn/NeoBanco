@@ -25,3 +25,19 @@ export function sumCents(values: readonly Cents[]): Cents {
   }
   return total;
 }
+
+/** Formato de pantalla con aritmética entera (sin flotantes): 123456 → "1.234,56 €". */
+export function formatCents(cents: Cents): string {
+  if (!isCents(cents)) throw new RangeError(`importe no entero: ${cents}`);
+  const abs = Math.abs(cents);
+  const euros = String(Math.trunc(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const dec = String(abs % 100).padStart(2, "0");
+  return `${cents < 0 ? "-" : ""}${euros},${dec} €`;
+}
+
+/** Importe escrito por una persona ("25", "25,5", "25.50") a céntimos, sin flotantes. null si no es válido. */
+export function parseEurosToCents(input: string): Cents | null {
+  const m = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(input.trim());
+  if (!m) return null;
+  return Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0") || "0");
+}

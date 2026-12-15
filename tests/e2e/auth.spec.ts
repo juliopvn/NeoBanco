@@ -66,8 +66,8 @@ test("flujo completo: enlace → sesión → reutilización rechazada → logout
 
   const cookie = (await context.cookies()).find((c) => c.name === "nb_session")!;
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });
-  // con sesión el proxy deja pasar: la ruta aún no existe (A.4), pero ya no es 401
-  expect((await page.request.get("/api/cuentas")).status()).toBe(404);
+  // con sesión el proxy deja pasar y la API responde
+  expect((await page.request.get("/api/cuentas")).status()).toBe(200);
 
   // reutilizar el enlace no crea otra sesión
   await request.get(link, { maxRedirects: 0 }).then((r) => expect(r.status()).toBe(303));

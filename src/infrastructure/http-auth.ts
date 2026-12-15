@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import type { Role, SessionUser } from "@/domain/auth";
 import { DomainError } from "@/domain/errors";
@@ -27,4 +28,14 @@ export function problem(e: unknown): NextResponse {
     JSON.stringify({ level: "error", msg: "error no controlado", name: (e as Error)?.name }),
   );
   return NextResponse.json({ code: "INTERNAL", message: "error interno" }, { status: 500 });
+}
+
+/** Para páginas (server components): sin sesión o con otro rol, redirige a /login. */
+export async function pageUser(role?: Role): Promise<SessionUser> {
+  try {
+    return await requireUser(role);
+  } catch (e) {
+    if (e instanceof DomainError) redirect("/login");
+    throw e;
+  }
 }

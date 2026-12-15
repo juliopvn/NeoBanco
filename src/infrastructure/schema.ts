@@ -219,22 +219,49 @@ export async function ensureSchema(db: Db): Promise<void> {
         validationAction: "error",
       });
     } else {
-      await db.createCollection(name, {
-        validator,
-        validationLevel: "strict",
-        validationAction: "error",
-      });
-    }
-    for (const index of INDEXES[name]) {
       try {
-        await db.collection(name).createIndexes([index]);
+        await db.createCollection(name, {
+          validator,
+          validationLevel: "strict",
+          validationAction: "error",
+        });
       } catch (e) {
-        // Un índice con el mismo nombre y otras opciones (p. ej. v0.4: `uq_dni` pasa a parcial) se recrea.
-        const code = (e as { code?: number }).code;
-        if ((code !== 85 && code !== 86) || !index.name) throw e;
-        await db.collection(name).dropIndex(index.name);
-        await db.collection(name).createIndexes([index]);
+        // NamespaceExists (48): otro proceso la creó a la vez; basta con fijar el validador.
+        if ((e as { code?: number }).code !== 48) throw e;
+        await db.command({
+          collMod: name,
+          validator,
+          validationLevel: "strict",
+          validationAction: "error",
+        });
+      }
+    }
+    for (const index of INDEXES[name]) await ensureIndex(db, name, index);
+  }
+}
+
+/**
+ * Crea el índice; si existe con el mismo nombre y otras opciones (p. ej. v0.4: `uq_dni` pasa a parcial) lo recrea.
+ * Tolera que otro proceso haga lo mismo a la vez (dos arranques o seeds simultáneos).
+ */
+async function ensureIndex(db: Db, collection: string, index: IndexDescription): Promise<void> {
+  const INDEX_OPTIONS_CONFLICT = 85;
+  const INDEX_KEY_SPECS_CONFLICT = 86;
+  const INDEX_NOT_FOUND = 27;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      await db.collection(collection).createIndexes([index]);
+      return;
+    } catch (e) {
+      const code = (e as { code?: number }).code;
+      if ((code !== INDEX_OPTIONS_CONFLICT && code !== INDEX_KEY_SPECS_CONFLICT) || !index.name)
+        throw e;
+      try {
+        await db.collection(collection).dropIndex(index.name);
+      } catch (d) {
+        if ((d as { code?: number }).code !== INDEX_NOT_FOUND) throw d;
       }
     }
   }
+  throw new Error(`no se pudo crear el índice ${collection}.${index.name}`);
 }

@@ -14,3 +14,9 @@ export function getMongoClient(): Promise<MongoClient> {
 export async function getDb(): Promise<Db> {
   return (await getMongoClient()).db(getConfig().MONGODB_DB);
 }
+
+/** Cliente y base juntos: lo que necesitan los servicios que abren transacciones (libro contable). */
+export async function getContext(): Promise<{ client: MongoClient; db: Db }> {
+  const client = await getMongoClient();
+  return { client, db: client.db(getConfig().MONGODB_DB) };
+}

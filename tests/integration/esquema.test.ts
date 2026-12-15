@@ -40,6 +40,25 @@ describe("esquema, validadores e índices", () => {
     for (const n of COLLECTIONS) expect(names).toContain(n);
   });
 
+  it("varios ensureSchema simultáneos (arranques o seeds a la vez) no fallan, ni en base nueva ni con un uq_dni antiguo", async () => {
+    const fresh = await createTestDb(); // ya trae el esquema; la borramos para repetir desde cero
+    try {
+      await fresh.db.dropDatabase();
+      await Promise.all(Array.from({ length: 6 }, () => ensureSchema(fresh.db)));
+      const col = fresh.db.collection("usuario");
+      await col.dropIndex("uq_dni");
+      await col.createIndex({ dni: 1 }, { name: "uq_dni", unique: true });
+      await Promise.all(Array.from({ length: 6 }, () => ensureSchema(fresh.db)));
+      expect(
+        (await col.indexes()).find((i) => i.name === "uq_dni")?.partialFilterExpression,
+      ).toEqual({
+        dni: { $type: "string" },
+      });
+    } finally {
+      await fresh.close();
+    }
+  });
+
   it("índices únicos: email, DNI e IBAN", async () => {
     const u = await user();
     const dup = { dni: fakeDni(), nombre: "X", role: "usuario" as const };
