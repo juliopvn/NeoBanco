@@ -1,6 +1,6 @@
 # 02 — Criterios de aceptación
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
 > FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
 > Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
 > Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
@@ -15,7 +15,7 @@ Característica: Autenticación por magic link
   # AC-FR-001-1
   Escenario: Solicitud correcta
     Cuando solicita un enlace para "ana@example.com"
-    Entonces Mailpit recibe 1 email con un enlace a /auth/verify?token=...
+    Entonces Mailpit recibe 1 email con un enlace a /api/auth/verify?token=...
   # AC-FR-001-2
   Escenario: Email inexistente
     Cuando solicita un enlace para "nadie@example.com"
@@ -56,6 +56,7 @@ Característica: Autenticación por magic link
   Escenario: Rate limit
     Cuando se hacen 6 solicitudes seguidas para el mismo email (umbral: 5 por 15 min)
     Entonces la sexta devuelve 429 y no envía email
+    # Limitación conocida (v0.4): el 429 solo aparece para emails registrados, porque el contador son los tokens emitidos; un email inexistente siempre recibe 202 (AC-FR-001-2).
   # AC-FR-007-1
   Escenario: Seed del admin
     Dado ADMIN_EMAIL definido
@@ -375,6 +376,11 @@ Característica: Préstamos
   Escenario: Documento ajeno
     Cuando un usuario que no es el solicitante ni admin pide el documento
     Entonces 403/404
+  # AC-FR-079-3
+  Escenario: El admin ve el adjunto al validar (v0.4)
+    Dado la solicitud de Ana con un documento adjunto
+    Cuando un admin pide el documento
+    Entonces lo recibe y no se modifica la solicitud
 
 Característica: Admin e impersonación
   # AC-FR-080-1
