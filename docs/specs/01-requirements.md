@@ -1,7 +1,7 @@
 # 01 — Requisitos de NeoBanco
 
-> **Versión:** 0.1 · **Estado:** Aprobado· **Firma:** JCPVN · 2026-12-14 · v0.1 (aprobado)
-> **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT).
+> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT; E2 = decisiones de JCPVN del 2026-12-15 sobre pendientes y conflictos).
 > **Regla:** nada fuera de estas fuentes entra como hecho. ⏳ = pendiente de decisión humana; ⚠️ = conflicto.
 > La IA redacta; **la validación, confirmación y firma son humanas**.
 
@@ -62,7 +62,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | FR-002 | El sistema debe guardar solo el hash del token del enlace mágico. | M | P A.3 |
 | FR-003 | El sistema debe rechazar un token caducado (TTL = `MAGIC_LINK_TTL_MINUTES`, 15 por defecto). | M | P §6.2, A.3 |
 | FR-004 | El sistema debe rechazar un token ya usado (un solo uso). | M | P A.3 |
-| FR-005 | El sistema debe crear sesión mediante cookie httpOnly y SameSite. | M | P A.3 |
+| FR-005 | El sistema debe crear sesión mediante cookie httpOnly y SameSite, con caducidad de 7 días. | M | P A.3, E2 |
 | FR-006 | El sistema debe limitar la frecuencia de solicitudes de magic link. | M | P A.11 |
 | FR-007 | El sistema debe crear el primer admin por seed con el email de `ADMIN_EMAIL`. | M | E1/Q18 |
 | FR-008 | El sistema debe impedir que un usuario vea u opere cuentas ajenas. | M | R, P §5 |
@@ -108,9 +108,9 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | FR-041 | El sistema debe mostrar el número de tarjeta enmascarado (solo últimos 4 dígitos). | M | P §3 |
 | FR-042 | Cada tarjeta debe tener un límite en céntimos. | M | I |
 | FR-043 | El usuario debe poder simular compras con tarjeta. | M | E1/Q8 |
-| FR-044 | Una compra con débito debe cargar la cuenta al instante y respetar un límite diario. | M | E1/Q7 |
+| FR-044 | Una compra con débito debe cargar la cuenta al instante y rechazarse si el gasto acumulado de ese día (UTC) supera el límite de la tarjeta. | M | E1/Q7, E2/P-01 |
 | FR-045 | Una compra con crédito debe acumularse hasta el límite sin cargar la cuenta hasta su liquidación. | M | E1/Q7 |
-| FR-046 | El usuario debe poder liquidar el crédito dispuesto contra su cuenta. | M | E1/Q7 |
+| FR-046 | El usuario debe poder liquidar el crédito dispuesto mediante acción explícita, cargándose en su cuenta el importe dispuesto (requiere saldo suficiente) y liberando el límite. | M | E1/Q7, E2/P-04 |
 | FR-047 | El sistema debe rechazar una compra que supere el límite. | M | I |
 | FR-048 | El sistema debe rechazar una compra de débito sin saldo suficiente. | M | P A.6 |
 | FR-049 | El usuario debe ver los movimientos de tarjeta tanto de débito como de crédito. | M | I2 |
@@ -129,10 +129,10 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | ID | Requisito | Prior. | Fuente |
 |---|---|---|---|
 | FR-060 | El sistema debe ofrecer un catálogo de tributos (emisora, ayuntamiento). | M | I, E1/Q9 |
-| FR-061 | El usuario debe poder pagar un tributo con referencia e importe desde una cuenta propia. | M | I |
+| FR-061 | El usuario debe poder pagar un tributo con referencia e importe libre (introducido por el usuario) desde una cuenta propia. | M | I, E2/P-06 |
 | FR-062 | El sistema debe mostrar con qué cuenta se pagó cada tributo. | M | I2 |
 | FR-063 | El sistema debe rechazar el pago de un tributo superior al saldo. | M | P A.7 |
-| FR-064 | El sistema debe generar un justificante PDF del pago y guardarlo en almacenamiento S3. | M | E1/Q19 |
+| FR-064 | El sistema debe generar un justificante PDF del pago y guardarlo en almacenamiento S3. Si falla el almacenamiento, el pago se mantiene y el justificante se regenera al solicitarlo. | M | E1/Q19, E2/F-07 |
 | FR-065 | El justificante solo debe ser accesible por su dueño. | M | P A.7 |
 
 ### 3.8 Préstamos (F8)
@@ -145,8 +145,8 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | FR-074 | El sistema debe rechazar transiciones de estado inválidas. | M | P A.8 |
 | FR-075 | Aceptar dos veces debe abonar una sola vez. | M | P A.8 |
 | FR-076 | Un usuario no debe poder aprobar su propia solicitud. | M | P A.8 |
-| FR-077 | Un préstamo `aprobado` no aceptado debe pasar a `expirado`. | S | E1/Q13 |
-| FR-078 | El sistema debe mostrar TIN fijo por tipo y un cuadro de amortización solo informativo. | S | E1/Q14 |
+| FR-077 | Un préstamo `aprobado` no aceptado debe pasar a `expirado` cuando su edad desde la aprobación sea ≥ 7 días (UTC), evaluado al consultar o aceptar. | S | E1/Q13, E2/P-03 |
+| FR-078 | El sistema debe mostrar TIN fijo por tipo (personal 8 %, coche 6 %, hipoteca simplificada 3 %) y un cuadro de amortización informativo de sistema francés (cuota constante), sin generar movimientos. | S | E1/Q14, E2/P-02 |
 | FR-079 | El usuario debe poder adjuntar documentos a la solicitud, almacenados en S3. | S | E1/Q19 |
 
 ### 3.9 Admin e impersonación (F9)
@@ -177,7 +177,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | NFR-003 | Fiabilidad | Toda operación que mueve dinero es idempotente. | misma clave ⇒ 1 efecto | P §0 |
 | NFR-004 | Fiabilidad | Invariante `saldoCents == Σ movimientos` por cuenta. | 100 % cuentas | R |
 | NFR-005 | Seguridad | Cabeceras de seguridad y CSP reales. | verificadas por test | P A.11 |
-| NFR-006 | Seguridad | Rate limit del magic link. | ⏳ Propuesta: 5 solicitudes / 15 min por email | P A.11 |
+| NFR-006 | Seguridad | Rate limit del magic link. | 5 solicitudes / 15 min por email | P A.11, E2/P-05 |
 | NFR-007 | Seguridad | Logs sin DNI, número de tarjeta ni tokens. | 0 apariciones en test | P A.10 |
 | NFR-008 | Mantenibilidad | Configuración validada con zod al arrancar y coincidente 1:1 con `.env.example`. | test | P §6.2 |
 | NFR-009 | Mantenibilidad | Conexión Mongo singleton reutilizada. | 1 cliente por proceso | P §2 |
@@ -185,8 +185,8 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | NFR-011 | Observabilidad | Logs JSON a stdout con `operacionId`, siempre. | — | P B.6 |
 | NFR-012 | Mantenibilidad | Servicios externos tras abstracción seleccionada por variables de entorno. | cambio solo de config | CON-09 |
 | NFR-013 | Mantenibilidad | Dominio puro separado de Next.js y Mongo. | tests unitarios sin I/O | P §2 |
-| NFR-014 | Rendimiento | Latencia de operaciones de dinero. | ⏳ Propuesta: p95 ≤ 500 ms en local | — |
-| NFR-015 | Usabilidad | Accesibilidad de la UI. | ⏳ Propuesta: WCAG 2.1 AA | — |
+| NFR-014 | Rendimiento | Latencia de operaciones de dinero. | p95 ≤ 500 ms en local | E2/P-05 |
+| NFR-015 | Usabilidad | Accesibilidad de la UI. | WCAG 2.1 AA | E2/P-05 |
 | NFR-016 | Calidad | La documentación no afirma en presente nada no construido y verificado. | revisión A.11 | R, P §0 |
 | NFR-017 | Seguridad | Ningún secreto ni email/dato personal real en el repo. | grep limpio | P §6.1 |
 | NFR-018 | Calidad | Los tests no siembran saldos saltándose el dominio ni llaman a endpoints inexistentes. | revisión | P §0 |
@@ -194,8 +194,8 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 ## 5. Requisitos regulatorios
 | ID | Norma | Requisito | Fuente |
 |---|---|---|---|
-| REG-001 | PCI DSS (delegación) | ⏳ Propuesta: la app no recibe ni guarda datos de tarjeta de pago (Stripe Checkout alojado). | I, E1/Q11 |
-| REG-002 | Protección de datos | ⏳ Propuesta: DNI y email no se escriben en logs ni en el repo. | P §6.1 |
+| REG-001 | PCI DSS (delegación) | La app no recibe ni guarda datos de tarjeta de pago (Stripe Checkout alojado). | I, E1/Q11, E2/P-05 |
+| REG-002 | Protección de datos | DNI y email no se escriben en logs ni en el repo. | P §6.1, E2/P-05 |
 
 ## 6. Requisitos operativos
 | ID | Requisito | Fuente |
@@ -205,27 +205,27 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | OPS-003 | Seeds por entorno (`local`, `staging`, `production`) como workflow manual en desplegados. | P A.10, B.3 |
 | OPS-004 | Rollback re-promoviendo el despliegue anterior en Vercel. | P B.6 |
 | OPS-005 | Espejo manual GitLab → GitHub documentado. | P B.3 |
-| OPS-006 | Backups/RPO/RTO: ⏳ PENDIENTE (JCPVN): no mencionados; Atlas M0 no ofrece backups continuos. | — |
+| OPS-006 | Backups/RPO/RTO: no definidos (fuera de alcance: proyecto de formación con Atlas M0). | E2/P-05 |
 
 ## 7. Conflictos y pendientes
 
 ### 7.1 Conflictos
 | ID | Conflicto | Fuentes | Resolución propuesta |
 |---|---|---|---|
-| ⚠️ C-01 | El modelo de IDEAS usa `saldo`/`importe` (sin tipo) y el PROMPT exige céntimos enteros. | I vs P §0 | Usar `saldoCents`/`importeCents`. Validar. |
-| ⚠️ C-02 | IDEAS pide telemetría OpenObserve; el PROMPT la desactiva en staging/prod. | I vs P §7.4 | Cumplir en local; documentar la limitación (P B.6). Validar. |
-| ⚠️ C-03 | Staging como despliegue *Preview* de Vercel con alias fijo es [SUPUESTO]. | P B | Aceptar o usar proyecto Vercel separado. |
-| ⚠️ C-04 | IDEAS2 pide que el admin "pueda impersonarse"; E1 limita a solo lectura. | I2 vs E1 | Solo lectura (decisión E1). |
+| ✅ C-01 | El modelo de IDEAS usa `saldo`/`importe` (sin tipo) y el PROMPT exige céntimos enteros. | I vs P §0 | Usar `saldoCents`/`importeCents`. Validar. **Resuelto: confirmado por JCPVN (E2, 2026-12-15).** |
+| ✅ C-02 | IDEAS pide telemetría OpenObserve; el PROMPT la desactiva en staging/prod. | I vs P §7.4 | Cumplir en local; documentar la limitación (P B.6). Validar. **Resuelto: confirmado por JCPVN (E2, 2026-12-15).** |
+| ✅ C-03 | Staging como despliegue *Preview* de Vercel con alias fijo es [SUPUESTO]. | P B | Aceptar o usar proyecto Vercel separado. **Resuelto: confirmado por JCPVN (E2, 2026-12-15).** |
+| ✅ C-04 | IDEAS2 pide que el admin "pueda impersonarse"; E1 limita a solo lectura. | I2 vs E1 | Solo lectura (decisión E1). **Resuelto: confirmado por JCPVN (E2, 2026-12-15).** |
 
 ### 7.2 Pendientes ⏳
 | ID | Pendiente | Responsable |
 |---|---|---|
-| ⏳ P-01 | Límite diario de débito (importe) | JCPVN |
-| ⏳ P-02 | TIN fijo por tipo de préstamo (3 valores) | JCPVN |
-| ⏳ P-03 | Plazo de expiración de préstamo aprobado (FR-077) | JCPVN |
-| ⏳ P-04 | Mecanismo de liquidación de crédito (FR-046): propuesta, acción explícita del usuario por el importe dispuesto | JCPVN |
-| ⏳ P-05 | NFR-006, NFR-014, NFR-015, REG-001, REG-002, OPS-006 (valores propuestos) | JCPVN |
-| ⏳ P-06 | ¿Un mismo tributo del catálogo requiere importe libre o fijo? (I solo da emisora, ayto) | JCPVN |
+| ✅ P-01 | Límite diario de débito (importe) | JCPVN — **Resuelto (E2): el límite diario es el `limiteCents` de la tarjeta; día en UTC.** |
+| ✅ P-02 | TIN fijo por tipo de préstamo (3 valores) | JCPVN — **Resuelto (E2): personal 8 %, coche 6 %, hipoteca 3 %; cuadro francés.** |
+| ✅ P-03 | Plazo de expiración de préstamo aprobado (FR-077) | JCPVN — **Resuelto (E2): 7 días; expira con edad ≥ 7 días.** |
+| ✅ P-04 | Mecanismo de liquidación de crédito (FR-046): propuesta, acción explícita del usuario por el importe dispuesto | JCPVN — **Resuelto (E2): acción explícita del usuario.** |
+| ✅ P-05 | NFR-006, NFR-014, NFR-015, REG-001, REG-002, OPS-006 (valores propuestos) | JCPVN — **Resuelto (E2): valores confirmados; OPS-006 fuera de alcance.** |
+| ✅ P-06 | ¿Un mismo tributo del catálogo requiere importe libre o fijo? (I solo da emisora, ayto) | JCPVN — **Resuelto (E2): importe libre.** |
 
 ## 8. Glosario
 **Cuenta:** contenedor de saldo con IBAN. **Movimiento:** apunte inmutable en una cuenta. **Operación:** conjunto de movimientos con un `operacionId`. **Libro contable:** servicio `postOperation`. **Idempotencia:** misma clave ⇒ mismo resultado sin efecto duplicado. **Mandato:** autorización de domiciliación. **Tributo:** impuesto municipal (emisora + ayuntamiento). **Magic link:** enlace de un solo uso para iniciar sesión. **Impersonación:** admin viendo como un usuario, en solo lectura. **Gate:** lista de comprobación aprobada por el humano. **TIN:** tipo de interés nominal.
