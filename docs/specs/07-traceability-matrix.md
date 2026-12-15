@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.4 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.4 (aprobado)
+> **Versión:** 0.5 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.5 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -152,12 +152,12 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.3. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.4. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
-| FR-010 | `src/domain/domain.test.ts` (IBAN ES), `tests/integration/esquema.test.ts` (IBAN único) | A.2 | parcial (falta alta por UI/API, A.4) |
-| FR-014 | `tests/integration/ledger.test.ts` (operar cuenta cerrada) | A.2 | parcial (el rechazo; falta cierre de cuenta, A.4) |
+| FR-010 | `src/domain/domain.test.ts` (IBAN ES), `tests/integration/esquema.test.ts` (IBAN único), `tests/e2e/cuentas.spec.ts` (alta por UI) | A.2–A.4 | ✅ |
+| FR-014 | `tests/integration/ledger.test.ts`, `tests/integration/cuentas.test.ts` (depósito, retirada y transferencia sobre cuenta cerrada) | A.2–A.4 | ✅ |
 | FR-020 | `src/domain/domain.test.ts`, `tests/integration/ledger.test.ts` | A.2 | ✅ |
 | FR-021 | `tests/integration/ledger.test.ts` (idempotencia secuencial, paralela y con conflicto) | A.2 | ✅ |
 | FR-026 | `tests/integration/ledger.test.ts` (abono a cuenta inexistente o cerrada revierte el cargo) | A.2 | ✅ a nivel de libro |
@@ -179,6 +179,16 @@ Solo lo ejecutado y en verde a cierre de A.3. Un requisito aparece como **parcia
 | FR-005 | `src/domain/auth.test.ts`, `src/infrastructure/session.test.ts` (7 d, firma), `tests/e2e/auth.spec.ts` (httpOnly, SameSite=Lax) | A.3 | ✅ |
 | FR-006 | `tests/integration/auth.test.ts` (sexta solicitud), `tests/e2e/auth.spec.ts` (429) | A.3 | ✅ |
 | FR-007 | — | A.10 | ⏳ sin test (seed) |
-| FR-008 | `tests/integration/auth.test.ts` (`loadOwnedAccount`) | A.3 | parcial (solo a nivel de servicio; HTTP en A.4) |
+| FR-008 | `tests/integration/auth.test.ts` (`loadOwnedAccount`), `tests/integration/cuentas.test.ts` (detalle, cierre y transferencia ajenos), `tests/e2e/cuentas.spec.ts` (404 por API y página) | A.3–A.4 | ✅ |
 | FR-009 | `tests/e2e/auth.spec.ts` (401 sin sesión, redirección a `/login`, cookie manipulada) | A.3 | parcial (aún no hay server actions ni rutas por rol) |
 | NFR-006 | los mismos que FR-006 | A.3 | ✅ |
+| FR-011 | `tests/integration/cuentas.test.ts` (Ana ve 2, no la de Bruno), `tests/e2e/cuentas.spec.ts` | A.4 | ✅ |
+| FR-012 | `tests/integration/cuentas.test.ts` (25 movimientos, página 3 = 5; orden; tamaño fuera de rango) | A.4 | ✅ |
+| FR-013 | `src/domain/cuentas.test.ts`, `tests/integration/cuentas.test.ts` (tabla de cierre y carrera con depósito), `tests/e2e/cuentas.spec.ts` | A.4 | ✅ |
+| FR-022 | `tests/integration/cuentas.test.ts` (A=7500, B=2500, mismo `operacionId`), `tests/e2e/cuentas.spec.ts` | A.4 | ✅ |
+| FR-023 | `tests/integration/cuentas.test.ts` (externa: solo el cargo) | A.4 | ✅ |
+| FR-024 | `tests/integration/cuentas.test.ts` (9999/10000/10001), `tests/e2e/cuentas.spec.ts` | A.4 | ✅ |
+| FR-025 | `tests/integration/cuentas.test.ts` (también con IBAN con espacios y minúsculas), `tests/e2e/cuentas.spec.ts` | A.4 | ✅ |
+| FR-026 | `tests/integration/cuentas.test.ts` (destino cerrado revierte el cargo) | A.4 | ✅ |
+| FR-027 | `tests/integration/cuentas.test.ts` (5 transferencias concurrentes de 3000 sobre 10000) | A.4 | ✅ |
+| FR-028 | `tests/integration/cuentas.test.ts` (invariante saldo == Σ movimientos al final) | A.4 | ✅ |
