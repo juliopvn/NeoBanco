@@ -1,10 +1,10 @@
 version: "1.0"
 system: neobanco
-status: aprobado-v0.1   # Firma JCPVN 2026-12-14 v0.1
+status: aprobado-v0.2   # Firma JCPVN 2026-12-15 v0.2
 defaults:
   timezone: UTC
   retry: { strategy: exponential_backoff_with_full_jitter, base_delay_ms: 200, max_delay_ms: 5000, max_attempts: 3 }
-  circuit_breaker: PENDIENTE   # no definido en el contexto; no se inventa
+  circuit_breaker: none   # fuera de alcance (E2, 2026-12-15)
   observability: { emit_metrics: [], notes: "logs JSON a stdout siempre; OTel solo local (NFR-010, NFR-011)" }
 
 dependencies:
@@ -16,7 +16,7 @@ dependencies:
     failure_scenarios: [F-01, F-02, F-04, F-08, F-09]
     adr: [ADR-001, ADR-002]
     patterns:
-      timeout: { value_ms: PENDIENTE }
+      timeout: { value_ms: 5000 }
       retry: { only: [TransientTransactionError, UnknownTransactionCommitResult], max_attempts: 3 }
       idempotency: { key: idempotencyKey, storage: "índice único en movimiento" }
       conditional_update: { condition: "saldoCents >= importe" }
@@ -31,7 +31,7 @@ dependencies:
     failure_scenarios: [F-03, F-05]
     adr: [ADR-002, ADR-004]
     patterns:
-      timeout: { value_ms: PENDIENTE }
+      timeout: { value_ms: 5000 }
       retry: { create_session: "solo si no se creó el depositoStripe", webhook: "lo reintenta Stripe" }
       idempotency: { key: "event.id / paymentIntentId", storage: "índice único depositoStripe" }
       signature_verification: { required: true, raw_body: true }
@@ -45,9 +45,9 @@ dependencies:
     failure_scenarios: [F-06]
     adr: [ADR-003, ADR-004]
     patterns:
-      timeout: { value_ms: PENDIENTE }
+      timeout: { value_ms: 5000 }
       retry: { max_attempts: 2, note: "reenviar el email es seguro; el token anterior sigue siendo de un solo uso" }
-      rate_limit: { value: "PENDIENTE (P-05, propuesta 5/15min)" }
+      rate_limit: { value: "5 solicitudes / 15 min por email (E2/P-05)" }
     degraded_mode: "Sin email nadie nuevo inicia sesión; las sesiones activas siguen."
 
   - name: object_storage
@@ -58,9 +58,9 @@ dependencies:
     failure_scenarios: [F-07]
     adr: [ADR-004]
     patterns:
-      timeout: { value_ms: PENDIENTE }
+      timeout: { value_ms: 5000 }
       retry: { max_attempts: 3 }
-      fallback: { note: "PENDIENTE: justificante regenerable bajo demanda" }
+      fallback: { note: "justificante regenerable bajo demanda; el pago no se revierte (E2/F-07)" }
     degraded_mode: "Las operaciones de dinero siguen; justificantes y adjuntos no disponibles."
 
   - name: telemetry
@@ -75,5 +75,5 @@ dependencies:
     degraded_mode: "Pérdida de trazas; sin impacto funcional."
 
 load_profile:
-  normal: PENDIENTE
-  peak: PENDIENTE
+  normal: no_definido   # uso de demo (E2)
+  peak: no_definido   # uso de demo (E2)
