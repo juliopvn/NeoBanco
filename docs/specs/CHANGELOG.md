@@ -2,6 +2,18 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.10 — 2026-12-15 · Ajustes de A.9 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Mandatos activos en el panel | 01-requirements.md (FR-080; v0.9 → v0.10), 02-acceptance-criteria.md (AC-FR-080-2), 03-specs/01-functional-spec.md | Ampliación de FR-080 para poder emitir cargos (FR-053); usuarios sin DNI. |
+| Reglas de la impersonación | 01-requirements.md (FR-081), 02-acceptance-criteria.md (AC-FR-081-2, 083-2, 085-2) | Solo `usuario`, una activa por admin, salir revoca en servidor, solo lectura también en el proxy y en cada servicio. AC 83 → 87. |
+| Cookie con `imp` | 05-adrs/ADR-003-autenticacion-magic-link.md (v0.8 → v0.10) | Registro de auditoría abierto como condición de validez; `iat` original conservado. |
+| Endpoints del admin | 03-specs/01-functional-spec.md (v0.9 → v0.10) | Listados paginados, `/mandatos`, impersonar y salir; pantalla `/admin`. |
+| `acciones[]` vacío | 03-specs/02-structural-spec.md (v0.9 → v0.10) | No se registran lecturas una a una. |
+| Cobertura por tests de A.9 | 07-traceability-matrix.md (v0.9 → v0.10), 08-validation-gate.md, README.md | §8: FR-080 a FR-086 y pantalla de FR-053; FR-009 pasa a ✅. |
+
 ## v0.9 — 2026-12-15 · Ajustes de A.8 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
