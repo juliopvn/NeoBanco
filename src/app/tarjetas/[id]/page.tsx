@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DomainError } from "@/domain/errors";
-import { formatCents } from "@/domain/money";
 import { maskCard } from "@/domain/tarjetas";
 import { cardMovements, drawnCredit, spentToday } from "@/infrastructure/cards";
 import { pageUser } from "@/infrastructure/http-auth";
 import { getContext } from "@/infrastructure/mongo";
+import { Estado, Money } from "../../ui";
 import { CardActions, PurchaseForm } from "./card-forms";
 
 export const dynamic = "force-dynamic";
@@ -36,17 +36,40 @@ export default async function TarjetaPage({
     : await spentToday(ctx.db, t._id, new Date());
   return (
     <main>
-      <p>
+      <p className="migas">
         <Link href="/tarjetas">← Mis tarjetas</Link>
       </p>
-      <h1>
-        {credito ? "Crédito" : "Débito"} {maskCard(t.last4)}
-      </h1>
-      <p>
-        Estado: <strong>{t.estado}</strong> · Límite {credito ? "" : "diario "}:{" "}
-        <strong>{formatCents(t.limiteCents)}</strong> ·{" "}
-        {credito ? "Dispuesto" : "Gastado hoy (UTC)"}: <strong>{formatCents(consumo)}</strong>
-      </p>
+      <section className="tarjeta-visual guilloche" aria-label="Resumen de la tarjeta">
+        <h1>
+          {credito ? "Crédito" : "Débito"} {maskCard(t.last4)}
+        </h1>
+        <p className="tarjeta-visual__fila">
+          <span>
+            Estado: <Estado value={t.estado} />
+          </span>
+          <span>
+            Límite{credito ? "" : " diario"}:{" "}
+            <strong>
+              <Money cents={t.limiteCents} />
+            </strong>
+          </span>
+          <span>
+            {credito ? "Dispuesto" : "Gastado hoy (UTC)"}:{" "}
+            <strong>
+              <Money cents={consumo} />
+            </strong>
+          </span>
+        </p>
+        <meter
+          className="tarjeta-visual__uso"
+          min={0}
+          max={t.limiteCents}
+          value={Math.min(consumo, t.limiteCents)}
+          aria-label={
+            credito ? "Crédito dispuesto sobre el límite" : "Gasto de hoy sobre el límite diario"
+          }
+        />
+      </section>
       {t.estado === "activa" && (
         <>
           <PurchaseForm tarjetaId={t._id} />
@@ -55,7 +78,7 @@ export default async function TarjetaPage({
       )}
       <h2>Movimientos de la tarjeta</h2>
       {d.movimientos.length === 0 ? (
-        <p>Sin movimientos.</p>
+        <p className="vacio">Esta tarjeta aún no tiene compras.</p>
       ) : (
         <table>
           <caption>Compras, de la más reciente a la más antigua</caption>
@@ -63,7 +86,9 @@ export default async function TarjetaPage({
             <tr>
               <th scope="col">Fecha</th>
               <th scope="col">Concepto</th>
-              <th scope="col">Importe</th>
+              <th scope="col" className="num">
+                Importe
+              </th>
               {credito && <th scope="col">Liquidado</th>}
             </tr>
           </thead>
@@ -72,7 +97,9 @@ export default async function TarjetaPage({
               <tr key={m._id}>
                 <td>{m.fecha.toISOString().slice(0, 16).replace("T", " ")} UTC</td>
                 <td>{m.concepto}</td>
-                <td>{formatCents(m.importeCents)}</td>
+                <td className="num">
+                  <Money cents={m.importeCents} />
+                </td>
                 {credito && <td>{m.movimiento_id ? "Sí" : "No"}</td>}
               </tr>
             ))}

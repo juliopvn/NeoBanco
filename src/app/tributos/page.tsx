@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { formatCents } from "@/domain/money";
 import { listAccounts } from "@/infrastructure/accounts";
 import { pageUser } from "@/infrastructure/http-auth";
 import { getContext } from "@/infrastructure/mongo";
 import { listPayments, listTributos } from "@/infrastructure/tributos";
+import { Money } from "../ui";
 import { TaxForm } from "./tax-form";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function TributosPage() {
   ]);
   return (
     <main>
-      <p>
+      <p className="migas">
         <Link href="/cuentas">← Mis cuentas</Link>
       </p>
       <h1>Pago de tributos</h1>
@@ -30,7 +30,7 @@ export default async function TributosPage() {
       />
       <h2>Mis pagos</h2>
       {pagos.length === 0 ? (
-        <p>Aún no has pagado ningún tributo.</p>
+        <p className="vacio">Aún no has pagado ningún tributo.</p>
       ) : (
         <table>
           <caption>Pagos de tributos</caption>
@@ -39,7 +39,9 @@ export default async function TributosPage() {
               <th scope="col">Fecha (UTC)</th>
               <th scope="col">Tributo</th>
               <th scope="col">Referencia</th>
-              <th scope="col">Importe</th>
+              <th scope="col" className="num">
+                Importe
+              </th>
               <th scope="col">Pagado con la cuenta</th>
               <th scope="col">Justificante</th>
             </tr>
@@ -50,8 +52,10 @@ export default async function TributosPage() {
                 <td>{pago.fecha.toISOString().slice(0, 16).replace("T", " ")}</td>
                 <td>{pago.emisora}</td>
                 <td>{pago.referencia}</td>
-                <td>{formatCents(pago.importeCents)}</td>
-                <td>{iban}</td>
+                <td className="num">
+                  <Money cents={pago.importeCents} />
+                </td>
+                <td className="iban">{iban}</td>
                 <td>
                   <a href={`/api/pagos-tributo/${pago._id}/justificante`}>Descargar PDF</a>
                 </td>

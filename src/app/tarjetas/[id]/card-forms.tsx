@@ -96,13 +96,14 @@ export function CardActions({
   }
 
   return (
-    <section aria-label="Acciones de la tarjeta">
+    <section aria-labelledby="acciones-tarjeta">
+      <h2 id="acciones-tarjeta">Acciones de la tarjeta</h2>
       {credito && (
         <button type="button" onClick={liquidar} disabled={busy || dispuestoCents === 0}>
           Liquidar crédito dispuesto
         </button>
       )}
-      <button type="button" onClick={cancelar} disabled={busy}>
+      <button type="button" className="btn-peligro" onClick={cancelar} disabled={busy}>
         Cancelar tarjeta
       </button>
       <p role={msg?.ok ? "status" : "alert"}>{msg?.text}</p>

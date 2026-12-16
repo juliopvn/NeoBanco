@@ -23,8 +23,24 @@ export function AccountActions(props: Props) {
   }
 
   return (
-    <section>
-      <button type="button" onClick={run} disabled={busy}>
+    <section aria-labelledby={props.mode === "open" ? "nueva-cuenta" : "cerrar-cuenta"}>
+      {props.mode === "open" ? (
+        <>
+          <h2 id="nueva-cuenta">Nueva cuenta</h2>
+          <p>Cada cuenta tiene su propio IBAN.</p>
+        </>
+      ) : (
+        <>
+          <h2 id="cerrar-cuenta">Cerrar cuenta</h2>
+          <p>Solo se puede cerrar con saldo cero y sin tarjetas ni mandatos activos.</p>
+        </>
+      )}
+      <button
+        type="button"
+        className={props.mode === "close" ? "btn-peligro" : undefined}
+        onClick={run}
+        disabled={busy}
+      >
         {props.mode === "open" ? "Abrir una cuenta" : "Cerrar esta cuenta"}
       </button>
       <p role="alert">{msg}</p>

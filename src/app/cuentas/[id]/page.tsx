@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DomainError } from "@/domain/errors";
-import { formatCents } from "@/domain/money";
 import { getAccountDetail } from "@/infrastructure/accounts";
 import { pageUser } from "@/infrastructure/http-auth";
 import { getDb } from "@/infrastructure/mongo";
+import { Estado, Money } from "../../ui";
 import { AccountActions } from "../account-actions";
 import { DepositForm, WithdrawForm } from "./money-forms";
 import { TransferForm } from "./transfer-form";
@@ -32,14 +32,23 @@ export default async function CuentaPage({
   const { cuenta } = d;
   return (
     <main>
-      <p>
+      <p className="migas">
         <Link href="/cuentas">← Mis cuentas</Link>
       </p>
-      <h1>{cuenta.iban}</h1>
-      <p>
-        Estado: <strong>{cuenta.estado}</strong> · Saldo:{" "}
-        <strong>{formatCents(cuenta.saldoCents)}</strong>
-      </p>
+      <section className="libreta guilloche" aria-label="Resumen de la cuenta">
+        <h1 className="iban">{cuenta.iban}</h1>
+        <p className="libreta__fila">
+          <span>
+            Estado: <Estado value={cuenta.estado} />
+          </span>
+          <span>
+            Saldo:{" "}
+            <strong className="libreta__saldo">
+              <Money cents={cuenta.saldoCents} />
+            </strong>
+          </span>
+        </p>
+      </section>
       {deposito === "ok" && (
         <p role="status">
           Pago recibido por Stripe. El saldo se actualiza cuando se confirma el pago (puede tardar
@@ -57,7 +66,7 @@ export default async function CuentaPage({
       )}
       <h2>Movimientos</h2>
       {d.movimientos.length === 0 ? (
-        <p>Sin movimientos.</p>
+        <p className="vacio">Esta cuenta aún no tiene movimientos.</p>
       ) : (
         <table>
           <caption>Movimientos, del más reciente al más antiguo</caption>
@@ -65,8 +74,12 @@ export default async function CuentaPage({
             <tr>
               <th scope="col">Fecha</th>
               <th scope="col">Concepto</th>
-              <th scope="col">Importe</th>
-              <th scope="col">Saldo</th>
+              <th scope="col" className="num">
+                Importe
+              </th>
+              <th scope="col" className="num">
+                Saldo
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -74,8 +87,12 @@ export default async function CuentaPage({
               <tr key={m._id}>
                 <td>{m.fecha.toISOString().slice(0, 16).replace("T", " ")} UTC</td>
                 <td>{m.concepto}</td>
-                <td>{formatCents(m.importeCents)}</td>
-                <td>{formatCents(m.saldoPosteriorCents)}</td>
+                <td className="num">
+                  <Money cents={m.importeCents} signed />
+                </td>
+                <td className="num">
+                  <Money cents={m.saldoPosteriorCents} />
+                </td>
               </tr>
             ))}
           </tbody>

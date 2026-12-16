@@ -25,6 +25,8 @@ export default defineConfig({
       MONGODB_DB: E2E_DB,
       APP_URL: E2E_URL, // los enlaces mágicos del correo y las redirecciones apuntan al servidor de los e2e
       NEXT_DIST_DIR: E2E_DIST_DIR,
+      // Los e2e nunca hablan con Stripe, aunque `.env.local` tenga una clave de pruebas: sin clave, iniciar un depósito da 503.
+      STRIPE_SECRET_KEY: "",
       // Secreto de webhook solo para estas pruebas (el e2e firma los eventos con él); no es un secreto real.
       STRIPE_WEBHOOK_SECRET: "whsec_test_secret_para_tests_0123456789",
     },

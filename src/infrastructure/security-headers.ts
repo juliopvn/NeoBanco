@@ -37,8 +37,7 @@ export function securityHeaders(opts: SecurityOptions): Record<string, string> {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     // La app no usa ninguna de estas capacidades; el pago se hace en la página alojada de Stripe.
-    "Permissions-Policy":
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     "Cross-Origin-Opener-Policy": "same-origin",
     ...(opts.local ? {} : { "Strict-Transport-Security": "max-age=63072000; includeSubDomains" }),
   };

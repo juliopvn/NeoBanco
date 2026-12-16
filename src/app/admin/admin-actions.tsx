@@ -22,7 +22,12 @@ export function ImpersonateButton({ id, nombre }: { id: string; nombre: string }
   }
   return (
     <>
-      <button type="button" onClick={go} aria-label={`Impersonar a ${nombre}`}>
+      <button
+        type="button"
+        className="btn-secundario"
+        onClick={go}
+        aria-label={`Impersonar a ${nombre}`}
+      >
         Impersonar
       </button>
       <span role="alert">{msg}</span>
@@ -68,7 +73,7 @@ export function LoanDecision({ id, solicitante }: { id: string; solicitante: str
       <form onSubmit={reject}>
         <label htmlFor={`motivo-${id}`}>Motivo del rechazo ({solicitante})</label>
         <input id={`motivo-${id}`} name="motivo" maxLength={200} autoComplete="off" />
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="btn-peligro" disabled={busy}>
           Rechazar
         </button>
       </form>

@@ -20,7 +20,7 @@ export function ExitImpersonation() {
   }
   return (
     <>
-      <button type="button" onClick={exit}>
+      <button type="button" className="btn-secundario" onClick={exit}>
         Salir de la impersonación
       </button>
       <span role="alert">{msg}</span>

@@ -5,6 +5,7 @@ import { listAccounts } from "@/infrastructure/accounts";
 import { pageUser } from "@/infrastructure/http-auth";
 import { listLoans } from "@/infrastructure/loans";
 import { getContext } from "@/infrastructure/mongo";
+import { Estado, Money } from "../ui";
 import { LoanForm } from "./loan-form";
 
 export const dynamic = "force-dynamic";
@@ -18,12 +19,12 @@ export default async function PrestamosPage() {
   const ibanOf = new Map(cuentas.map((c) => [c._id, c.iban]));
   return (
     <main>
-      <p>
+      <p className="migas">
         <Link href="/cuentas">← Mis cuentas</Link>
       </p>
       <h1>Mis préstamos</h1>
       {prestamos.length === 0 ? (
-        <p>Aún no has solicitado ningún préstamo.</p>
+        <p className="vacio">Aún no has solicitado ningún préstamo.</p>
       ) : (
         <table>
           <caption>Solicitudes de préstamo</caption>
@@ -31,7 +32,9 @@ export default async function PrestamosPage() {
             <tr>
               <th scope="col">Fecha (UTC)</th>
               <th scope="col">Tipo</th>
-              <th scope="col">Cantidad</th>
+              <th scope="col" className="num">
+                Cantidad
+              </th>
               <th scope="col">Meses</th>
               <th scope="col">TIN</th>
               <th scope="col">Cuenta destino</th>
@@ -47,11 +50,15 @@ export default async function PrestamosPage() {
                   </Link>
                 </td>
                 <td>{TIPOS[loan.tipo]}</td>
-                <td>{formatCents(loan.cantidadCents)}</td>
+                <td className="num">
+                  <Money cents={loan.cantidadCents} />
+                </td>
                 <td>{loan.meses}</td>
                 <td>{tinPercent} %</td>
-                <td>{ibanOf.get(loan.cuenta_id)}</td>
-                <td>{loan.estado}</td>
+                <td className="iban">{ibanOf.get(loan.cuenta_id)}</td>
+                <td>
+                  <Estado value={loan.estado} />
+                </td>
               </tr>
             ))}
           </tbody>

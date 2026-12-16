@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { formatCents } from "@/domain/money";
 import {
   listActiveMandates,
   listAllAccounts,
@@ -8,6 +7,7 @@ import {
 } from "@/infrastructure/admin";
 import { pageUser } from "@/infrastructure/http-auth";
 import { getContext } from "@/infrastructure/mongo";
+import { Estado, Money } from "../ui";
 import { ChargeMandateForm, ImpersonateButton, LoanDecision } from "./admin-actions";
 
 export const dynamic = "force-dynamic";
@@ -103,7 +103,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <tr key={u._id}>
                 <td>{u.nombre}</td>
                 <td>{u.email}</td>
-                <td>{u.role}</td>
+                <td>
+                  <Estado value={u.role} />
+                </td>
                 <td>{n}</td>
                 <td>
                   {u.role === "usuario" && <ImpersonateButton id={u._id} nombre={u.nombre} />}
@@ -124,16 +126,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <th scope="col">IBAN</th>
               <th scope="col">Titular</th>
               <th scope="col">Estado</th>
-              <th scope="col">Saldo</th>
+              <th scope="col" className="num">
+                Saldo
+              </th>
             </tr>
           </thead>
           <tbody>
             {cuentas.items.map(({ cuenta: c, titular }) => (
               <tr key={c._id}>
-                <td>{c.iban}</td>
+                <td className="iban">{c.iban}</td>
                 <td>{titular}</td>
-                <td>{c.estado}</td>
-                <td>{formatCents(c.saldoCents)}</td>
+                <td>
+                  <Estado value={c.estado} />
+                </td>
+                <td className="num">
+                  <Money cents={c.saldoCents} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -152,7 +160,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <tr>
                 <th scope="col">Solicitante</th>
                 <th scope="col">Tipo</th>
-                <th scope="col">Cantidad</th>
+                <th scope="col" className="num">
+                  Cantidad
+                </th>
                 <th scope="col">Meses</th>
                 <th scope="col">Documentos</th>
                 <th scope="col">Decisión</th>
@@ -163,7 +173,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <tr key={loan._id}>
                   <td>{solicitante}</td>
                   <td>{TIPOS[loan.tipo]}</td>
-                  <td>{formatCents(loan.cantidadCents)}</td>
+                  <td className="num">
+                    <Money cents={loan.cantidadCents} />
+                  </td>
                   <td>{loan.meses}</td>
                   <td>
                     {(loan.documentos ?? []).map((d) => (
@@ -203,7 +215,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <tr key={m._id}>
                   <td>{m.referenciaMandato}</td>
                   <td>{m.empresa}</td>
-                  <td>{iban}</td>
+                  <td className="iban">{iban}</td>
                   <td>
                     <ChargeMandateForm id={m._id} referencia={m.referenciaMandato} />
                   </td>

@@ -6,6 +6,7 @@ import { DOC_MAX_COUNT } from "@/domain/prestamos";
 import { pageUser } from "@/infrastructure/http-auth";
 import { getLoan } from "@/infrastructure/loans";
 import { getContext } from "@/infrastructure/mongo";
+import { Estado, Money } from "../../ui";
 import { AcceptButton, DocumentForm } from "./loan-actions";
 
 export const dynamic = "force-dynamic";
@@ -24,14 +25,14 @@ export default async function PrestamoPage({ params }: { params: Promise<{ id: s
   const docs = loan.documentos ?? [];
   return (
     <main>
-      <p>
+      <p className="migas">
         <Link href="/prestamos">← Mis préstamos</Link>
       </p>
       <h1>
         Préstamo {loan.tipo} de {formatCents(loan.cantidadCents)}
       </h1>
       <p>
-        Estado: <strong>{loan.estado}</strong>
+        Estado: <Estado value={loan.estado} />
         {loan.motivoRechazo && <> · Motivo del rechazo: {loan.motivoRechazo}</>}
       </p>
       {loan.estado === "aprobado" && (
@@ -52,11 +53,17 @@ export default async function PrestamoPage({ params }: { params: Promise<{ id: s
           <dt>Plazo</dt>
           <dd>{loan.meses} meses</dd>
           <dt>Cuota mensual</dt>
-          <dd>{formatCents(d.cuotaMensualCents)}</dd>
+          <dd>
+            <Money cents={d.cuotaMensualCents} />
+          </dd>
           <dt>Total de intereses</dt>
-          <dd>{formatCents(d.totalInteresesCents)}</dd>
+          <dd>
+            <Money cents={d.totalInteresesCents} />
+          </dd>
           <dt>Total a pagar</dt>
-          <dd>{formatCents(d.totalCents)}</dd>
+          <dd>
+            <Money cents={d.totalCents} />
+          </dd>
         </dl>
         <p>
           Este cuadro es solo informativo: NeoBanco no cobra cuotas ni genera movimientos por él.
@@ -68,20 +75,28 @@ export default async function PrestamoPage({ params }: { params: Promise<{ id: s
             <thead>
               <tr>
                 <th scope="col">Mes</th>
-                <th scope="col">Cuota</th>
-                <th scope="col">Intereses</th>
-                <th scope="col">Capital</th>
-                <th scope="col">Saldo pendiente</th>
+                <th scope="col" className="num">
+                  Cuota
+                </th>
+                <th scope="col" className="num">
+                  Intereses
+                </th>
+                <th scope="col" className="num">
+                  Capital
+                </th>
+                <th scope="col" className="num">
+                  Saldo pendiente
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.mes}>
                   <td>{r.mes}</td>
-                  <td>{formatCents(r.cuotaCents)}</td>
-                  <td>{formatCents(r.interesesCents)}</td>
-                  <td>{formatCents(r.capitalCents)}</td>
-                  <td>{formatCents(r.saldoCents)}</td>
+                  <td className="num">{formatCents(r.cuotaCents)}</td>
+                  <td className="num">{formatCents(r.interesesCents)}</td>
+                  <td className="num">{formatCents(r.capitalCents)}</td>
+                  <td className="num">{formatCents(r.saldoCents)}</td>
                 </tr>
               ))}
             </tbody>
@@ -92,7 +107,7 @@ export default async function PrestamoPage({ params }: { params: Promise<{ id: s
       <section aria-labelledby="documentos">
         <h2 id="documentos">Documentos adjuntos</h2>
         {docs.length === 0 ? (
-          <p>Sin documentos.</p>
+          <p className="vacio">Sin documentos.</p>
         ) : (
           <ul>
             {docs.map((doc) => (

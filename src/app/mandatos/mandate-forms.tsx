@@ -70,7 +70,12 @@ export function CancelMandateButton({ id, referencia }: { id: string; referencia
   }
   return (
     <>
-      <button type="button" onClick={cancel} aria-label={`Cancelar mandato ${referencia}`}>
+      <button
+        type="button"
+        className="btn-peligro"
+        onClick={cancel}
+        aria-label={`Cancelar mandato ${referencia}`}
+      >
         Cancelar
       </button>
       <span role="alert">{msg}</span>
