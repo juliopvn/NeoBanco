@@ -41,6 +41,19 @@ test.beforeAll(async () => {
     );
     ids[k] = u._id;
   }
+  // usuarios de relleno para que la tabla de usuarios tenga varias páginas (10 por página)
+  for (let i = 0; i < 12; i++) {
+    const u = await createUser(
+      { db },
+      {
+        dni: `${n++}A`,
+        nombre: `Relleno ${run} ${i}`,
+        email: `ad.relleno${i}.${run}@example.com`,
+        role: "usuario",
+      },
+    );
+    ids[`relleno${i}`] = u._id;
+  }
   const c = await openAccount({ db }, ids.ana!);
   anaCuenta = { id: c._id, iban: c.iban };
   await postOperation(
@@ -107,6 +120,20 @@ async function loginAs(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
+/** Busca una fila recorriendo las páginas de una tabla del panel con «Siguiente →» hasta encontrarla. */
+async function showRow(page: Page, seccion: string, row: RegExp) {
+  const nav = page.getByRole("navigation", { name: `Paginación de ${seccion}` });
+  for (let i = 0; i < 40; i++) {
+    if ((await page.getByRole("row", { name: row }).count()) > 0) break;
+    const next = nav.getByRole("link", { name: /Siguiente/ });
+    if ((await next.count()) === 0) break;
+    const before = await nav.innerText();
+    await next.click();
+    await expect(nav).not.toHaveText(before);
+  }
+  await expect(page.getByRole("row", { name: row }).first()).toBeVisible();
+}
+
 test("panel admin, impersonación en solo lectura con banner y auditoría, y permisos", async ({
   browser,
 }) => {
@@ -133,18 +160,34 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
   await admin.getByRole("link", { name: "Panel de administración" }).click();
   await expect(admin.getByRole("heading", { name: "Panel de administración" })).toBeVisible();
   const usuarios = admin.getByRole("table", { name: "Usuarios" });
+
+  // Paginación visual: 10 por página, «Siguiente/Anterior» y página en la URL; páginas inválidas no rompen el panel
+  const navUsuarios = admin.getByRole("navigation", { name: "Paginación de usuarios" });
+  await expect(navUsuarios).toContainText(/Página 1 de [2-9]/);
+  await expect(usuarios.getByRole("row")).toHaveCount(11); // cabecera + 10
+  await navUsuarios.getByRole("link", { name: /Siguiente/ }).click();
+  await expect(admin).toHaveURL(/\/admin\?usuarios=2$/);
+  await expect(navUsuarios).toContainText(/Página 2 de/);
+  await navUsuarios.getByRole("link", { name: /Anterior/ }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
+  await admin.goto("/admin?usuarios=abc&cuentas=-3");
+  await expect(navUsuarios).toContainText(/Página 1 de/);
+  await admin.goto("/admin?usuarios=999");
+  await expect(navUsuarios).toContainText(/Página (\d+) de \1\b/); // pide una que no existe: muestra la última
+
+  await admin.goto("/admin");
+  await showRow(admin, "usuarios", new RegExp(nombres.ana));
   await expect(usuarios.getByRole("row", { name: new RegExp(nombres.ana) })).toContainText(
     emails.ana,
   );
+  await showRow(admin, "cuentas", new RegExp(anaCuenta.iban));
   await expect(
     admin
       .getByRole("table", { name: "Cuentas" })
       .getByRole("row", { name: new RegExp(anaCuenta.iban) }),
   ).toContainText("100,00 €");
-  await expect(
-    admin.getByRole("row", { name: new RegExp(`${nombres.ana}.*Personal`) }),
-  ).toBeVisible();
-  await expect(admin.getByRole("row", { name: new RegExp(MANDATE_REF) })).toBeVisible();
+  await showRow(admin, "prestamos", new RegExp(`${nombres.ana}.*Personal`));
+  await showRow(admin, "mandatos", new RegExp(MANDATE_REF));
   expect(await admin.content()).not.toMatch(/\d{8}[A-Z]\b.*DNI|DNI/); // el DNI no se muestra en ninguna parte
   const lista = (await (await admin.request.get("/api/admin/usuarios?size=100")).json()) as {
     usuarios: Record<string, unknown>[];
@@ -156,6 +199,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
   expect(pend.prestamos.map((p) => p.id)).toContain(loanId);
 
   // Cargo de mandato desde el panel
+  await showRow(admin, "mandatos", new RegExp(MANDATE_REF));
   const cargo = admin.getByLabel(new RegExp(`Importe del cargo.*${MANDATE_REF}`));
   await cargo.fill("45");
   await cargo.press("Enter");
@@ -163,6 +207,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
   expect(await saldo()).toBe(5500);
 
   // Impersonar a Ana: banner, sus cuentas y auditoría con inicio
+  await showRow(admin, "usuarios", new RegExp(nombres.ana));
   await admin.getByRole("button", { name: `Impersonar a ${nombres.ana}` }).click();
   await expect(admin).toHaveURL(/\/cuentas$/);
   const banner = admin.getByTestId("impersonation-banner");
@@ -229,6 +274,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
 
   // Validar un préstamo desde el panel (rechazo con motivo) y la aprobación por API
   await admin.goto("/admin");
+  await showRow(admin, "prestamos", new RegExp(`${nombres.ana}.*Personal`));
   await admin
     .getByLabel(new RegExp(`Motivo del rechazo \\(${nombres.ana}\\)`))
     .fill("Ingresos insuficientes");

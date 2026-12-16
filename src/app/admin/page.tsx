@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatCents } from "@/domain/money";
 import {
   listActiveMandates,
@@ -13,15 +14,72 @@ export const dynamic = "force-dynamic";
 
 const TIPOS = { personal: "Personal", coche: "Coche", hipoteca: "Hipoteca simplificada" } as const;
 
-export default async function AdminPage() {
+const SECCIONES = ["usuarios", "cuentas", "prestamos", "mandatos"] as const;
+type Seccion = (typeof SECCIONES)[number];
+type Params = Partial<Record<Seccion, string>>;
+const PAGE_SIZE = 10; // el de la spec 03.1 §1
+
+/** Página pedida en la URL: entero >= 1; cualquier otra cosa es la 1. */
+const pageOf = (raw: string | undefined) => {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 ? n : 1;
+};
+
+/** Si se pide una página que ya no existe (p. ej. tras aprobar el último de la última página), se muestra la última. */
+async function fetchPage<T extends { page: number; pages: number }>(
+  fn: (page: number) => Promise<T>,
+  page: number,
+): Promise<T> {
+  const r = await fn(page);
+  return r.page > r.pages ? fn(r.pages) : r;
+}
+
+/** FR-080: paginación visual de cada tabla; cada una guarda su página en su propio parámetro de la URL. */
+function Pager({
+  seccion,
+  page,
+  pages,
+  params,
+}: {
+  seccion: Seccion;
+  page: number;
+  pages: number;
+  params: Params;
+}) {
+  const href = (n: number) => {
+    const q = new URLSearchParams();
+    for (const k of SECCIONES) {
+      const v = k === seccion ? n : pageOf(params[k]);
+      if (v > 1) q.set(k, String(v));
+    }
+    const qs = q.toString();
+    return qs ? `/admin?${qs}` : "/admin";
+  };
+  return (
+    <nav aria-label={`Paginación de ${seccion}`}>
+      {page > 1 && <Link href={href(page - 1)}>← Anterior</Link>}
+      <span>
+        {" "}
+        Página {page} de {pages}{" "}
+      </span>
+      {page < pages && <Link href={href(page + 1)}>Siguiente →</Link>}
+    </nav>
+  );
+}
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<Params> }) {
   const admin = await pageUser("admin");
   const ctx = await getContext();
-  const all = { page: 1, size: 100 };
+  const params = await searchParams;
+  const size = PAGE_SIZE;
   const [usuarios, cuentas, prestamos, mandatos] = await Promise.all([
-    listUsers(ctx, admin, all),
-    listAllAccounts(ctx, admin, all),
-    listLoansByState(ctx, admin, "solicitado", all),
-    listActiveMandates(ctx, admin, all),
+    fetchPage((page) => listUsers(ctx, admin, { page, size }), pageOf(params.usuarios)),
+    fetchPage((page) => listAllAccounts(ctx, admin, { page, size }), pageOf(params.cuentas)),
+    fetchPage(
+      (page) => listLoansByState(ctx, admin, "solicitado", { page, size }),
+      pageOf(params.prestamos),
+    ),
+    fetchPage((page) => listActiveMandates(ctx, admin, { page, size }), pageOf(params.mandatos)),
   ]);
   return (
     <main>
@@ -54,6 +112,7 @@ export default async function AdminPage() {
             ))}
           </tbody>
         </table>
+        <Pager seccion="usuarios" page={usuarios.page} pages={usuarios.pages} params={params} />
       </section>
 
       <section aria-labelledby="cuentas">
@@ -79,6 +138,7 @@ export default async function AdminPage() {
             ))}
           </tbody>
         </table>
+        <Pager seccion="cuentas" page={cuentas.page} pages={cuentas.pages} params={params} />
       </section>
 
       <section aria-labelledby="prestamos">
@@ -120,6 +180,7 @@ export default async function AdminPage() {
             </tbody>
           </table>
         )}
+        <Pager seccion="prestamos" page={prestamos.page} pages={prestamos.pages} params={params} />
       </section>
 
       <section aria-labelledby="mandatos">
@@ -151,6 +212,7 @@ export default async function AdminPage() {
             </tbody>
           </table>
         )}
+        <Pager seccion="mandatos" page={mandatos.page} pages={mandatos.pages} params={params} />
       </section>
     </main>
   );
