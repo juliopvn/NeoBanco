@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
+> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -83,9 +83,9 @@
 ### Admin
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| GET | /api/admin/usuarios, /cuentas, /prestamos?estado=solicitado | admin | Listados | FR-080 |
-| POST | /api/admin/impersonar/{usuarioId} | admin | Inicia | FR-081, 084, 086 |
-| POST | /api/admin/impersonar/salir | admin | Termina | FR-085 |
+| GET | /api/admin/usuarios, /cuentas, /prestamos?estado=solicitado, /mandatos | admin | Listados paginados (`?page=&size=`). Usuarios sin DNI; préstamos por estado (por defecto `solicitado`) con la expiración al día; mandatos activos (ampliación v0.10). La pantalla es `/admin`, con aprobar/rechazar y cargo de mandato | FR-080, 053, 071 |
+| POST | /api/admin/impersonar/{usuarioId} | admin | Inicia una impersonación de solo lectura sobre un `usuario`: registra `inicio`, cierra cualquier registro anterior abierto del admin y marca la cookie (`imp`) sin alargar la sesión. Un no admin recibe 403 sin dejar rastro (v0.10) | FR-081, 084, 086 |
+| POST | /api/admin/impersonar/salir | admin (impersonando) | Registra `fin` y devuelve la sesión normal del admin; sin impersonación activa: `INVALID_TRANSITION`. Es la única petición no GET que se admite durante la impersonación (v0.10) | FR-085 |
 | GET | /api/health | público | Mongo, SMTP, S3 | FR-094 |
 
 Ejemplo crítico: `POST /api/transferencias` con `Idempotency-Key: k1`
