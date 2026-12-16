@@ -38,7 +38,7 @@ describe("redact: nunca DNI, email, número de tarjeta ni tokens (NFR-007, REG-0
   it("las claves sensibles se tapan sea cual sea el valor, también anidadas y en arrays", () => {
     const out = redact({
       dni: "12345678Z",
-      Email: "a@b.co",
+      Email: "a@example.com",
       user: { token: "x", tokenHash: "y", "stripe-signature": "t=1,v1=ab", n: 1 },
       list: [{ password: "p", ok: "bien" }],
       authorization: "Bearer abc",
