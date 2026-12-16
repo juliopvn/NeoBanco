@@ -1,7 +1,7 @@
 # ADR-003 — Magic link y sesiones
 
-- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
-- **Fecha:** 2026-12-15 · **Versión:** 0.8
+- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
+- **Fecha:** 2026-12-15 · **Versión:** 0.10
 - **Decisores:** JCPVN
 - **Requisitos:** FR-001–FR-009, NFR-006
 
@@ -14,6 +14,7 @@ I pide magic link; P A.3 exige hash, un solo uso y caducidad.
 3. Sesión en cookie httpOnly, SameSite, firmada con `AUTH_SECRET`; caducidad de 7 días.
 4. Protección de rutas con el mecanismo vigente de Next.js 16 (`proxy`; verificar en documentación oficial) y comprobación en cada handler.
 5. Rate limit por email: 5 solicitudes / 15 min.
+6. Impersonación (v0.10): la cookie lleva además `imp`, el id del registro de `auditoriaImpersonacion` abierto. El servidor solo la honra mientras ese registro siga abierto (sin `fin`) y pertenezca al admin de la cookie, así que salir —aunque sea desde otra pestaña— la revoca en servidor. Impersonar y salir conservan el `iat` original: nunca alargan la sesión. Mientras `imp` está en la cookie, el proxy rechaza toda petición que no sea de lectura (salvo salir) y cada servicio de escritura repite la comprobación.
 
 ## Alternativas consideradas
 | Alternativa | Motivo |
