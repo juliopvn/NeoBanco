@@ -1,6 +1,6 @@
 # 02 — Criterios de aceptación
 
-> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
+> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
 > FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
 > Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
 > Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
@@ -421,19 +421,37 @@ Característica: Admin e impersonación
   Escenario: Listados
     Cuando el admin abre el panel
     Entonces ve todos los usuarios, sus cuentas y los préstamos en estado solicitado
+  # AC-FR-080-2
+  Escenario: Datos del panel (v0.10)
+    Cuando el admin consulta los usuarios y los mandatos activos
+    Entonces cada usuario muestra nombre, email y rol pero nunca el DNI, y los mandatos cancelados no aparecen
   # AC-FR-081-1 / AC-FR-082-1 / AC-FR-084-1
   Escenario: Impersonar
     Cuando el admin impersona a Ana
     Entonces ve las cuentas de Ana, hay banner visible y existe un registro de auditoría con inicio
+  # AC-FR-081-2
+  Escenario: A quién se impersona (v0.10)
+    Cuando el admin intenta impersonar a otro admin o a un usuario inexistente, o empieza otra impersonación teniendo una activa
+    Entonces se rechaza y no se crea ningún registro de auditoría
   # AC-FR-083-1
   Escenario: Solo lectura
     Dado impersonación activa
     Cuando intenta transferir, retirar o crear algo
     Entonces 403 IMPERSONATION_READ_ONLY y nada cambia
+  # AC-FR-083-2
+  Escenario: Solo lectura en el proxy y en los servicios (v0.10)
+    Dado impersonación activa
+    Cuando se envía cualquier petición que no sea GET (salvo salir), incluido cerrar sesión, o se llama a un servicio de escritura
+    Entonces 403 IMPERSONATION_READ_ONLY y no cambia ningún dato
   # AC-FR-085-1
   Escenario: Salida
     Cuando el admin sale
     Entonces el banner desaparece y la auditoría registra fin
+  # AC-FR-085-2
+  Escenario: Salir revoca en servidor (v0.10)
+    Dado una impersonación terminada
+    Cuando se usa la cookie que aún llevaba la impersonación
+    Entonces la sesión vuelve a ser la del admin y salir de nuevo es INVALID_TRANSITION
   # AC-FR-086-1
   Escenario: Usuario normal
     Cuando un usuario intenta impersonar
