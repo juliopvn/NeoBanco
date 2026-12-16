@@ -1,28 +1,28 @@
 # AGENTS.md — NeoBanco
 
-> **Versión:** 0.8 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 
 Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs aprobadas en `docs/specs/` (gate firmado v0.1; cambios firmados en `docs/specs/CHANGELOG.md`). Contexto completo: `PROMPT_NeoBanco.md`.
 
 ## Comandos
 | Acción | Comando |
 |---|---|
-| Instalar | `npm install` |
+| Instalar | `npm install` (Node 22.9 o superior: los scripts de seeds usan `--env-file-if-exists`) |
 | Servicios locales | `docker compose up -d --wait` (Mongo rs0, Mailpit :8025, RustFS :9000, OpenObserve :5080) |
 | Config local | `cp .env.example .env.local` y rellenar `AUTH_SECRET` (`openssl rand -base64 32`) |
 | Desarrollo | `npm run dev` → http://localhost:3000 · salud: `/api/health` |
 | Lint / formato / tipos | `npm run lint` · `npm run format:check` · `npm run typecheck` |
 | Tests | `npm run test:unit` · `npm run test:integration` (requiere servicios) · `npm run test:e2e` |
 | Build | `npm run build` |
-| Seeds | pendiente (fase A.10) |
+| Seeds | `npm run seed -- --env=local` · `npm run seed:reset -- --env=local` (el `--env` debe coincidir con `APP_ENV`; el reset está bloqueado en producción) |
 
 Si el puerto 27017 lo ocupa otro `mongod` del equipo: crear `.env` con `MONGO_PORT=27018` y usar ese puerto en `MONGODB_URI` de `.env.local`. Se usa Mongo 7 porque Mongo 8 no arranca con kernels Linux ≥ 6.19 (VM de Docker).
 
 ## Estructura
 - `src/domain/` — reglas puras (dinero, estados). No importa Next.js, Mongo ni infraestructura (regla de ESLint).
-- `src/infrastructure/` — config zod, Mongo (singleton), esquema e índices, libro contable (`ledger.ts`: `postOperation` y `applyOperation`), auth y sesión, cuentas, transferencias, tarjetas, mandatos, tributos y justificantes, depósitos Stripe, adaptadores (correo, S3, Stripe) y health. Todo movimiento de dinero pasa por el libro.
+- `src/infrastructure/` — config zod, Mongo (singleton), esquema e índices, libro contable (`ledger.ts`: `postOperation` y `applyOperation`), auth y sesión, cuentas, transferencias, tarjetas, mandatos, tributos y justificantes, depósitos Stripe, adaptadores (correo, S3, Stripe), observabilidad (`observability/`: logger JSON con `operacionId` y enmascarado; todo log pasa por ahí, nunca `console.log`), seeds y health. Todo movimiento de dinero pasa por el libro.
 - `src/app/` — Next.js 16 App Router (UI y route handlers). Protección de rutas con `proxy.ts` (antes `middleware`).
-- `tests/integration`, `tests/e2e`, `tests/helpers` · `docs/specs/` — especificación. Los tests de integración y e2e usan Mongo rs0, Mailpit (cuyo buzón vacían al empezar) y RustFS reales (`docker compose up -d --wait`); el e2e fija un `STRIPE_WEBHOOK_SECRET` de prueba en `playwright.config.ts` y firma los eventos con el SDK (sin llamar a Stripe).
+- `tests/integration`, `tests/e2e`, `tests/helpers` · `docs/specs/` — especificación. Los tests de integración y e2e usan Mongo rs0, Mailpit (cuyo buzón vacían al empezar) y RustFS reales (`docker compose up -d --wait`); el e2e arranca su propio servidor (puerto 3100, base `neobanco_e2e`, compilación en `.next-e2e`) y no toca `npm run dev` ni la base `neobanco`; fija un `STRIPE_WEBHOOK_SECRET` de prueba en `playwright.config.ts` y firma los eventos con el SDK (sin llamar a Stripe).
 
 ## Reglas no negociables
 - Dinero en enteros de céntimos (`z.number().int()`), nunca coma flotante.
