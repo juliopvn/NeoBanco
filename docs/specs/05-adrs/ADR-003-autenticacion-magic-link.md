@@ -1,7 +1,7 @@
 # ADR-003 — Magic link y sesiones
 
-- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
-- **Fecha:** 2026-12-15 · **Versión:** 0.2
+- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
+- **Fecha:** 2026-12-15 · **Versión:** 0.8
 - **Decisores:** JCPVN
 - **Requisitos:** FR-001–FR-009, NFR-006
 
@@ -24,3 +24,4 @@ I pide magic link; P A.3 exige hash, un solo uso y caducidad.
 - ✅ Sin contraseñas que custodiar.
 - ⚠️ Depende de la entrega de email (F-06).
 - Duración de sesión definida: 7 días (E2).
+- ⚠️ Limitación conocida (v0.8): la sesión es una cookie firmada sin estado en servidor, así que el cierre de sesión solo la borra del navegador; una copia robada seguiría válida hasta caducar (7 días). Revocarla exigiría una colección de sesiones, que no está en el alcance (F1–F10).
