@@ -95,13 +95,25 @@ describe("iniciar depósito (FR-030)", () => {
     const gw = fakeGateway();
     const go = (u: SessionUser, body: unknown) => startDeposit(t.ctx, gw, u, body, "http://x");
     expect(await code(go(bruno, { cuentaId: c._id, importeCents: 100 }))).toBe("NOT_FOUND");
-    for (const importeCents of [0, -5, 10.5, "100"]) {
+    for (const importeCents of [0, -5, 10.5, "100", 49]) {
       expect(await code(go(ana, { cuentaId: c._id, importeCents }))).toBe("VALIDATION_ERROR");
     }
     await closeAccount(t.ctx, ana, c._id);
     expect(await code(go(ana, { cuentaId: c._id, importeCents: 100 }))).toBe("ACCOUNT_CLOSED");
     expect(gw.calls).toHaveLength(0);
     expect(await collections(t.db).depositoStripe.countDocuments({ cuenta_id: c._id })).toBe(0);
+  });
+
+  it("importe mínimo de Stripe: 49 céntimos se rechaza sin llamar a Stripe; 50 se acepta", async () => {
+    const u = await person();
+    const c = await openAccount(t.ctx, u.userId);
+    const gw = fakeGateway();
+    const go = (importeCents: number) =>
+      startDeposit(t.ctx, gw, u, { cuentaId: c._id, importeCents }, "http://x");
+    expect(await code(go(49))).toBe("VALIDATION_ERROR");
+    expect(gw.calls).toHaveLength(0);
+    expect(await code(go(50))).toBe("OK");
+    expect(gw.calls).toHaveLength(1);
   });
 
   it("si Stripe falla no queda ningún depósito pendiente", async () => {

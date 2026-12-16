@@ -21,8 +21,8 @@ export function DepositForm({ cuentaId }: { cuentaId: string }) {
     const importeCents = parseEurosToCents(
       String(new FormData(e.currentTarget).get("importe") ?? ""),
     );
-    if (importeCents === null || importeCents <= 0) {
-      return setMsg({ ok: false, text: "Importe no válido. Ejemplo: 50" });
+    if (importeCents === null || importeCents < 50) {
+      return setMsg({ ok: false, text: "Importe no válido. Mínimo 0,50 €. Ejemplo: 50" });
     }
     setBusy(true);
     const res = await fetch("/api/depositos", {

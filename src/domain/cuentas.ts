@@ -47,11 +47,17 @@ export function parseOrThrow<T>(schema: z.ZodType<T>, raw: unknown): T {
   return r.data;
 }
 
-/** FR-030: depósito sobre una cuenta propia; el importe en céntimos, positivo. */
+/** Importe mínimo que acepta Stripe en euros (0,50 EUR); por debajo rechazaría la sesión de pago. */
+export const MIN_DEPOSIT_CENTS = 50;
+
+/** FR-030: depósito sobre una cuenta propia; importe entero de al menos 0,50 EUR. */
 export const depositInputSchema = z.object({
+  cuentaId: z.string().min(1),
+  importeCents: positiveCentsSchema.min(MIN_DEPOSIT_CENTS, "el depósito mínimo es de 0,50 €"),
+});
+
+/** FR-034: retirada con destino simulado (solo cargo); sin mínimo. */
+export const withdrawalInputSchema = z.object({
   cuentaId: z.string().min(1),
   importeCents: positiveCentsSchema,
 });
-
-/** FR-034: retirada con destino simulado (solo cargo). */
-export const withdrawalInputSchema = depositInputSchema;
