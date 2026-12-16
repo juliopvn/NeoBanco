@@ -13,7 +13,12 @@ export async function POST(req: Request) {
     const c = getConfig();
     const r = await startDeposit(
       await getContext(),
-      createStripeGateway(c.STRIPE_SECRET_KEY),
+      // Perezosa: la entrada se valida (y la cuenta se comprueba) antes de pedir la clave de Stripe; con una petición
+      // inválida se responde 400 aunque Stripe no esté configurado, y solo una válida da 503 sin clave.
+      {
+        createCheckoutSession: (i) =>
+          createStripeGateway(c.STRIPE_SECRET_KEY).createCheckoutSession(i),
+      },
       user,
       await req.json().catch(() => null),
       c.APP_URL,

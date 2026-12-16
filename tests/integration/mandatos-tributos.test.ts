@@ -286,7 +286,10 @@ describe("tributos y justificante (FR-060–FR-065)", () => {
     await tributo("IBI", "Ayuntamiento de Sevilla");
     const all = await listTributos(t.ctx);
     expect(all.length).toBeGreaterThan(0);
-    for (const x of all) expect(x.emisora && x.ayto).toBeTruthy();
+    for (const x of all) {
+      expect(x.emisora.trim().length).toBeGreaterThan(0);
+      expect(x.ayto.trim().length).toBeGreaterThan(0);
+    }
   });
 
   it("paga 8000 del tributo T con 'REF-123' desde A (10000): A=2000, el pago muestra la cuenta A y hay un PDF en S3", async () => {

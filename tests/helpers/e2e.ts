@@ -6,3 +6,5 @@ export const E2E_PORT = 3100;
 export const E2E_URL = `http://localhost:${E2E_PORT}`;
 export const E2E_DB = "neobanco_e2e";
 export const E2E_DIST_DIR = ".next-e2e";
+/** `E2E_MODE=prod`: los e2e corren contra `next build` + `next start` (CSP estricta, sin las excepciones del desarrollo). */
+export const E2E_PROD = process.env.E2E_MODE === "prod";

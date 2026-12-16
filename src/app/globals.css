@@ -1,0 +1,9 @@
+/* Estilos mínimos y accesibles. Sin estilos en línea en los componentes: la CSP no admite 'unsafe-inline' en style-src. */
+.impersonation-banner {
+  position: sticky;
+  top: 0;
+  padding: 0.75rem;
+  background: #fff3cd;
+  color: #3d2e00;
+  border: 2px solid #856404;
+}

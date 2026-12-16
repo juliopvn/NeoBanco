@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { MongoClient } from "mongodb";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createUser } from "../../src/infrastructure/accounts";
-import { postOperation } from "../../src/infrastructure/ledger";
+import { startDeposit } from "../../src/infrastructure/deposits";
 import { ensureSchema } from "../../src/infrastructure/schema";
 import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
+import { fakeGateway, signedEvent } from "../helpers/stripe";
 
 const env = loadLocalEnv();
 const run = randomUUID().slice(0, 8);
@@ -83,7 +84,7 @@ test("recorrido: abrir cuentas, transferir, ver movimientos, rechazos y cuenta a
   await bruno.getByRole("button", { name: "Abrir una cuenta" }).click();
   await expect(bruno.getByRole("row")).toHaveCount(2);
 
-  // los fondos entran por el libro (el depósito con Stripe llega en A.5)
+  // los fondos entran como en la realidad: depósito iniciado con el servicio y confirmado por un webhook firmado de Stripe
   const db = client.db(E2E_DB);
   const anaCuentas = await db
     .collection("cuenta")
@@ -95,16 +96,19 @@ test("recorrido: abrir cuentas, transferir, ver movimientos, rechazos y cuenta a
     iban: c.iban as string,
   }));
   const b1 = (await db.collection("cuenta").findOne({ usuario_id: users.bruno.id as never }))!;
-  await postOperation(
+  const { checkoutUrl } = await startDeposit(
     { client, db },
-    {
-      idempotencyKey: `e2e-${run}`,
-      tipo: "deposito",
-      concepto: "Depósito de prueba",
-      actor: "system",
-      legs: [{ accountId: a1!.id, amountCents: 10000 }],
-    },
+    fakeGateway(),
+    { userId: users.ana.id, role: "usuario" },
+    { cuentaId: a1!.id, importeCents: 10000 },
+    E2E_URL,
   );
+  const evento = signedEvent("checkout.session.completed", checkoutUrl.split("/").pop()!, 10000);
+  const abono = await ana.request.post("/api/stripe/webhook", {
+    data: evento.payload,
+    headers: { "stripe-signature": evento.signature, "content-type": "application/json" },
+  });
+  expect(abono.status()).toBe(200);
 
   // transferencia interna desde la UI: 25,50 € a la otra cuenta de Ana
   await ana.goto(`/cuentas/${a1!.id}`);

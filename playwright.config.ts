@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { E2E_DB, E2E_DIST_DIR, E2E_PORT, E2E_URL } from "./tests/helpers/e2e";
+import { E2E_DB, E2E_DIST_DIR, E2E_PORT, E2E_PROD, E2E_URL } from "./tests/helpers/e2e";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -10,7 +10,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: `npm run dev -- -p ${E2E_PORT}`,
+    command: E2E_PROD
+      ? `npm run build && npm run start -- -p ${E2E_PORT}`
+      : `npm run dev -- -p ${E2E_PORT}`,
     url: `${E2E_URL}/api/health`,
     // Siempre un servidor propio: uno ya abierto estaría apuntando a otra base de datos.
     reuseExistingServer: false,
@@ -21,6 +23,6 @@ export default defineConfig({
       // Secreto de webhook solo para estas pruebas (el e2e firma los eventos con él); no es un secreto real.
       STRIPE_WEBHOOK_SECRET: "whsec_test_secret_para_tests_0123456789",
     },
-    timeout: 120_000,
+    timeout: E2E_PROD ? 300_000 : 120_000,
   },
 });

@@ -18,6 +18,7 @@
     "test:integration": "vitest run --project integration",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:prod": "E2E_MODE=prod playwright test",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down",
     "seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed.ts seed",
@@ -44,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",

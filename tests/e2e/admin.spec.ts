@@ -7,6 +7,7 @@ import { postOperation } from "../../src/infrastructure/ledger";
 import { createMandate } from "../../src/infrastructure/mandates";
 import { ensureSchema } from "../../src/infrastructure/schema";
 import { E2E_DB, E2E_URL } from "../helpers/e2e";
+import { showRow } from "../helpers/adminPanel";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -121,29 +122,6 @@ async function loginAs(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-const TABLAS = {
-  usuarios: "Usuarios",
-  cuentas: "Cuentas",
-  prestamos: "Solicitudes de préstamo pendientes",
-  mandatos: "Mandatos activos",
-} as const;
-
-/** Busca una fila en SU tabla del panel (el nombre de Ana sale en varias) recorriendo sus páginas con «Siguiente →». */
-async function showRow(page: Page, seccion: keyof typeof TABLAS, row: RegExp) {
-  const nav = page.getByRole("navigation", { name: `Paginación de ${seccion}` });
-  const rows = () =>
-    page.getByRole("table", { name: TABLAS[seccion] }).getByRole("row", { name: row });
-  for (let i = 0; i < 40; i++) {
-    if ((await rows().count()) > 0) break;
-    const next = nav.getByRole("link", { name: /Siguiente/ });
-    if ((await next.count()) === 0) break;
-    const before = await nav.innerText();
-    await next.click();
-    await expect(nav).not.toHaveText(before);
-  }
-  await expect(rows().first()).toBeVisible();
-}
-
 test("panel admin, impersonación en solo lectura con banner y auditoría, y permisos", async ({
   browser,
 }) => {
@@ -227,7 +205,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
   let rows = await audits();
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ usuario_id: ids.ana });
-  expect(rows[0]!.inicio).toBeTruthy();
+  expect(rows[0]!.inicio).toBeInstanceOf(Date);
   expect(rows[0]!.fin).toBeUndefined();
 
   // El banner sigue en las demás pantallas
@@ -278,7 +256,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
   await expect(admin.getByTestId("impersonation-banner")).toHaveCount(0);
   rows = await audits();
   expect(rows).toHaveLength(1);
-  expect(rows[0]!.fin).toBeTruthy();
+  expect(rows[0]!.fin).toBeInstanceOf(Date);
   expect((await admin.request.get("/api/admin/usuarios")).status()).toBe(200);
   expect((await admin.request.post("/api/admin/impersonar/salir")).status()).toBe(409); // ya no hay nada de lo que salir
 

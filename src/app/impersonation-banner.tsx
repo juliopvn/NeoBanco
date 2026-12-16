@@ -12,14 +12,8 @@ export async function ImpersonationBanner() {
     <div
       role="status"
       aria-live="polite"
+      className="impersonation-banner"
       data-testid="impersonation-banner"
-      style={{
-        background: "#fff3cd",
-        border: "2px solid #856404",
-        padding: "0.75rem",
-        position: "sticky",
-        top: 0,
-      }}
     >
       <strong>Modo impersonación (solo lectura):</strong> estás viendo NeoBanco como{" "}
       {target?.nombre ?? "otro usuario"}. No se puede hacer ninguna operación. <ExitImpersonation />

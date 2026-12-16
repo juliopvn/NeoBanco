@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SessionUser } from "@/domain/auth";
+import { depositoStripeSchema } from "@/domain/entities";
 import { DomainError } from "@/domain/errors";
 import { closeAccount, createUser, openAccount } from "@/infrastructure/accounts";
 import { collections } from "@/infrastructure/collections";
@@ -371,5 +372,60 @@ describe("retiradas (FR-034, FR-035, FR-036)", () => {
 
   it("el invariante saldo == Σ movimientos se mantiene tras depósitos y retiradas", async () => {
     expect(await verifyLedgerInvariant(t.db)).toEqual([]);
+  });
+});
+
+describe("sin datos de tarjeta de pago (REG-001)", () => {
+  it("aunque el evento de Stripe traiga datos de tarjeta, solo se guarda lo del esquema y ningún número", async () => {
+    const { sessionId, cuenta } = await pendingDeposit(5000);
+    const payload = JSON.stringify({
+      id: "evt_reg001",
+      object: "event",
+      api_version: "2026-11-18.endive",
+      created: Math.floor(Date.now() / 1000),
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: sessionId,
+          object: "checkout.session",
+          mode: "payment",
+          payment_status: "paid",
+          amount_total: 5000,
+          currency: "eur",
+          payment_intent: "pi_reg001",
+          customer_details: { email: "titular@example.com", name: "Titular de Prueba" },
+          payment_method_details: {
+            card: {
+              number: "4242424242424242",
+              last4: "4242",
+              exp_month: 12,
+              exp_year: 2030,
+              cvc: "123",
+            },
+          },
+        },
+      },
+    });
+    const signature = Stripe.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK_SECRET });
+    await handleStripeEvent(t.ctx, verifyWebhook(payload, signature, WEBHOOK_SECRET));
+
+    const doc = (await deposito(sessionId))!;
+    expect(doc.estado).toBe("completado");
+    expect(Object.keys(doc).sort()).toEqual(
+      expect.arrayContaining(["_id", "cuenta_id", "sessionId", "importeCents", "estado"]),
+    );
+    const allowed = new Set(Object.keys(depositoStripeSchema.shape));
+    expect(Object.keys(doc).filter((k) => !allowed.has(k))).toEqual([]);
+    const stored = JSON.stringify([doc, ...(await movs(cuenta._id))]);
+    for (const secreto of [
+      "4242424242424242",
+      "4242",
+      "123",
+      "titular@example.com",
+      "Titular de Prueba",
+    ]) {
+      expect(stored, secreto).not.toContain(`"${secreto}"`);
+    }
+    expect(stored).not.toMatch(/\d{13,19}/);
   });
 });

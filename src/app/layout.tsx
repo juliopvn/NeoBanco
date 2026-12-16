@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ImpersonationBanner } from "./impersonation-banner";
+import "./globals.css";
 
 export const metadata: Metadata = { title: "NeoBanco", description: "Neobanco de formación" };
 
