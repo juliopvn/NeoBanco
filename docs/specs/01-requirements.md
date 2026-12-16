@@ -1,6 +1,6 @@
 # 01 — Requisitos de NeoBanco
 
-> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
+> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
 > **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT; E2 = decisiones de JCPVN del 2026-12-15 sobre pendientes y conflictos).
 > **Regla:** nada fuera de estas fuentes entra como hecho. ⏳ = pendiente de decisión humana; ⚠️ = conflicto.
 > La IA redacta; **la validación, confirmación y firma son humanas**.
@@ -153,8 +153,8 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 ### 3.9 Admin e impersonación (F9)
 | ID | Requisito | Prior. | Fuente |
 |---|---|---|---|
-| FR-080 | El admin debe poder listar usuarios, cuentas y préstamos pendientes. | M | P A.9 |
-| FR-081 | El admin debe poder impersonar a un usuario para ver sus cuentas. | M | I2 |
+| FR-080 | El admin debe poder listar usuarios (nombre, email y rol; nunca el DNI), cuentas y préstamos pendientes, y —ampliación v0.10 para poder emitir cargos (FR-053)— los mandatos activos. | M | P A.9 |
+| FR-081 | El admin debe poder impersonar a un usuario para ver sus cuentas. Solo se impersona a un `usuario` (no a otro admin) y hay una impersonación activa por admin como máximo (v0.10). | M | I2 |
 | FR-082 | Durante la impersonación el sistema debe mostrar un banner permanente. | M | E1/Q17 |
 | FR-083 | Durante la impersonación el sistema debe rechazar toda operación de dinero o escritura (solo lectura). | M | E1/Q16 |
 | FR-084 | El sistema debe registrar cada impersonación en `auditoriaImpersonacion` (admin, usuario, inicio, fin). | M | E1/Q17 |
