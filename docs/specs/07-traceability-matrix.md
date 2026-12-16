@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
+> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -71,12 +71,12 @@ Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comporta
 | FR-077 | E1/Q13, E2/P-03 | AC-FR-077-1 | F, E (prestamos) | loanIsExpired | ADR-002 | object_storage | ✅ |
 | FR-078 | E1/Q14, E2/P-02 | AC-FR-078-1, AC-FR-078-2 | F, E (prestamos) | amortizationSchedule | ADR-002 | object_storage | ✅ |
 | FR-079 | E1/Q19 | AC-FR-079-1, AC-FR-079-2, AC-FR-079-3, AC-FR-079-4 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
-| FR-080 | P A.9 | AC-FR-080-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
-| FR-081 | I2 | AC-FR-081-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
+| FR-080 | P A.9 | AC-FR-080-1, AC-FR-080-2 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
+| FR-081 | I2 | AC-FR-081-1, AC-FR-081-2 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-082 | E1/Q17 | AC-FR-082-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
-| FR-083 | E1/Q16 | AC-FR-083-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
+| FR-083 | E1/Q16 | AC-FR-083-1, AC-FR-083-2 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-084 | E1/Q17 | AC-FR-084-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
-| FR-085 | P A.9 | AC-FR-085-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
+| FR-085 | P A.9 | AC-FR-085-1, AC-FR-085-2 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-086 | P A.9 | AC-FR-086-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-090 | I, P §3 | AC-FR-090-1 | F, E (transversal) | — | ADR-004 | mongodb | ✅ |
 | FR-091 | I, P §3 | AC-FR-091-1 | F, E (transversal) | — | ADR-004 | mongodb | ✅ |
@@ -153,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.8. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.9. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -181,7 +181,7 @@ Solo lo ejecutado y en verde a cierre de A.8. Un requisito aparece como **parcia
 | FR-006 | `tests/integration/auth.test.ts` (sexta solicitud), `tests/e2e/auth.spec.ts` (429) | A.3 | ✅ |
 | FR-007 | — | A.10 | ⏳ sin test (seed) |
 | FR-008 | `tests/integration/auth.test.ts` (`loadOwnedAccount`), `tests/integration/cuentas.test.ts` (detalle, cierre y transferencia ajenos), `tests/e2e/cuentas.spec.ts` (404 por API y página) | A.3–A.4 | ✅ |
-| FR-009 | `tests/e2e/auth.spec.ts` (401 sin sesión, redirección a `/login`, cookie manipulada) | A.3 | parcial (aún no hay server actions ni rutas por rol) |
+| FR-009 | `tests/e2e/auth.spec.ts` (401 sin sesión, redirección a `/login`, cookie manipulada), `tests/e2e/admin.spec.ts` y las demás e2e (403 por rol en rutas de usuario y de admin) | A.3–A.9 | ✅ (la app usa route handlers; no hay server actions) |
 | NFR-006 | los mismos que FR-006 | A.3 | ✅ |
 | FR-011 | `tests/integration/cuentas.test.ts` (Ana ve 2, no la de Bruno), `tests/e2e/cuentas.spec.ts` | A.4 | ✅ |
 | FR-012 | `tests/integration/cuentas.test.ts` (25 movimientos, página 3 = 5; orden; tamaño fuera de rango) | A.4 | ✅ |
@@ -234,3 +234,11 @@ Solo lo ejecutado y en verde a cierre de A.8. Un requisito aparece como **parcia
 | FR-077 | `src/domain/prestamos.test.ts`, `tests/integration/prestamos.test.ts` (6 d 23 h 59 min / 7 d / 8 d; al consultar; carrera con la aceptación) | A.8 | ✅ |
 | FR-078 | `src/domain/prestamos.test.ts` (TIN; 100000 a 12 meses: 8699/8697/104386; invariantes del cuadro), `tests/integration/prestamos.test.ts`, `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
 | FR-079 | `src/domain/prestamos.test.ts` (tipo, firma, 4 MB, nombre), `tests/integration/prestamos.test.ts` (RustFS real; admin y solicitante; ajeno; máximo 5 con 8 subidas simultáneas; solo en solicitado), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-080 | `tests/integration/admin.test.ts` (usuarios sin DNI y con nº de cuentas, cuentas con titular, préstamos por estado y expiración, mandatos activos, paginación, FORBIDDEN para no admin), `tests/e2e/admin.spec.ts` | A.9 | ✅ |
+| FR-081 | `tests/integration/admin.test.ts` (inicio, a quién, una activa por admin, sesión efectiva), `tests/e2e/admin.spec.ts` | A.9 | ✅ |
+| FR-082 | `tests/e2e/admin.spec.ts` (banner en cuentas, tarjetas, mandatos, tributos, préstamos y detalle; desaparece al salir) | A.9 | ✅ |
+| FR-083 | `tests/integration/admin.test.ts` (17 operaciones de escritura rechazadas sin cambiar ningún dato; la lectura funciona), `tests/e2e/admin.spec.ts` (proxy: transferir, retirar, abrir cuenta, tarjetas, préstamos y cerrar sesión; pantalla) | A.9 | ✅ |
+| FR-084 | `tests/integration/admin.test.ts`, `tests/e2e/admin.spec.ts` (inicio y fin en `auditoriaImpersonacion`) | A.9 | ✅ |
+| FR-085 | `tests/integration/admin.test.ts` (fin, doble salida, revocación en servidor), `tests/e2e/admin.spec.ts` | A.9 | ✅ |
+| FR-086 | `tests/integration/admin.test.ts` (FORBIDDEN y sin registro), `tests/e2e/admin.spec.ts` (403, sin registro, `/admin` redirige) | A.9 | ✅ |
+| FR-053 (pantalla) | `tests/e2e/admin.spec.ts` (cargo de 45 € desde `/admin`) | A.9 | ✅ |
