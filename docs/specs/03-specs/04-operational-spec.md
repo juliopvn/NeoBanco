@@ -1,6 +1,6 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.2 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 
 ## 1. Entornos
 | Entorno | Datos | Integraciones |
@@ -17,7 +17,16 @@ flowchart LR
 Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en `vercel.json`; prod con Environment `production` y aprobación manual; seeds por `workflow_dispatch`; rollback re-promoviendo el despliegue anterior (OPS-004). Migraciones: sin scripts de migración; índices y `$jsonSchema` se aplican de forma idempotente al arrancar/seed (E2).
 
 ## 3. Observabilidad
-Local: trazas y logs OTel en OpenObserve. Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, tarjeta y tokens. Health: `/api/health`.
+Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, no se registra ni se exporta nada). Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, email, número de tarjeta y tokens (v0.11). Health: `/api/health`.
+- **Qué se escribe:** una línea «operación registrada» por cada operación de dinero confirmada (tras el commit; las repeticiones y los rechazos no la generan) con `operacionId`, `tipo`, `importeCents` y número de patas. Los errores no controlados registran solo el nombre del error.
+- **Enmascarado:** las claves `dni`, `email`, `token`, `tokenHash`, `authorization`, `cookie`, `password`, `secret`, `apiKey`, `numeroTarjeta`, `pan` y `stripe-signature` se tapan siempre; en los textos se sustituyen DNI, emails, números de 13–19 dígitos y cadenas base64url de 40 o más caracteres. Se conservan los UUID, los ids de Stripe (`cs_`, `pi_`, `evt_`) y el IBAN.
+- **Trazas:** las peticiones llevan `operacionId` como atributo del span; `ledger.postOperation` y `stripe.webhook` tienen span propio.
+
+## 3.1 Seeds (A.10, FR-007, FR-092, FR-093, OPS-003)
+- **Comandos:** `npm run seed -- --env=local|staging|production` y `npm run seed:reset -- --env=local|staging`. El `--env` pedido debe coincidir con `APP_ENV` (si no, no hace nada). `seed:reset` con `APP_ENV=production` aborta sin borrar nada.
+- **Datos (iguales en los tres entornos):** el admin (`ADMIN_EMAIL`, sin DNI), 4 usuarios demo (`DEMO_EMAIL_TEMPLATE` con `{n}` = 1..4; DNI sintéticos `9000000n` + `A`), el catálogo de 4 tributos municipales, 6 cuentas (una cerrada) con historial de ingresos, transferencias y retiradas repartido en 60 días, tarjetas de débito y crédito con compras (y una liquidación), mandatos activos y uno cancelado con cargos, 2 pagos de tributo con justificante y 7 préstamos que cubren los cinco estados (uno con documento adjunto).
+- **Cómo se crean:** solo con los servicios de dominio (ledger, tarjetas, mandatos, tributos, préstamos): ningún saldo se escribe a mano. Es idempotente al repetirlo, no al lanzar dos ejecuciones a la vez (el workflow manual lanza una).
+- **Privacidad:** ningún email real va en el código, los seeds ni los documentos; salen de variables de entorno.
 
 ## 4. Alertas y runbooks
 Fuera de local no hay alertas automáticas (P B.6). Detección manual:
