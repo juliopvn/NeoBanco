@@ -3,6 +3,7 @@ import { MongoClient } from "mongodb";
 import { expect, test } from "@playwright/test";
 import { createUser } from "../../src/infrastructure/accounts";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -12,14 +13,14 @@ let userId: string;
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   const dni = `${String(30000000 + Math.floor(Math.random() * 9999999))}E`;
   userId = (await createUser({ db }, { dni, nombre: "E2E", email, role: "usuario" }))._id;
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await db.collection("magicLinkToken").deleteMany({ usuario_id: userId });
   await db.collection("usuario").deleteOne({ _id: userId as never });
   await client.close();
@@ -62,7 +63,7 @@ test("flujo completo: enlace → sesión → reutilización rechazada → logout
 
   const link = await linkFromMailpit();
   await page.goto(link);
-  await expect(page).toHaveURL("http://localhost:3000/");
+  await expect(page).toHaveURL(`${E2E_URL}/`);
 
   const cookie = (await context.cookies()).find((c) => c.name === "nb_session")!;
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });

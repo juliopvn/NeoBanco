@@ -6,6 +6,7 @@ import { requestLoan } from "../../src/infrastructure/loans";
 import { postOperation } from "../../src/infrastructure/ledger";
 import { createMandate } from "../../src/infrastructure/mandates";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -24,7 +25,7 @@ const MANDATE_REF = `MND-${run}`;
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   let n = 90000000 + Math.floor(Math.random() * 900000);
   for (const k of ["ana", "bruno", "admin"] as const) {
@@ -69,7 +70,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const userIds = Object.values(ids);
   const cuentas = (
     await db
@@ -90,7 +91,7 @@ test.afterAll(async () => {
 });
 
 async function loginAs(browser: Browser, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL: "http://localhost:3000" })).newPage();
+  const page = await (await browser.newContext({ baseURL: E2E_URL })).newPage();
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
@@ -111,7 +112,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
 }) => {
   const admin = await loginAs(browser, emails.admin);
   const bruno = await loginAs(browser, emails.bruno);
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const saldo = async () =>
     (await db.collection("cuenta").findOne({ _id: anaCuenta.id as never }))!.saldoCents;
   const audits = () =>
@@ -122,7 +123,7 @@ test("panel admin, impersonación en solo lectura con banner y auditoría, y per
 
   // Un usuario normal no entra al panel ni impersona (y no deja rastro)
   await bruno.goto("/admin");
-  await expect(bruno).toHaveURL("http://localhost:3000/");
+  await expect(bruno).toHaveURL(`${E2E_URL}/`);
   expect((await bruno.request.post(`/api/admin/impersonar/${ids.ana}`)).status()).toBe(403);
   expect((await bruno.request.get("/api/admin/usuarios")).status()).toBe(403);
   expect(await audits()).toHaveLength(0);

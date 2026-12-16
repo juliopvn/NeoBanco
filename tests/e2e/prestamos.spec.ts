@@ -3,6 +3,7 @@ import { MongoClient } from "mongodb";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createUser, openAccount } from "../../src/infrastructure/accounts";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -20,7 +21,7 @@ const PDF = Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   let n = 80000000 + Math.floor(Math.random() * 900000);
   for (const [k, email] of Object.entries(emails)) {
@@ -42,7 +43,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const cuentas = (
     await db
       .collection("cuenta")
@@ -58,7 +59,7 @@ test.afterAll(async () => {
 });
 
 async function loginAs(browser: Browser, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL: "http://localhost:3000" })).newPage();
+  const page = await (await browser.newContext({ baseURL: E2E_URL })).newPage();
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
@@ -87,7 +88,7 @@ test("préstamos: solicitar, adjuntar, aprobar, aceptar y abonar; rechazo con mo
   const ana = await loginAs(browser, emails.ana);
   const bruno = await loginAs(browser, emails.bruno);
   const admin = await loginAs(browser, emails.admin);
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const saldo = async () =>
     (await db.collection("cuenta").findOne({ _id: anaCuenta.id as never }))!.saldoCents;
 

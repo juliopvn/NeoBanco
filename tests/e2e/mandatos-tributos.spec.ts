@@ -5,6 +5,7 @@ import { auditCreate } from "../../src/domain/audit";
 import { createUser, openAccount } from "../../src/infrastructure/accounts";
 import { postOperation } from "../../src/infrastructure/ledger";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -23,7 +24,7 @@ const MANDATE_REF = `MND-${run}`;
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   let n = 70000000 + Math.floor(Math.random() * 900000);
   for (const [k, email] of Object.entries(emails)) {
@@ -61,7 +62,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const cuentas = (
     await db
       .collection("cuenta")
@@ -79,7 +80,7 @@ test.afterAll(async () => {
 });
 
 async function loginAs(browser: Browser, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL: "http://localhost:3000" })).newPage();
+  const page = await (await browser.newContext({ baseURL: E2E_URL })).newPage();
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
@@ -101,7 +102,7 @@ test("mandatos y tributos: cuenta visible, cargo del admin, cancelación, pago, 
   const ana = await loginAs(browser, emails.ana);
   const bruno = await loginAs(browser, emails.bruno);
   const admin = await loginAs(browser, emails.admin);
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const saldo = async () =>
     (await db.collection("cuenta").findOne({ _id: anaCuenta.id as never }))!.saldoCents;
 
@@ -181,7 +182,7 @@ test("mandatos y tributos: cuenta visible, cargo del admin, cancelación, pago, 
   // justificante ajeno: Bruno (404) y el admin (403, no es ruta de admin) no lo reciben; sin sesión tampoco (401)
   expect((await bruno.request.get(href!)).status()).toBe(404);
   expect((await admin.request.get(href!)).status()).toBe(403); // el admin no usa las rutas de usuario
-  const anon = await browser.newContext({ baseURL: "http://localhost:3000" });
+  const anon = await browser.newContext({ baseURL: E2E_URL });
   expect((await anon.request.get(href!, { maxRedirects: 0 })).status()).toBe(401);
   await anon.close();
 });

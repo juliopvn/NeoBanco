@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createUser } from "../../src/infrastructure/accounts";
 import { postOperation } from "../../src/infrastructure/ledger";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -18,7 +19,7 @@ const users = {
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   let n = 40000000 + Math.floor(Math.random() * 900000);
   for (const u of Object.values(users)) {
@@ -30,7 +31,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const cuentas = await db
     .collection("cuenta")
     .find({ usuario_id: { $in: created as never[] } })
@@ -44,7 +45,7 @@ test.afterAll(async () => {
 });
 
 async function loginAs(browser: Browser, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL: "http://localhost:3000" })).newPage();
+  const page = await (await browser.newContext({ baseURL: E2E_URL })).newPage();
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
@@ -82,7 +83,7 @@ test("recorrido: abrir cuentas, transferir, ver movimientos, rechazos y cuenta a
   await expect(bruno.getByRole("row")).toHaveCount(2);
 
   // los fondos entran por el libro (el depósito con Stripe llega en A.5)
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const anaCuentas = await db
     .collection("cuenta")
     .find({ usuario_id: users.ana.id as never })

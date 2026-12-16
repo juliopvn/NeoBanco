@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createUser, openAccount } from "../../src/infrastructure/accounts";
 import { startDeposit } from "../../src/infrastructure/deposits";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 import { fakeGateway, signedEvent } from "../helpers/stripe";
 
@@ -15,7 +16,7 @@ let cuentaId = "";
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   const dni = `${String(50000000 + Math.floor(Math.random() * 9999999))}D`;
   userId = (await createUser({ db }, { dni, nombre: "E2E", email, role: "usuario" }))._id;
@@ -23,7 +24,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await db.collection("depositoStripe").deleteMany({ cuenta_id: cuentaId as never });
   await db.collection("movimiento").deleteMany({ cuenta_id: cuentaId as never });
   await db.collection("cuenta").deleteMany({ _id: cuentaId as never });
@@ -54,7 +55,7 @@ test("depósito: el webhook firmado abona una sola vez; sin firma o con firma fa
   request,
 }) => {
   await login(page);
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
 
   // sin claves de Stripe en local, iniciar el pago da 503 claro (no un 500)
   const sinClaves = await page.request.post("/api/depositos", {
@@ -70,7 +71,7 @@ test("depósito: el webhook firmado abona una sola vez; sin firma o con firma fa
     gw,
     { userId, role: "usuario" },
     { cuentaId, importeCents: 5000 },
-    "http://localhost:3000",
+    E2E_URL,
   );
   const sessionId = checkoutUrl.split("/").pop()!;
   await page.goto(`/cuentas/${cuentaId}?deposito=ok`);

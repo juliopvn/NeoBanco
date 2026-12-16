@@ -5,6 +5,7 @@ import { createUser, openAccount } from "../../src/infrastructure/accounts";
 import { postOperation } from "../../src/infrastructure/ledger";
 import { ensureSchema } from "../../src/infrastructure/schema";
 import { looksLikeCardNumber } from "../helpers/cardNumbers";
+import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -17,7 +18,7 @@ let anaCuenta = "";
 
 test.beforeAll(async () => {
   client = await new MongoClient(env.MONGODB_URI!, { serverSelectionTimeoutMS: 3000 }).connect();
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   await ensureSchema(db);
   let n = 60000000 + Math.floor(Math.random() * 900000);
   for (const [k, email] of Object.entries(emails)) {
@@ -39,7 +40,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   const cuentas = (
     await db
       .collection("cuenta")
@@ -62,7 +63,7 @@ test.afterAll(async () => {
 });
 
 async function loginAs(browser: Browser, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL: "http://localhost:3000" })).newPage();
+  const page = await (await browser.newContext({ baseURL: E2E_URL })).newPage();
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
@@ -137,7 +138,7 @@ test("tarjetas: alta, compras de débito y crédito, límites, liquidación, can
   await expect(ana.getByRole("cell", { name: "Sí" })).toHaveCount(1);
 
   // la cuenta refleja el cargo del débito (50) y la liquidación (150): 1000 - 200
-  const db = client.db(env.MONGODB_DB);
+  const db = client.db(E2E_DB);
   expect((await db.collection("cuenta").findOne({ _id: anaCuenta as never }))!.saldoCents).toBe(
     80000,
   );
