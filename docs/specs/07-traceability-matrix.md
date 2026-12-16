@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
+> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -153,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.10. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.11. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -250,3 +250,13 @@ Solo lo ejecutado y en verde a cierre de A.10. Un requisito aparece como **parci
 | REG-002 | los mismos que NFR-007 y `tests/integration/seed.test.ts` (ningún email real versionado) | A.10 | ✅ |
 | NFR-017 | `tests/integration/seed.test.ts` (escaneo de los ficheros versionados) | A.10 | ✅ |
 | OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno) y `tests/integration/seed.test.ts` | A.10 | parcial (el workflow manual en GitHub Actions llega en B.3) |
+| NFR-005 | `src/infrastructure/security-headers.test.ts` (política y cabeceras), `tests/e2e/seguridad.spec.ts` (cabeceras en HTML, API 401 y redirecciones; nonce distinto por respuesta y presente en los scripts; sin violaciones de CSP en todas las pantallas, también con el banner de impersonación). La CSP estricta se verifica con `npm run test:e2e:prod`; en `next dev` hay dos excepciones documentadas en 03.4 §3.2 | A.11 | ✅ |
+| NFR-006 | `tests/integration/auth.test.ts`, `tests/e2e/auth.spec.ts` (sexta solicitud: 429). Único límite de tasa de la spec; sin límites por IP ni por usuario (decisión de JCPVN) | A.3 | ✅ |
+| NFR-012 | `src/infrastructure/mailer.test.ts` (adaptador de Resend con `fetch` simulado: URL, clave, remitente, tiempo límite y errores), `config.test.ts`; la pasarela de Stripe y el almacenamiento S3 se prueban tras su interfaz con una pasarela falsa y con RustFS | A.11 | parcial (Resend, Stripe y R2 reales sin probar: Bloque B) |
+| NFR-013 | regla de ESLint que impide importar Next, Mongo e infraestructura desde `src/domain` (`npm run lint`), `src/domain/*.test.ts` sin E/S | A.1 | ✅ |
+| NFR-014 | `tests/e2e/rendimiento.spec.ts` (50 transferencias y 50 retiradas seguidas por HTTP: p95 de unos 30 ms con límite 500 ms, en desarrollo y en producción local; con una espera añadida de 600 ms el test falla) | A.11 | ✅ en local; no medido con carga concurrente |
+| NFR-015 | `tests/e2e/seguridad.spec.ts` (`axe-core`, reglas WCAG 2.0 y 2.1 A y AA en todas las pantallas, también con el banner; falla si a un campo se le quita la etiqueta) | A.11 | ✅ solo con comprobación automática; sin revisión manual (aceptado por JCPVN) |
+| NFR-016 | Revisión crítica de A.11 por script: 0 rutas de archivo citadas que no existan, 0 scripts de npm citados sin definir, todos los endpoints de 03.1 implementados, 0 dependencias declaradas sin instalar ni sin usar. Corregido: 03.4 describía el pipeline y los entornos remotos en presente sin que existan (nota de estado en §1) | A.11 | ✅ (revisión puntual; se repite en A.12) |
+| NFR-018 | Revisión crítica de A.11: los saldos entran solo por servicios de dominio. Las inserciones directas que quedan son pruebas de esquema (`esquema.test.ts`) y una corrupción deliberada del saldo para probar el verificador (`ledger.test.ts`). El catálogo de tributos se carga en los tests con `upsertTributo`, el mismo servicio que el seed | A.11 | ✅ |
+| REG-001 | `tests/integration/stripe.test.ts` (un evento con número de tarjeta, CVC y titular: solo se guardan los campos del esquema y ningún número) y `tests/integration/logs.test.ts` (ningún número de tarjeta en logs). El pago lo gestiona Stripe Checkout | A.11 | ✅ (Stripe real sin probar: A.12) |
+| E2E 1–6 (KPI-03) | 1 `cuentas.spec.ts` (login, abrir cuenta, depósito con webhook firmado, transferencia, movimientos); 2 `tarjetas.spec.ts`; 3 `mandatos-tributos.spec.ts`; 4 `prestamos.spec.ts`; 5 `admin.spec.ts`; 6 `depositos.spec.ts` (retirada mayor que el saldo) y `cuentas.spec.ts` (cuenta ajena). Todos también con `npm run test:e2e:prod` | A.11 | ✅ 6 de 6 |
