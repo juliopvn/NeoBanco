@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.8 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
+> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -73,10 +73,13 @@
 ### Préstamos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| POST/GET | /api/prestamos | usuario | Solicita / lista | FR-070 |
-| POST | /api/admin/prestamos/{id}/aprobar | admin | Aprueba | FR-071, 074, 076 |
+| POST/GET | /api/prestamos | usuario | Solicita (`{cuentaId, cantidadCents, meses, tipo}`; cantidad ≤ 1.000.000 € y 1–480 meses [SUPUESTO], v0.9) / lista con TIN, cuota y totales informativos | FR-070 |
+| GET | /api/prestamos/{id} | usuario | Detalle con TIN y cuadro de amortización informativo (no genera movimientos); evalúa la expiración a los 7 días y la persiste (v0.9) | FR-077, 078 |
+| POST | /api/admin/prestamos/{id}/aprobar | admin | Aprueba una solicitud `solicitado`; el aprobador no puede ser el solicitante (v0.9) | FR-071, 074, 076 |
 | POST | /api/admin/prestamos/{id}/rechazar | admin | Rechaza con motivo | FR-071 |
-| POST | /api/prestamos/{id}/aceptar | usuario | Acepta y abona | FR-072–075 |
+| POST | /api/prestamos/{id}/aceptar | usuario | Acepta y abona en una transacción; cabecera `Idempotency-Key` (la misma clave devuelve el resultado original; otra clave sobre un préstamo ya aceptado es `INVALID_TRANSITION`); si lleva 7 días aprobado pasa a `expirado` y se rechaza (v0.9) | FR-072–075, 077 |
+| POST | /api/prestamos/{id}/documentos | usuario | Adjunta un documento (multipart, campo `archivo`); PDF/PNG/JPEG ≤ 4 MB, hasta 5, solo en `solicitado` [SUPUESTO] (v0.9) | FR-079 |
+| GET | /api/prestamos/{id}/documentos/{docId} | usuario o admin | Descarga para el solicitante o el admin; otro usuario: 404 (v0.9) | FR-079 |
 ### Admin
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
