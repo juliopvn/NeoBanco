@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -77,13 +77,13 @@
 | GET | /api/prestamos/{id} | usuario | Detalle con TIN y cuadro de amortización informativo (no genera movimientos); evalúa la expiración a los 7 días y la persiste (v0.9) | FR-077, 078 |
 | POST | /api/admin/prestamos/{id}/aprobar | admin | Aprueba una solicitud `solicitado`; el aprobador no puede ser el solicitante (v0.9) | FR-071, 074, 076 |
 | POST | /api/admin/prestamos/{id}/rechazar | admin | Rechaza con motivo | FR-071 |
-| POST | /api/prestamos/{id}/aceptar | usuario | Acepta y abona en una transacción; cabecera `Idempotency-Key` (la misma clave devuelve el resultado original; otra clave sobre un préstamo ya aceptado es `INVALID_TRANSITION`); si lleva 7 días aprobado pasa a `expirado` y se rechaza (v0.9) | FR-072–075, 077 |
+| POST | /api/prestamos/{id}/aceptar | usuario | Acepta y abona en una transacción; cabecera `Idempotency-Key` (la misma clave devuelve el resultado original; otra clave sobre un préstamo ya aceptado es `INVALID_TRANSITION`); si lleva 7 días aprobado pasa a `expirado` y se rechaza (v0.9); con la cuenta destino cerrada se rechaza con `ACCOUNT_CLOSED` sin cambiar nada y el préstamo sigue `aprobado` hasta expirar (v0.11) | FR-072–075, 077 |
 | POST | /api/prestamos/{id}/documentos | usuario | Adjunta un documento (multipart, campo `archivo`); PDF/PNG/JPEG ≤ 4 MB, hasta 5, solo en `solicitado` [SUPUESTO] (v0.9) | FR-079 |
 | GET | /api/prestamos/{id}/documentos/{docId} | usuario o admin | Descarga para el solicitante o el admin; otro usuario: 404 (v0.9) | FR-079 |
 ### Admin
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| GET | /api/admin/usuarios, /cuentas, /prestamos?estado=solicitado, /mandatos | admin | Listados paginados (`?page=&size=`). Usuarios sin DNI; préstamos por estado (por defecto `solicitado`) con la expiración al día; mandatos activos (ampliación v0.10). La pantalla es `/admin`, con aprobar/rechazar y cargo de mandato | FR-080, 053, 071 |
+| GET | /api/admin/usuarios, /cuentas, /prestamos?estado=solicitado, /mandatos | admin | Listados paginados (`?page=&size=`). Usuarios sin DNI; préstamos por estado (por defecto `solicitado`) con la expiración al día; mandatos activos (ampliación v0.10). La pantalla es `/admin`, con aprobar/rechazar y cargo de mandato; cada tabla pagina de 10 en 10 con su propio parámetro (`?usuarios=2&cuentas=1…`), una página inexistente muestra la última y una inválida, la primera (v0.11) | FR-080, 053, 071 |
 | POST | /api/admin/impersonar/{usuarioId} | admin | Inicia una impersonación de solo lectura sobre un `usuario`: registra `inicio`, cierra cualquier registro anterior abierto del admin y marca la cookie (`imp`) sin alargar la sesión. Un no admin recibe 403 sin dejar rastro (v0.10) | FR-081, 084, 086 |
 | POST | /api/admin/impersonar/salir | admin (impersonando) | Registra `fin` y devuelve la sesión normal del admin; sin impersonación activa: `INVALID_TRANSITION`. Es la única petición no GET que se admite durante la impersonación (v0.10) | FR-085 |
 | GET | /api/health | público | Mongo, SMTP, S3 | FR-094 |
