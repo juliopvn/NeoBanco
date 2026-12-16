@@ -73,6 +73,9 @@ export async function handleStripeEvent(ctx: Ctx, event: Stripe.Event): Promise<
       return fulfill(ctx, event.data.object);
     case "checkout.session.async_payment_failed":
       return markFailed(ctx, event.data.object.id, "pago asíncrono fallido");
+    case "checkout.session.expired":
+      // La sesión caducó sin pagarse (depósito abandonado). Solo cierra los pendientes: nunca toca uno ya abonado.
+      return markFailed(ctx, event.data.object.id, "sesión de pago caducada");
     default:
       return "ignorado-tipo";
   }

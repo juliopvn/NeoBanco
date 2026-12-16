@@ -235,6 +235,23 @@ describe("abono por webhook (FR-031, FR-032, BR-08)", () => {
     expect(await saldo(cuenta._id)).toBe(0);
   });
 
+  it("sesión caducada sin pagar: el depósito pasa a fallido; una caducidad tardía no toca uno ya abonado", async () => {
+    const abandonado = await pendingDeposit(2000);
+    expect(
+      await deliver("checkout.session.expired", abandonado.sessionId, 2000, {
+        payment_status: "unpaid",
+      }),
+    ).toBe("fallido");
+    expect((await deposito(abandonado.sessionId))!.estado).toBe("fallido");
+    expect(await saldo(abandonado.cuenta._id)).toBe(0);
+
+    const pagado = await pendingDeposit(2000);
+    await deliver("checkout.session.completed", pagado.sessionId, 2000);
+    await deliver("checkout.session.expired", pagado.sessionId, 2000, { payment_status: "unpaid" });
+    expect((await deposito(pagado.sessionId))!.estado).toBe("completado");
+    expect(await saldo(pagado.cuenta._id)).toBe(2000);
+  });
+
   it("importe o moneda distintos a lo pedido: no se abona y el depósito queda fallido", async () => {
     const a = await pendingDeposit(5000);
     expect(
