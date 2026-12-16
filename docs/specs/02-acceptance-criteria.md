@@ -1,6 +1,6 @@
 # 02 — Criterios de aceptación
 
-> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 > FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
 > Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
 > Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
@@ -347,6 +347,11 @@ Característica: Préstamos
     Dado un préstamo aprobado de 100000
     Cuando Ana lo acepta
     Entonces estado=aceptado y A sube 100000 en una sola operación
+  # AC-FR-073-2
+  Escenario: Cuenta destino cerrada (v0.11)
+    Dado un préstamo aprobado y su cuenta destino cerrada después
+    Cuando Ana intenta aceptarlo
+    Entonces se rechaza con ACCOUNT_CLOSED, no hay ningún movimiento y el préstamo sigue aprobado hasta que expire
   # AC-FR-074-1
   Esquema del escenario: Transiciones inválidas
     Dado un préstamo en <desde>
