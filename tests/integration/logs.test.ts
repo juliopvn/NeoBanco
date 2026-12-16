@@ -1,7 +1,5 @@
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import type { SessionUser } from "@/domain/auth";
-import { auditCreate } from "@/domain/audit";
-import { newId } from "@/domain/ids";
 import { createUser, openAccount } from "@/infrastructure/accounts";
 import { requestMagicLink } from "@/infrastructure/auth";
 import { createCard, purchase, settleCredit } from "@/infrastructure/cards";
@@ -13,7 +11,7 @@ import { chargeMandate, createMandate } from "@/infrastructure/mandates";
 import { createMailer } from "@/infrastructure/mailer";
 import { createS3Storage } from "@/infrastructure/storage";
 import { transfer } from "@/infrastructure/transfers";
-import { payTributo } from "@/infrastructure/tributos";
+import { payTributo, upsertTributo } from "@/infrastructure/tributos";
 import { verifyWebhook } from "@/infrastructure/stripe";
 import { withdraw } from "@/infrastructure/withdrawals";
 import { createTestDb, type TestDb } from "../helpers/db";
@@ -154,13 +152,7 @@ describe("los logs no filtran datos sensibles y llevan operacionId (NFR-007, NFR
     });
     const ch = await chargeMandate(t.ctx, adminS, m._id, { importeCents: 300 }, key());
     ops.push({ tipo: "domiciliacion", operacionId: ch.operacionId, importe: 300 });
-    const tributo = {
-      _id: newId(),
-      ...auditCreate("seed", new Date()),
-      emisora: "IBI",
-      ayto: "Sevilla",
-    };
-    await collections(t.db).tributo.insertOne(tributo);
+    const tributo = await upsertTributo(t.ctx, { emisora: "IBI", ayto: "Sevilla" });
     const pago = await payTributo(
       t.ctx,
       s3,

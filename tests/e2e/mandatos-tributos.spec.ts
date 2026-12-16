@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { MongoClient } from "mongodb";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { auditCreate } from "../../src/domain/audit";
 import { createUser, openAccount } from "../../src/infrastructure/accounts";
 import { postOperation } from "../../src/infrastructure/ledger";
+import { upsertTributo } from "../../src/infrastructure/tributos";
 import { ensureSchema } from "../../src/infrastructure/schema";
 import { E2E_DB, E2E_URL } from "../helpers/e2e";
 import { loadLocalEnv } from "../helpers/envExample";
@@ -19,7 +19,7 @@ let client: MongoClient;
 const userIds: string[] = [];
 let anaId = "";
 let anaCuenta = { id: "", iban: "" };
-const tributoId = randomUUID();
+let tributoId = "";
 const MANDATE_REF = `MND-${run}`;
 
 test.beforeAll(async () => {
@@ -53,12 +53,9 @@ test.beforeAll(async () => {
       legs: [{ accountId: c._id, amountCents: 10000 }],
     },
   );
-  await db.collection("tributo").insertOne({
-    _id: tributoId as never,
-    ...auditCreate("e2e", new Date()),
-    emisora: `IBI ${run}`,
-    ayto: "Ayuntamiento de Prueba",
-  });
+  tributoId = (
+    await upsertTributo({ client, db }, { emisora: `IBI ${run}`, ayto: "Ayuntamiento de Prueba" })
+  )._id;
 });
 
 test.afterAll(async () => {

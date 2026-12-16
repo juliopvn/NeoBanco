@@ -37,10 +37,8 @@ import {
 } from "@/infrastructure/mandates";
 import { signSession } from "@/infrastructure/session";
 import { transfer } from "@/infrastructure/transfers";
-import { payTributo } from "@/infrastructure/tributos";
+import { payTributo, upsertTributo } from "@/infrastructure/tributos";
 import { withdraw } from "@/infrastructure/withdrawals";
-import { auditCreate } from "@/domain/audit";
-import { newId } from "@/domain/ids";
 import { createTestDb, fakeDni, fakeEmail, type TestDb } from "../helpers/db";
 import { fakeGateway } from "../helpers/stripe";
 
@@ -263,13 +261,7 @@ describe("solo lectura durante la impersonación (FR-083, BR-07)", () => {
       tipo: "coche",
     });
     await approveLoan(t.ctx, admin, approvedLoan._id);
-    const tributo = {
-      _id: newId(),
-      ...auditCreate("seed", new Date()),
-      emisora: "IBI",
-      ayto: "Sevilla",
-    };
-    await collections(t.db).tributo.insertOne(tributo);
+    const tributo = await upsertTributo(t.ctx, { emisora: "IBI", ayto: "Sevilla" });
     const a = await startImpersonation(t.ctx, admin, ana.userId);
     const imp: SessionUser = {
       userId: ana.userId,

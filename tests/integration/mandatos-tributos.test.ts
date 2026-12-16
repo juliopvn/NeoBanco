@@ -1,9 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SessionUser } from "@/domain/auth";
-import { auditCreate } from "@/domain/audit";
 import { DomainError } from "@/domain/errors";
-import { newId } from "@/domain/ids";
 import { closeAccount, createUser, openAccount } from "@/infrastructure/accounts";
 import { collections } from "@/infrastructure/collections";
 import { verifyLedgerInvariant } from "@/infrastructure/invariants";
@@ -15,7 +13,13 @@ import {
   listMandates,
 } from "@/infrastructure/mandates";
 import { createS3Storage, type ObjectStorage } from "@/infrastructure/storage";
-import { getReceipt, listPayments, listTributos, payTributo } from "@/infrastructure/tributos";
+import {
+  getReceipt,
+  listPayments,
+  listTributos,
+  payTributo,
+  upsertTributo,
+} from "@/infrastructure/tributos";
 import { createTestDb, fakeDni, fakeEmail, type TestDb } from "../helpers/db";
 import { loadLocalEnv } from "../helpers/envExample";
 import { pdfHasText } from "../helpers/pdf";
@@ -83,9 +87,7 @@ const saldo = async (id: string) =>
   (await collections(t.db).cuenta.findOne({ _id: id }))!.saldoCents;
 const movs = (id: string) => collections(t.db).movimiento.find({ cuenta_id: id }).toArray();
 async function tributo(emisora = "Agencia Tributaria Municipal", ayto = "Ayuntamiento de Sevilla") {
-  const doc = { _id: newId(), ...auditCreate("seed", new Date()), emisora, ayto };
-  await collections(t.db).tributo.insertOne(doc);
-  return doc;
+  return upsertTributo(t.ctx, { emisora, ayto }); // por el mismo servicio que el seed
 }
 const asText = (bytes: Uint8Array) => Buffer.from(bytes).toString("latin1");
 const hasText = pdfHasText;
