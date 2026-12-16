@@ -1,6 +1,6 @@
 # 03.2 — Especificación estructural
 
-> **Versión:** 0.8 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
+> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
 
 ## 1. C4 — Contexto
 ```mermaid
@@ -66,7 +66,7 @@ erDiagram
 | tarjetaMovimiento | tarjeta_id, idempotencyKey, importeCents, concepto, fecha, movimiento_id? | único (tarjeta_id, idempotencyKey) (v0.7). `movimiento_id` ausente = compra de crédito sin liquidar; el dispuesto es la suma de esas compras |
 | domiciliacion | cuenta_id, referenciaMandato, empresa, fecha, estado, version | único referenciaMandato. `fecha` = alta (sistema). `version` (v0.8): contador de concurrencia que serializa cargo y cancelación |
 | tributo / pagoTributo | emisora, ayto / tributo_id, cuenta_id, referencia, importeCents, movimiento_id, justificanteKey | `justificanteKey` solo si la subida a S3 tuvo éxito; clave `justificantes/<pagoId>.pdf`. El catálogo `tributo` lo carga el seed (A.10), sin alta por la app (v0.8) |
-| solicitudPrestamo | usuario_id, cuenta_id, cantidadCents, meses, tipo, estado, validadoPor, motivoRechazo, fechas | estado enum |
+| solicitudPrestamo | usuario_id, cuenta_id, cantidadCents, meses, tipo, estado, validadoPor, motivoRechazo, fechas, documentos[] | estado enum. `documentos[]` (v0.9): `{id, key, nombre, contentType, sizeBytes}`; la clave en S3 es `prestamos/<solicitudId>/<docId>`, nunca el nombre del usuario; la expiración se persiste al consultar o aceptar |
 | depositoStripe | paymentIntentId/sessionId, cuenta_id, estado, movimiento_id | único paymentIntentId |
 | magicLinkToken | tokenHash, usuario_id, expiraEn, usadoEn | único tokenHash; TTL index |
 | auditoriaImpersonacion | admin_id, usuario_id, inicio, fin | — |
