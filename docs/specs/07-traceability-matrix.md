@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.8 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
+> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -61,7 +61,7 @@ Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comporta
 | FR-063 | P A.7 | AC-FR-063-1 | F, E (tributos) | — | ADR-004 | object_storage | ✅ |
 | FR-064 | E1/Q19, E2/F-07 | AC-FR-064-1, AC-FR-064-2 | F, E (tributos) | — | ADR-004 | object_storage | ✅ |
 | FR-065 | P A.7 | AC-FR-065-1 | F, E (tributos) | — | ADR-004 | object_storage | ✅ |
-| FR-070 | I, E1/Q15 | AC-FR-070-1 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
+| FR-070 | I, E1/Q15 | AC-FR-070-1, AC-FR-070-2 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-071 | I2, E1/Q13 | AC-FR-071-1 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-072 | I, E1/Q13 | AC-FR-072-1 | F, E (prestamos) | LoanService.accept | ADR-002 | object_storage | ✅ |
 | FR-073 | P A.8 | AC-FR-073-1 | F, E (prestamos) | LoanService.accept | ADR-002 | object_storage | ✅ |
@@ -70,7 +70,7 @@ Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comporta
 | FR-076 | P A.8 | AC-FR-076-1 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-077 | E1/Q13, E2/P-03 | AC-FR-077-1 | F, E (prestamos) | loanIsExpired | ADR-002 | object_storage | ✅ |
 | FR-078 | E1/Q14, E2/P-02 | AC-FR-078-1, AC-FR-078-2 | F, E (prestamos) | amortizationSchedule | ADR-002 | object_storage | ✅ |
-| FR-079 | E1/Q19 | AC-FR-079-1, AC-FR-079-2, AC-FR-079-3 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
+| FR-079 | E1/Q19 | AC-FR-079-1, AC-FR-079-2, AC-FR-079-3, AC-FR-079-4 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-080 | P A.9 | AC-FR-080-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-081 | I2 | AC-FR-081-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
 | FR-082 | E1/Q17 | AC-FR-082-1 | F, E (admin) | — | ADR-003 | mongodb | ✅ |
@@ -153,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.7. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.8. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -224,3 +224,13 @@ Solo lo ejecutado y en verde a cierre de A.7. Un requisito aparece como **parcia
 | FR-063 | `tests/integration/mandatos-tributos.test.ts` (10001 con 10000), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
 | FR-064 | `tests/integration/mandatos-tributos.test.ts` (PDF real en RustFS; S3 caído; clave guardada pero ilegible; caracteres no admitidos), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
 | FR-065 | `tests/integration/mandatos-tributos.test.ts` (Bruno y admin: NOT_FOUND), `tests/e2e/mandatos-tributos.spec.ts` (404, 403, 401) | A.7 | ✅ |
+| FR-070 | `src/domain/prestamos.test.ts` (límites), `tests/integration/prestamos.test.ts` (solicitar, rangos, cuenta ajena o cerrada), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-071 | `tests/integration/prestamos.test.ts` (aprobar, rechazar con motivo, sin motivo, dos admin a la vez), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ (listado del admin y pantalla en A.9, FR-080) |
+| FR-072 | `tests/integration/prestamos.test.ts`, `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-073 | `tests/integration/prestamos.test.ts` (aceptar 100000: A sube 100000 en una operación; cuenta destino cerrada revierte), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-074 | `src/domain/prestamos.test.ts` (25 combinaciones), `tests/integration/prestamos.test.ts` (7 transiciones inválidas), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-075 | `tests/integration/prestamos.test.ts` (dos veces, 8 simultáneas con claves distintas, 8 con la misma), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-076 | `tests/integration/prestamos.test.ts` (usuario no admin, admin sobre solicitud propia), `tests/e2e/prestamos.spec.ts` (403) | A.8 | ✅ |
+| FR-077 | `src/domain/prestamos.test.ts`, `tests/integration/prestamos.test.ts` (6 d 23 h 59 min / 7 d / 8 d; al consultar; carrera con la aceptación) | A.8 | ✅ |
+| FR-078 | `src/domain/prestamos.test.ts` (TIN; 100000 a 12 meses: 8699/8697/104386; invariantes del cuadro), `tests/integration/prestamos.test.ts`, `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
+| FR-079 | `src/domain/prestamos.test.ts` (tipo, firma, 4 MB, nombre), `tests/integration/prestamos.test.ts` (RustFS real; admin y solicitante; ajeno; máximo 5 con 8 subidas simultáneas; solo en solicitado), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
