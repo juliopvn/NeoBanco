@@ -1,8 +1,13 @@
 import { defineConfig } from "@playwright/test";
 import { E2E_DB, E2E_DIST_DIR, E2E_PORT, E2E_PROD, E2E_URL } from "./tests/helpers/e2e";
 
+// Cada ejecución guarda sus artefactos (traza y captura de los fallos) en su propia carpeta: así un fallo intermitente no
+// se pierde cuando la siguiente ejecución limpia `test-results`. Se fija una vez y los procesos de trabajo la heredan.
+process.env.E2E_RUN_ID ??= new Date().toISOString().replace(/[:.]/g, "-");
+
 export default defineConfig({
   testDir: "tests/e2e",
+  outputDir: `test-results/${process.env.E2E_RUN_ID}`,
   globalSetup: "./tests/helpers/globalSetup.ts",
   use: {
     baseURL: E2E_URL,
