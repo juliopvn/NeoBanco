@@ -1,6 +1,6 @@
 # 01 — Requisitos de NeoBanco
 
-> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 > **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT; E2 = decisiones de JCPVN del 2026-12-15 sobre pendientes y conflictos).
 > **Regla:** nada fuera de estas fuentes entra como hecho. ⏳ = pendiente de decisión humana; ⚠️ = conflicto.
 > La IA redacta; **la validación, confirmación y firma son humanas**.
@@ -183,7 +183,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | NFR-008 | Mantenibilidad | Configuración validada con zod al arrancar y coincidente 1:1 con `.env.example`. | test | P §6.2 |
 | NFR-009 | Mantenibilidad | Conexión Mongo singleton reutilizada. | 1 cliente por proceso | P §2 |
 | NFR-010 | Observabilidad | Telemetría OTel→OpenObserve activa en local; `OTEL_ENABLED=false` fuera. | — | CON-06 |
-| NFR-011 | Observabilidad | Logs JSON a stdout con `operacionId`, siempre. | — | P B.6 |
+| NFR-011 | Observabilidad | Logs JSON a stdout con `operacionId`, siempre. `operacionId` es el de la operación de dinero cuando el log trata de ella; si no, el de la petición (`x-request-id`) o, fuera de peticiones, el del proceso o de la ejecución de seeds (v0.11). | — | P B.6 |
 | NFR-012 | Mantenibilidad | Servicios externos tras abstracción seleccionada por variables de entorno. | cambio solo de config | CON-09 |
 | NFR-013 | Mantenibilidad | Dominio puro separado de Next.js y Mongo. | tests unitarios sin I/O | P §2 |
 | NFR-014 | Rendimiento | Latencia de operaciones de dinero. | p95 ≤ 500 ms en local | E2/P-05 |
