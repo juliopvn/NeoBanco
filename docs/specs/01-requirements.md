@@ -1,6 +1,6 @@
 # 01 — Requisitos de NeoBanco
 
-> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
+> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
 > **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT; E2 = decisiones de JCPVN del 2026-12-15 sobre pendientes y conflictos).
 > **Regla:** nada fuera de estas fuentes entra como hecho. ⏳ = pendiente de decisión humana; ⚠️ = conflicto.
 > La IA redacta; **la validación, confirmación y firma son humanas**.
@@ -139,7 +139,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 ### 3.8 Préstamos (F8)
 | ID | Requisito | Prior. | Fuente |
 |---|---|---|---|
-| FR-070 | El usuario debe poder solicitar un préstamo (cantidad, meses, tipo personal/coche/hipoteca simplificada, cuenta destino). | M | I, E1/Q15 |
+| FR-070 | El usuario debe poder solicitar un préstamo (cantidad, meses, tipo personal/coche/hipoteca simplificada, cuenta destino). Límites [SUPUESTO] (v0.9): cantidad de 1 céntimo a 1.000.000 € y de 1 a 480 meses. | M | I, E1/Q15 |
 | FR-071 | El admin debe poder aprobar o rechazar una solicitud en estado `solicitado`, con motivo en el rechazo. | M | I2, E1/Q13 |
 | FR-072 | El usuario debe poder aceptar un préstamo `aprobado`. | M | I, E1/Q13 |
 | FR-073 | Al aceptar, el sistema debe abonar la cantidad en la cuenta destino de forma atómica. | M | P A.8 |
@@ -148,7 +148,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | FR-076 | Un usuario no debe poder aprobar su propia solicitud. | M | P A.8 |
 | FR-077 | Un préstamo `aprobado` no aceptado debe pasar a `expirado` cuando su edad desde la aprobación sea ≥ 7 días (UTC), evaluado al consultar o aceptar. | S | E1/Q13, E2/P-03 |
 | FR-078 | El sistema debe mostrar TIN fijo por tipo (personal 8 %, coche 6 %, hipoteca simplificada 3 %) y un cuadro de amortización informativo de sistema francés (cuota constante), sin generar movimientos. | S | E1/Q14, E2/P-02 |
-| FR-079 | El usuario debe poder adjuntar documentos a la solicitud, almacenados en S3. | S | E1/Q19 |
+| FR-079 | El usuario debe poder adjuntar documentos a la solicitud, almacenados en S3. [SUPUESTO] (v0.9): PDF, PNG o JPEG de hasta 4 MB (límite de cuerpo de Vercel), hasta 5 por solicitud y solo mientras está `solicitado`; el solicitante y el admin los ven. | S | E1/Q19 |
 
 ### 3.9 Admin e impersonación (F9)
 | ID | Requisito | Prior. | Fuente |
