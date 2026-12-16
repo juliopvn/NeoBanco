@@ -1,6 +1,6 @@
 # 02 — Criterios de aceptación
 
-> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
+> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
 > FR → BDD (`AC-FR-nnn-n`); NFR/REG/OPS → EARS (`EARS-<req>-n`). Importes en céntimos.
 > Patrones EARS usados: Ubicuo, Evento, Estado, No deseado.
 > Datos de ejemplo ficticios (`ana@example.com`, IBAN ES de prueba).
@@ -327,6 +327,17 @@ Característica: Préstamos
   Escenario: Solicitar
     Cuando Ana solicita 100000 a 24 meses tipo personal con destino A
     Entonces estado=solicitado
+  # AC-FR-070-2
+  Esquema del escenario: Límites de la solicitud (v0.9)
+    Cuando Ana solicita <cantidad> céntimos a <meses> meses
+    Entonces el resultado es <res>
+    Ejemplos:
+      | cantidad  | meses | res       |
+      | 100000000 | 480   | aceptado  |
+      | 100000001 | 12    | rechazado |
+      | 100000    | 481   | rechazado |
+      | 0         | 12    | rechazado |
+      | 100000    | 0     | rechazado |
   # AC-FR-071-1
   Escenario: Aprobar y rechazar
     Cuando el admin aprueba una solicitud, y rechaza otra con motivo "Ingresos insuficientes"
@@ -391,6 +402,19 @@ Característica: Préstamos
     Dado la solicitud de Ana con un documento adjunto
     Cuando un admin pide el documento
     Entonces lo recibe y no se modifica la solicitud
+  # AC-FR-079-4
+  Esquema del escenario: Reglas de los adjuntos (v0.9)
+    Dado una solicitud de Ana en estado <estado> con <n> documentos
+    Cuando adjunta un archivo <archivo>
+    Entonces el resultado es <res>
+    Ejemplos:
+      | estado     | n | archivo                              | res       |
+      | solicitado | 0 | PDF de 4 MB                          | aceptado  |
+      | solicitado | 0 | PDF de 4 MB + 1 byte                 | rechazado |
+      | solicitado | 0 | texto declarado como PDF             | rechazado |
+      | solicitado | 4 | PNG válido                           | aceptado  |
+      | solicitado | 5 | PDF válido                           | rechazado |
+      | aprobado   | 0 | PDF válido                           | rechazado |
 
 Característica: Admin e impersonación
   # AC-FR-080-1
