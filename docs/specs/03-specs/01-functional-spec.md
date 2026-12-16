@@ -1,11 +1,12 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
+> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
 - Importes: enteros en céntimos (`amountCents`), moneda EUR. Fechas ISO-8601 UTC.
 - Auth: cookie de sesión httpOnly. Roles `usuario` y `admin`. Cada handler comprueba sesión, rol y propiedad del recurso.
+- **`x-request-id` (v0.12):** cada respuesta lleva un `x-request-id`. Si el cliente envía uno con forma de UUID se conserva; cualquier otro valor se sustituye por uno generado (así un cliente no puede falsificar ni inyectar texto en los logs).
 - **Idempotencia:** `Idempotency-Key` obligatoria en: transferencia, retirada, compra de tarjeta, liquidación de crédito, pago de tributo, cargo de mandato, aceptar préstamo. Depósito: idempotente por `event.id` de Stripe.
 - Errores: JSON `{code, message}`, estilo RFC 9457 simplificado [SUPUESTO].
 - Paginación: `?page=&size=` (size por defecto 10; máximo 100 [SUPUESTO], v0.5; fuera de rango = `VALIDATION_ERROR`).
@@ -51,7 +52,7 @@
 ### Depósitos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| POST | /api/depositos | usuario | Cuerpo `{cuentaId, importeCents}` (mínimo 50 céntimos, el mínimo de Stripe en EUR; v0.8); crea un `depositoStripe` pendiente y una sesión de Checkout (pago único, EUR) y devuelve `{depositoId, checkoutUrl}`; no cambia el saldo (v0.6) | FR-030 |
+| POST | /api/depositos | usuario | Cuerpo `{cuentaId, importeCents}` (mínimo 50 céntimos, el mínimo de Stripe en EUR; v0.8); crea un `depositoStripe` pendiente y una sesión de Checkout (pago único, EUR) y devuelve `{depositoId, checkoutUrl}`; no cambia el saldo (v0.6) Una petición inválida da 400 y una cuenta ajena 404 **antes** de necesitar la clave de Stripe; sin `STRIPE_SECRET_KEY`, solo una petición válida da 503 (v0.12). | FR-030 |
 | POST | /api/stripe/webhook | Stripe (firma) | Abona; cuerpo crudo. Abona con `checkout.session.completed` y `checkout.session.async_payment_succeeded` solo si `payment_status` no es `unpaid`; `async_payment_failed` y `checkout.session.expired` (sesión caducada sin pagar) marcan el depósito pendiente como fallido; otros eventos se ignoran con 200 (v0.6, v0.8) | FR-031–033 |
 ### Tarjetas
 | Método | Ruta | Rol | Descripción | FR |
