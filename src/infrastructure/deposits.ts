@@ -8,12 +8,12 @@ import { newId } from "@/domain/ids";
 import { loadOwnedAccount } from "./auth";
 import { collections } from "./collections";
 import { postOperation } from "./ledger";
+import { log } from "./observability/logger";
+import { traced } from "./observability/trace";
 import type { PaymentGateway } from "./stripe";
 
 type Ctx = { client: MongoClient; db: Db; now?: () => Date };
 const nowOf = (ctx: Ctx) => (ctx.now ?? (() => new Date()))();
-const log = (level: string, msg: string, extra: Record<string, unknown> = {}) =>
-  console.log(JSON.stringify({ level, msg, ...extra }));
 
 /**
  * FR-030: crea un depósito pendiente y la sesión de Stripe Checkout. No toca el saldo:
@@ -68,18 +68,20 @@ export type WebhookOutcome =
  * proceso cae entre el abono y la marca, el reintento de Stripe repite el abono sin efecto y cierra la marca.
  */
 export async function handleStripeEvent(ctx: Ctx, event: Stripe.Event): Promise<WebhookOutcome> {
-  switch (event.type) {
-    case "checkout.session.completed":
-    case "checkout.session.async_payment_succeeded":
-      return fulfill(ctx, event.data.object);
-    case "checkout.session.async_payment_failed":
-      return markFailed(ctx, event.data.object.id, "pago asíncrono fallido");
-    case "checkout.session.expired":
-      // La sesión caducó sin pagarse (depósito abandonado). Solo cierra los pendientes: nunca toca uno ya abonado.
-      return markFailed(ctx, event.data.object.id, "sesión de pago caducada");
-    default:
-      return "ignorado-tipo";
-  }
+  return traced("stripe.webhook", { "stripe.evento": event.type }, async () => {
+    switch (event.type) {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded":
+        return fulfill(ctx, event.data.object);
+      case "checkout.session.async_payment_failed":
+        return markFailed(ctx, event.data.object.id, "pago asíncrono fallido");
+      case "checkout.session.expired":
+        // La sesión caducó sin pagarse (depósito abandonado). Solo cierra los pendientes: nunca toca uno ya abonado.
+        return markFailed(ctx, event.data.object.id, "sesión de pago caducada");
+      default:
+        return "ignorado-tipo";
+    }
+  });
 }
 
 async function markFailed(ctx: Ctx, sessionId: string, reason: string): Promise<WebhookOutcome> {

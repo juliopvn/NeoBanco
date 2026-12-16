@@ -11,6 +11,8 @@ import {
   type PostOperationInput,
 } from "@/domain/ledger";
 import { collections } from "./collections";
+import { logOperation } from "./observability/logger";
+import { traced } from "./observability/trace";
 
 export type LedgerContext = { client: MongoClient; db: Db; now?: () => Date };
 export type PostedOperation = {
@@ -132,16 +134,44 @@ export async function recoverDuplicate(
  * - Idempotente: la misma clave devuelve el resultado original sin efecto nuevo (NFR-003).
  * - Nunca negativo: cada cargo es una actualización condicional `saldoCents >= importe` (FR-028).
  */
+/** Una línea de log por operación confirmada: se llama después del commit, nunca dentro de la transacción. */
+export function logPosted(tipo: string, posted: PostedOperation): void {
+  if (posted.replayed) return;
+  const credits = posted.movements
+    .filter((m) => m.importeCents > 0)
+    .reduce((s, m) => s + m.importeCents, 0);
+  const debits = posted.movements
+    .filter((m) => m.importeCents < 0)
+    .reduce((s, m) => s - m.importeCents, 0);
+  logOperation({
+    operacionId: posted.operacionId,
+    tipo,
+    importeCents: Math.max(credits, debits),
+    patas: posted.movements.length,
+  });
+}
+
 export async function postOperation(ctx: LedgerContext, raw: unknown): Promise<PostedOperation> {
   const input = parsePostOperationInput(raw);
-  const session = ctx.client.startSession();
-  try {
-    return await session.withTransaction(() => applyOperation(ctx, input, session), TX_OPTIONS);
-  } catch (e) {
-    const recovered = await recoverDuplicate(ctx, e, input);
-    if (recovered) return recovered;
-    throw e;
-  } finally {
-    await session.endSession();
-  }
+  return traced(
+    "ledger.postOperation",
+    { "operacion.tipo": input.tipo, "operacion.patas": input.legs.length },
+    async () => {
+      const session = ctx.client.startSession();
+      try {
+        const posted = await session.withTransaction(
+          () => applyOperation(ctx, input, session),
+          TX_OPTIONS,
+        );
+        logPosted(input.tipo, posted);
+        return posted;
+      } catch (e) {
+        const recovered = await recoverDuplicate(ctx, e, input);
+        if (recovered) return recovered;
+        throw e;
+      } finally {
+        await session.endSession();
+      }
+    },
+  );
 }

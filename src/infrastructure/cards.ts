@@ -16,6 +16,7 @@ import {
 import { loadOwnedAccount } from "./auth";
 import { collections } from "./collections";
 import { applyOperation, TX_OPTIONS, type PostedOperation } from "./ledger";
+import { logOperation } from "./observability/logger";
 
 type Ctx = { client: MongoClient; db: Db; now?: () => Date };
 const nowOf = (ctx: Ctx) => (ctx.now ?? (() => new Date()))();
@@ -156,7 +157,7 @@ export async function purchase(
 
   const session = ctx.client.startSession();
   try {
-    return await session.withTransaction(async (): Promise<PurchaseResult> => {
+    const result = await session.withTransaction(async (): Promise<PurchaseResult> => {
       const tarjeta = await lockActiveCard(ctx, card._id, user.userId, session);
       const prior = await c.tarjetaMovimiento.findOne(
         { tarjeta_id: tarjeta._id, idempotencyKey: key },
@@ -216,6 +217,15 @@ export async function purchase(
       await c.tarjetaMovimiento.insertOne(movimiento, { session });
       return { movimiento, cuentaMovimiento: posted?.movements[0], replayed: false };
     }, TX_OPTIONS);
+    if (!result.replayed && result.cuentaMovimiento) {
+      logOperation({
+        operacionId: result.cuentaMovimiento.operacionId,
+        tipo: "tarjeta",
+        importeCents: result.movimiento.importeCents,
+        patas: 1,
+      });
+    }
+    return result;
   } finally {
     await session.endSession();
   }
@@ -245,7 +255,7 @@ export async function settleCredit(
 
   const session = ctx.client.startSession();
   try {
-    return await session.withTransaction(async (): Promise<SettlementResult> => {
+    const result = await session.withTransaction(async (): Promise<SettlementResult> => {
       const tarjeta = await lockActiveCard(ctx, card._id, user.userId, session);
       const prior = await c.movimiento.find({ idempotencyKey: ledgerKey }, { session }).toArray();
       if (prior.length > 0) {
@@ -285,6 +295,14 @@ export async function settleCredit(
       );
       return { operacionId: posted.operacionId, importeCents: total, replayed: false };
     }, TX_OPTIONS);
+    if (!result.replayed)
+      logOperation({
+        operacionId: result.operacionId,
+        tipo: "tarjeta",
+        importeCents: result.importeCents,
+        patas: 1,
+      });
+    return result;
   } finally {
     await session.endSession();
   }

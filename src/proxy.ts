@@ -15,9 +15,19 @@ const PUBLIC = [
   "/api/stripe/webhook",
 ];
 
+/** Cada petición recibe un `x-request-id` (también en la respuesta) para correlacionar sus logs. */
+function pass(req: NextRequest) {
+  const requestId = req.headers.get("x-request-id") ?? crypto.randomUUID();
+  const headers = new Headers(req.headers);
+  headers.set("x-request-id", requestId);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("x-request-id", requestId);
+  return res;
+}
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PUBLIC.includes(pathname)) return NextResponse.next();
+  if (PUBLIC.includes(pathname)) return pass(req);
   const ok = verifySession(
     req.cookies.get(SESSION_COOKIE)?.value,
     new Date(),
@@ -35,7 +45,7 @@ export function proxy(req: NextRequest) {
         { status: 403 },
       );
     }
-    return NextResponse.next();
+    return pass(req);
   }
   if (pathname.startsWith("/api/")) {
     return NextResponse.json(

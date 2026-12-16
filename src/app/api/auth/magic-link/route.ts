@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DomainError } from "@/domain/errors";
 import { requestMagicLink } from "@/infrastructure/auth";
 import { getConfig } from "@/infrastructure/config";
-import { problem } from "@/infrastructure/http-auth";
+import { bindRequestContext, problem } from "@/infrastructure/http-auth";
 import { createMailer } from "@/infrastructure/mailer";
 import { getDb } from "@/infrastructure/mongo";
 
@@ -12,6 +12,7 @@ const body = z.object({ email: z.email() });
 
 export async function POST(req: Request) {
   try {
+    await bindRequestContext();
     const parsed = body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) throw new DomainError("VALIDATION_ERROR", "email no válido");
     const c = getConfig();

@@ -8,6 +8,7 @@ import { newId } from "@/domain/ids";
 import { mandateChargeSchema, mandateInputSchema } from "@/domain/mandatos";
 import { loadOwnedAccount } from "./auth";
 import { collections } from "./collections";
+import { logOperation } from "./observability/logger";
 import { applyOperation, recoverDuplicate, TX_OPTIONS, type PostedOperation } from "./ledger";
 
 type Ctx = { client: MongoClient; db: Db; now?: () => Date };
@@ -120,7 +121,7 @@ export async function chargeMandate(
   };
   const session = ctx.client.startSession();
   try {
-    return await session.withTransaction(async (): Promise<MandateChargeResult> => {
+    const result = await session.withTransaction(async (): Promise<MandateChargeResult> => {
       const prior = await c.movimiento
         .find({ idempotencyKey: op.idempotencyKey }, { session })
         .toArray();
@@ -139,6 +140,14 @@ export async function chargeMandate(
         replayed: posted.replayed,
       };
     }, TX_OPTIONS);
+    if (!result.replayed)
+      logOperation({
+        operacionId: result.operacionId,
+        tipo: "domiciliacion",
+        importeCents: -result.movimiento.importeCents,
+        patas: 1,
+      });
+    return result;
   } catch (e) {
     const recovered = await recoverDuplicate(ctx, e, { ...op, legs: op.legs });
     if (recovered) {

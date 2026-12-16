@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import type { Role, SessionUser } from "@/domain/auth";
@@ -7,9 +7,11 @@ import { SESSION_COOKIE, sessionUserFromCookie } from "./auth";
 import { verifySession } from "./session";
 import { ConfigError, getConfig } from "./config";
 import { getDb } from "./mongo";
+import { bindRequest, log } from "./observability/logger";
 
 /** FR-009: todo route handler y server action llama a esto; sin sesión 401, con rol insuficiente 403. */
 export async function requireUser(role?: Role): Promise<SessionUser> {
+  await bindRequestContext();
   const jar = await cookies();
   const cookie = jar.get(SESSION_COOKIE)?.value;
   // Sin cookie no hace falta tocar la base (las pantallas públicas no dependen de Mongo).
@@ -31,9 +33,7 @@ export function problem(e: unknown): NextResponse {
   if (e instanceof ConfigError) {
     return NextResponse.json({ code: "SERVICE_UNAVAILABLE", message: e.message }, { status: 503 });
   }
-  console.error(
-    JSON.stringify({ level: "error", msg: "error no controlado", name: (e as Error)?.name }),
-  );
+  log("error", "error no controlado", { name: (e as Error)?.name });
   return NextResponse.json({ code: "INTERNAL", message: "error interno" }, { status: 500 });
 }
 
@@ -61,4 +61,10 @@ export async function currentUserOrNull(): Promise<SessionUser | null> {
     if (e instanceof DomainError) return null;
     throw e;
   }
+}
+
+/** Toda petición lleva un identificador (lo pone el proxy) que acompaña a sus logs como `requestId` y, si no hay otro, `operacionId`. */
+export async function bindRequestContext(): Promise<string> {
+  const id = (await headers()).get("x-request-id") ?? undefined;
+  return bindRequest(id);
 }

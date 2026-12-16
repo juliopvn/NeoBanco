@@ -17,6 +17,7 @@ import {
 } from "@/domain/prestamos";
 import { loadOwnedAccount } from "./auth";
 import { collections } from "./collections";
+import { logOperation } from "./observability/logger";
 import { applyOperation, recoverDuplicate, TX_OPTIONS } from "./ledger";
 import type { ObjectStorage } from "./storage";
 
@@ -171,7 +172,7 @@ export async function acceptLoan(
   const now = nowOf(ctx);
   const session = ctx.client.startSession();
   try {
-    return await session.withTransaction(async (): Promise<AcceptResult> => {
+    const result = await session.withTransaction(async (): Promise<AcceptResult> => {
       const accepted = await c.solicitudPrestamo.findOneAndUpdate(
         {
           _id: first._id,
@@ -197,6 +198,14 @@ export async function acceptLoan(
       const posted = await applyOperation(ctx, op, session);
       return { loan: accepted, operacionId: posted.operacionId, replayed: false };
     }, TX_OPTIONS);
+    if (!result.replayed)
+      logOperation({
+        operacionId: result.operacionId,
+        tipo: "prestamo",
+        importeCents: result.loan.cantidadCents,
+        patas: 1,
+      });
+    return result;
   } catch (e) {
     const recovered = await recoverDuplicate(ctx, e, op);
     if (recovered) return { loan: first, operacionId: recovered.operacionId, replayed: true };

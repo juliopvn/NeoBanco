@@ -9,19 +9,32 @@ import { taxPaymentInputSchema, type ReceiptData } from "@/domain/tributos";
 import { loadOwnedAccount } from "./auth";
 import { collections } from "./collections";
 import { applyOperation, TX_OPTIONS } from "./ledger";
+import { log, logOperation } from "./observability/logger";
 import { buildReceiptPdf } from "./receipt";
 import type { ObjectStorage } from "./storage";
 
 type Ctx = { client: MongoClient; db: Db; now?: () => Date };
 const nowOf = (ctx: Ctx) => (ctx.now ?? (() => new Date()))();
-const log = (level: string, msg: string, extra: Record<string, unknown> = {}) =>
-  console.log(JSON.stringify({ level, msg, ...extra }));
 
 const receiptKey = (pagoId: string) => `justificantes/${pagoId}.pdf`;
 
 /** FR-060: catálogo de tributos (emisora y ayuntamiento). */
 export async function listTributos(ctx: Ctx): Promise<TributoDoc[]> {
   return collections(ctx.db).tributo.find({}).sort({ ayto: 1, emisora: 1, _id: 1 }).toArray();
+}
+
+/** Alta idempotente de un tributo del catálogo (la usa el seed; la app solo lista). Único por emisora y ayuntamiento. */
+export async function upsertTributo(
+  ctx: Ctx,
+  data: { emisora: string; ayto: string },
+): Promise<TributoDoc> {
+  const now = nowOf(ctx);
+  const doc = await collections(ctx.db).tributo.findOneAndUpdate(
+    { emisora: data.emisora, ayto: data.ayto },
+    { $setOnInsert: { _id: newId(), ...auditCreate("seed", now), ...data } },
+    { upsert: true, returnDocument: "after" },
+  );
+  return doc!;
 }
 
 /** FR-062: pagos propios con la cuenta con la que se pagó. */
@@ -106,6 +119,7 @@ export async function payTributo(
   const session = ctx.client.startSession();
   let pago: PagoTributoDoc;
   let replayed = false;
+  let operacionId: string | undefined;
   try {
     pago = await session.withTransaction(async () => {
       const posted = await applyOperation(
@@ -120,6 +134,7 @@ export async function payTributo(
         session,
       );
       const movimiento = posted.movements[0]!;
+      operacionId = posted.operacionId;
       if (posted.replayed) {
         replayed = true;
         const prior = await c.pagoTributo.findOne({ movimiento_id: movimiento._id }, { session });
@@ -153,6 +168,8 @@ export async function payTributo(
   } finally {
     await session.endSession();
   }
+  if (!replayed && operacionId)
+    logOperation({ operacionId, tipo: "tributo", importeCents: pago.importeCents, patas: 1 });
   if (!pago.justificanteKey) {
     const stored = await buildAndStore(ctx, storage, pago, cuenta);
     if (stored.key) pago = { ...pago, justificanteKey: stored.key };
