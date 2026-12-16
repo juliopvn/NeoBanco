@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SessionUser } from "@/domain/auth";
 import { newId } from "@/domain/ids";
-import { auditCreate } from "@/domain/audit";
 import { DomainError } from "@/domain/errors";
 import {
   closeAccount,
@@ -10,8 +9,10 @@ import {
   listAccounts,
   openAccount,
 } from "@/infrastructure/accounts";
+import { cancelCard, createCard, listCards } from "@/infrastructure/cards";
 import { collections } from "@/infrastructure/collections";
 import { verifyLedgerInvariant } from "@/infrastructure/invariants";
+import { cancelMandate, createMandate, listMandates } from "@/infrastructure/mandates";
 import { postOperation } from "@/infrastructure/ledger";
 import { transfer } from "@/infrastructure/transfers";
 import { createTestDb, fakeDni, fakeEmail, type TestDb } from "../helpers/db";
@@ -112,27 +113,14 @@ describe("cierre de cuenta (FR-013, FR-014)", () => {
     const u = await person();
     const c = await openAccount(t.ctx, u.userId);
     if (saldoC) await fund(c._id, saldoC);
-    const cols = collections(t.db);
-    for (let i = 0; i < tarj; i++) {
-      await cols.tarjeta.insertOne({
-        _id: newId(),
-        ...auditCreate("t", new Date()),
-        cuenta_id: c._id,
-        tipo: "debito",
-        last4: "4242",
-        limiteCents: 1000,
-        estado: "activa",
-      });
-    }
+    // Tarjetas y mandatos por sus servicios reales, no insertados a mano.
+    for (let i = 0; i < tarj; i++)
+      await createCard(t.ctx, u, { cuentaId: c._id, tipo: "debito", limiteCents: 1000 });
     for (let i = 0; i < man; i++) {
-      await cols.domiciliacion.insertOne({
-        _id: newId(),
-        ...auditCreate("t", new Date()),
-        cuenta_id: c._id,
+      await createMandate(t.ctx, u, {
+        cuentaId: c._id,
         referenciaMandato: `M-${newId()}`,
         empresa: "Luz SA",
-        fecha: new Date(),
-        estado: "activa",
       });
     }
     return { u, c };
@@ -152,16 +140,13 @@ describe("cierre de cuenta (FR-013, FR-014)", () => {
   });
 
   it("tarjetas o mandatos cancelados no bloquean el cierre", async () => {
-    const { u, c } = await accountWith(0, 0, 0);
-    await collections(t.db).tarjeta.insertOne({
-      _id: newId(),
-      ...auditCreate("t", new Date()),
-      cuenta_id: c._id,
-      tipo: "credito",
-      last4: "1111",
-      limiteCents: 5000,
-      estado: "cancelada",
-    });
+    const { u, c } = await accountWith(0, 1, 1);
+    const tarjeta = (await listCards(t.ctx, u))[0]!.tarjeta;
+    const mandato = (await listMandates(t.ctx, u))[0]!.mandato;
+    expect(await code(closeAccount(t.ctx, u, c._id))).toBe("ACCOUNT_NOT_CLOSABLE");
+    await cancelCard(t.ctx, u, tarjeta._id);
+    expect(await code(closeAccount(t.ctx, u, c._id))).toBe("ACCOUNT_NOT_CLOSABLE"); // el mandato sigue activo
+    await cancelMandate(t.ctx, u, mandato._id);
     expect(await code(closeAccount(t.ctx, u, c._id))).toBe("OK");
   });
 

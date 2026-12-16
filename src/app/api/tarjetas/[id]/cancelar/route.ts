@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cancelCard } from "@/infrastructure/cards";
+import { cancelCard, drawnCredit, spentToday } from "@/infrastructure/cards";
 import { tarjetaDto } from "@/infrastructure/dto";
 import { problem, requireUser } from "@/infrastructure/http-auth";
 import { getContext } from "@/infrastructure/mongo";
@@ -10,7 +10,13 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   try {
     const user = await requireUser("usuario");
     const { id } = await params;
-    return NextResponse.json(tarjetaDto(await cancelCard(await getContext(), user, id), 0));
+    const ctx = await getContext();
+    const card = await cancelCard(ctx, user, id);
+    const consumo =
+      card.tipo === "credito"
+        ? await drawnCredit(ctx.db, card._id)
+        : await spentToday(ctx.db, card._id, new Date());
+    return NextResponse.json(tarjetaDto(card, consumo));
   } catch (e) {
     return problem(e);
   }
