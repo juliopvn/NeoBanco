@@ -2,6 +2,22 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.8 — 2026-12-15 · Ajustes de A.7 y limpieza de pendientes · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Buzón de Mailpit vaciado al empezar los tests | AGENTS.md (mención) | Las suites de integración y e2e borran los correos locales de Mailpit al empezar; no se prueban contra correos acumulados. |
+| AGENTS.md actualizado | AGENTS.md (v0.2 → v0.8) | Mapa de módulos de infraestructura, requisito de servicios reales para los tests y secreto de prueba de Stripe en el e2e; sin reescribir. |
+| Logout sin revocación | 05-adrs/ADR-003-autenticacion-magic-link.md (v0.2 → v0.8) | Se declara la limitación: la cookie sin estado no se revoca en servidor. Sin cambios de código. |
+| Sesión caducada | 03-specs/01-functional-spec.md | `checkout.session.expired` cierra como `fallido` el depósito pendiente (depósitos abandonados); nunca toca uno ya completado. |
+| Depósito mínimo de 0,50 € | 03-specs/01-functional-spec.md | `POST /api/depositos` exige `importeCents >= 50` (límite de Stripe en EUR); las retiradas no tienen mínimo. |
+| Fecha del mandato = fecha de alta | 03-specs/01-functional-spec.md (v0.7 → v0.8), 03-specs/02-structural-spec.md (v0.7 → v0.8) | La pone el sistema; la referencia es única. |
+| `version` en `domiciliacion` | 03-specs/02-structural-spec.md | Contador de concurrencia que serializa cargo y cancelación (como en `cuenta` y `tarjeta`). |
+| Cuerpos y comportamiento de mandatos, cargo, pagos y justificante | 03-specs/01-functional-spec.md | Entradas, `Idempotency-Key`, transacción única de cargo y pago, justificante regenerable; el admin recibe 403 en la ruta de usuario del justificante. |
+| Catálogo de tributos | 03-specs/02-structural-spec.md | Lo carga el seed (A.10); la app solo lo lista. Clave del PDF `justificantes/<pagoId>.pdf`. |
+| Cobertura por tests de A.7 | 07-traceability-matrix.md (v0.7 → v0.8) | §8: FR-050 a FR-055 y FR-060 a FR-065. FR-060 parcial (seed en A.10); FR-053 sin pantalla del admin hasta A.9. |
+
 ## v0.7 — 2026-12-15 · Ajustes de A.6 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
