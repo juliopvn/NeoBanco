@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -64,7 +64,7 @@ Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comporta
 | FR-070 | I, E1/Q15 | AC-FR-070-1, AC-FR-070-2 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-071 | I2, E1/Q13 | AC-FR-071-1 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
 | FR-072 | I, E1/Q13 | AC-FR-072-1 | F, E (prestamos) | LoanService.accept | ADR-002 | object_storage | ✅ |
-| FR-073 | P A.8 | AC-FR-073-1 | F, E (prestamos) | LoanService.accept | ADR-002 | object_storage | ✅ |
+| FR-073 | P A.8 | AC-FR-073-1, AC-FR-073-2 | F, E (prestamos) | LoanService.accept | ADR-002 | object_storage | ✅ |
 | FR-074 | P A.8 | AC-FR-074-1 | F, E (prestamos) | canTransitionLoan | ADR-002 | object_storage | ✅ |
 | FR-075 | P A.8 | AC-FR-075-1 | F, E (prestamos) | LoanService.accept | ADR-002 | object_storage | ✅ |
 | FR-076 | P A.8 | AC-FR-076-1 | F, E (prestamos) | — | ADR-002 | object_storage | ✅ |
@@ -153,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.9. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.10. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -179,7 +179,7 @@ Solo lo ejecutado y en verde a cierre de A.9. Un requisito aparece como **parcia
 | FR-004 | `tests/integration/auth.test.ts` (reutilización y 10 canjes simultáneos), `tests/e2e/auth.spec.ts` | A.3 | ✅ |
 | FR-005 | `src/domain/auth.test.ts`, `src/infrastructure/session.test.ts` (7 d, firma), `tests/e2e/auth.spec.ts` (httpOnly, SameSite=Lax) | A.3 | ✅ |
 | FR-006 | `tests/integration/auth.test.ts` (sexta solicitud), `tests/e2e/auth.spec.ts` (429) | A.3 | ✅ |
-| FR-007 | — | A.10 | ⏳ sin test (seed) |
+| FR-007 | `tests/integration/seed.test.ts` (un solo admin con `ADMIN_EMAIL`, sin DNI, dos y tres ejecuciones; usuario no admin con ese email: se niega) | A.10 | ✅ |
 | FR-008 | `tests/integration/auth.test.ts` (`loadOwnedAccount`), `tests/integration/cuentas.test.ts` (detalle, cierre y transferencia ajenos), `tests/e2e/cuentas.spec.ts` (404 por API y página) | A.3–A.4 | ✅ |
 | FR-009 | `tests/e2e/auth.spec.ts` (401 sin sesión, redirección a `/login`, cookie manipulada), `tests/e2e/admin.spec.ts` y las demás e2e (403 por rol en rutas de usuario y de admin) | A.3–A.9 | ✅ (la app usa route handlers; no hay server actions) |
 | NFR-006 | los mismos que FR-006 | A.3 | ✅ |
@@ -218,7 +218,7 @@ Solo lo ejecutado y en verde a cierre de A.9. Un requisito aparece como **parcia
 | FR-053 | `tests/integration/mandatos-tributos.test.ts` (4500 sobre 10000; solo admin; idempotente; carrera con la cancelación), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ (pantalla del admin en A.9) |
 | FR-054 | `tests/integration/mandatos-tributos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` (`MANDATE_CANCELLED`) | A.7 | ✅ |
 | FR-055 | `tests/integration/mandatos-tributos.test.ts` (10000 sí, 10001 no), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
-| FR-060 | `tests/integration/mandatos-tributos.test.ts` (catálogo) | A.7 | parcial (el catálogo lo carga el seed, A.10) |
+| FR-060 | `tests/integration/mandatos-tributos.test.ts` (catálogo) | A.7, A.10 | ✅ (el seed carga el catálogo: `tests/integration/seed.test.ts`) |
 | FR-061 | `tests/integration/mandatos-tributos.test.ts` (8000 con REF-123; idempotencia; validaciones), `src/domain/mandatos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
 | FR-062 | `tests/integration/mandatos-tributos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` (cuenta visible en el pago) | A.7 | ✅ |
 | FR-063 | `tests/integration/mandatos-tributos.test.ts` (10001 con 10000), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
@@ -234,7 +234,7 @@ Solo lo ejecutado y en verde a cierre de A.9. Un requisito aparece como **parcia
 | FR-077 | `src/domain/prestamos.test.ts`, `tests/integration/prestamos.test.ts` (6 d 23 h 59 min / 7 d / 8 d; al consultar; carrera con la aceptación) | A.8 | ✅ |
 | FR-078 | `src/domain/prestamos.test.ts` (TIN; 100000 a 12 meses: 8699/8697/104386; invariantes del cuadro), `tests/integration/prestamos.test.ts`, `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
 | FR-079 | `src/domain/prestamos.test.ts` (tipo, firma, 4 MB, nombre), `tests/integration/prestamos.test.ts` (RustFS real; admin y solicitante; ajeno; máximo 5 con 8 subidas simultáneas; solo en solicitado), `tests/e2e/prestamos.spec.ts` | A.8 | ✅ |
-| FR-080 | `tests/integration/admin.test.ts` (usuarios sin DNI y con nº de cuentas, cuentas con titular, préstamos por estado y expiración, mandatos activos, paginación, FORBIDDEN para no admin), `tests/e2e/admin.spec.ts` | A.9 | ✅ |
+| FR-080 | `tests/integration/admin.test.ts` (usuarios sin DNI y con nº de cuentas, cuentas con titular, préstamos por estado y expiración, mandatos activos, paginación, FORBIDDEN para no admin), `tests/e2e/admin.spec.ts` (paginación visual: 10 por página, Siguiente/Anterior, página inválida o inexistente) | A.9 | ✅ |
 | FR-081 | `tests/integration/admin.test.ts` (inicio, a quién, una activa por admin, sesión efectiva), `tests/e2e/admin.spec.ts` | A.9 | ✅ |
 | FR-082 | `tests/e2e/admin.spec.ts` (banner en cuentas, tarjetas, mandatos, tributos, préstamos y detalle; desaparece al salir) | A.9 | ✅ |
 | FR-083 | `tests/integration/admin.test.ts` (17 operaciones de escritura rechazadas sin cambiar ningún dato; la lectura funciona), `tests/e2e/admin.spec.ts` (proxy: transferir, retirar, abrir cuenta, tarjetas, préstamos y cerrar sesión; pantalla) | A.9 | ✅ |
@@ -242,3 +242,11 @@ Solo lo ejecutado y en verde a cierre de A.9. Un requisito aparece como **parcia
 | FR-085 | `tests/integration/admin.test.ts` (fin, doble salida, revocación en servidor), `tests/e2e/admin.spec.ts` | A.9 | ✅ |
 | FR-086 | `tests/integration/admin.test.ts` (FORBIDDEN y sin registro), `tests/e2e/admin.spec.ts` (403, sin registro, `/admin` redirige) | A.9 | ✅ |
 | FR-053 (pantalla) | `tests/e2e/admin.spec.ts` (cargo de 45 € desde `/admin`) | A.9 | ✅ |
+| FR-092 | `tests/integration/seed.test.ts` (datos por servicios de dominio, invariante saldo == Σ movimientos, idempotente a la segunda y tercera ejecución), CLI probado a mano dos veces sobre una base temporal | A.10 | ✅ |
+| FR-093 | `tests/integration/seed.test.ts` (con `APP_ENV=production` aborta sin borrar; local y staging vacían y se puede volver a sembrar), CLI probado con `APP_ENV=production` | A.10 | ✅ |
+| NFR-007 | `src/infrastructure/observability/observability.test.ts` (DNI, email, tarjeta, tokens, claves sensibles, errores), `tests/integration/logs.test.ts` (recorrido completo: 0 apariciones de DNI, email, número de tarjeta ni token) | A.10 | ✅ |
+| NFR-010 | `src/infrastructure/observability/observability.test.ts` (`OTEL_ENABLED=false` no registra nada), comprobado a mano contra OpenObserve con `OTEL_ENABLED=true` | A.10 | ✅ |
+| NFR-011 | `src/infrastructure/observability/observability.test.ts` (JSON con `operacionId` siempre), `tests/integration/logs.test.ts` (una línea por operación confirmada con su `operacionId`) | A.10 | ✅ |
+| REG-002 | los mismos que NFR-007 y `tests/integration/seed.test.ts` (ningún email real versionado) | A.10 | ✅ |
+| NFR-017 | `tests/integration/seed.test.ts` (escaneo de los ficheros versionados) | A.10 | ✅ |
+| OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno) y `tests/integration/seed.test.ts` | A.10 | parcial (el workflow manual en GitHub Actions llega en B.3) |
