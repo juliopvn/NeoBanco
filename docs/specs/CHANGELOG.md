@@ -2,6 +2,21 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.12 — 2026-12-15 · Ajustes de A.11 y limpieza de pendientes · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Seguridad web | 03-specs/04-operational-spec.md (§3.2; v0.11 → v0.12) | Cabeceras, CSP con nonce (excepciones solo en `next dev`), cookie, único rate limit, entradas hostiles y accesibilidad automática (no sustituye la revisión manual). |
+| Estado de construcción | 03-specs/04-operational-spec.md (§1) | Hoy solo existe `local`; pipeline, staging, producción y workflows son del Bloque B (NFR-016). |
+| `x-request-id` | 03-specs/01-functional-spec.md (v0.11 → v0.12) | Solo se conserva si es un UUID; si no, se genera. |
+| Orden de validación del depósito | 03-specs/01-functional-spec.md | Una petición inválida da 400 antes de necesitar la clave de Stripe; sin clave, solo una válida da 503. Cambio de código: la pasarela se crea de forma perezosa. |
+| Cobertura de A.11 | 07-traceability-matrix.md (§8; v0.11 → v0.12), 08-validation-gate.md, README.md | NFR-005, 006, 012, 013, 014, 015, 016, 018, REG-001 y E2E 1–6. NFR-012 queda parcial; NFR-015 solo automático; NFR-014 medido en local sin carga concurrente. |
+| Catálogo de tributos en los tests | 07-traceability-matrix.md (NFR-018) | Los tests lo cargan con `upsertTributo`, como el seed; ya no hay inserciones directas del catálogo. |
+| NFR-015 solo automático | 03-specs/04-operational-spec.md (§3.2), 07-traceability-matrix.md | Se acepta la comprobación con `axe` sin revisión manual y así se declara. |
+| Artefactos de e2e conservados | AGENTS.md | Cada ejecución guarda trazas y capturas en `test-results/<fecha>/` para poder diagnosticar fallos intermitentes. |
+| `npm run test:e2e:prod` | AGENTS.md (v0.11 → v0.12) | Los e2e también contra la compilación de producción. |
+
 ## v0.11 — 2026-12-15 · Ajustes de A.10 y limpieza de pendientes · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
