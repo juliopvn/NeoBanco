@@ -1,6 +1,6 @@
 # 03.2 — Especificación estructural
 
-> **Versión:** 0.9 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.9 (aprobado)
+> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
 
 ## 1. C4 — Contexto
 ```mermaid
@@ -69,7 +69,7 @@ erDiagram
 | solicitudPrestamo | usuario_id, cuenta_id, cantidadCents, meses, tipo, estado, validadoPor, motivoRechazo, fechas, documentos[] | estado enum. `documentos[]` (v0.9): `{id, key, nombre, contentType, sizeBytes}`; la clave en S3 es `prestamos/<solicitudId>/<docId>`, nunca el nombre del usuario; la expiración se persiste al consultar o aceptar |
 | depositoStripe | paymentIntentId/sessionId, cuenta_id, estado, movimiento_id | único paymentIntentId |
 | magicLinkToken | tokenHash, usuario_id, expiraEn, usadoEn | único tokenHash; TTL index |
-| auditoriaImpersonacion | admin_id, usuario_id, inicio, fin | — |
+| auditoriaImpersonacion | admin_id, usuario_id, inicio, fin, acciones | `fin` ausente = impersonación abierta. `acciones[]` se crea vacío (v0.10): no se registran lecturas una a una, no hay FR que lo pida |
 Todas: `_id`, `createdAt/By`, `updatedAt/By`.
 
 ### 4.1 Consulta crítica (invariante)
