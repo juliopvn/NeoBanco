@@ -1,6 +1,6 @@
 import type { ClientSession, Db, MongoClient } from "mongodb";
 import { auditCreate, auditUpdate } from "@/domain/audit";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { pageSchema, parseOrThrow } from "@/domain/cuentas";
 import type { CuentaDoc, TarjetaDoc, TarjetaMovimientoDoc } from "@/domain/entities";
 import { DomainError } from "@/domain/errors";
@@ -28,6 +28,7 @@ function scopedKey(user: SessionUser, key: string): string {
 
 /** FR-040: crea una tarjeta de débito o crédito sobre una cuenta propia y abierta. */
 export async function createCard(ctx: Ctx, user: SessionUser, raw: unknown): Promise<TarjetaDoc> {
+  assertWritable(user);
   const input = parseOrThrow(cardInputSchema, raw);
   const cuenta = await loadOwnedAccount(ctx, user, input.cuentaId);
   if (cuenta.estado !== "abierta")
@@ -147,6 +148,7 @@ export async function purchase(
   raw: unknown,
   idempotencyKey: string,
 ): Promise<PurchaseResult> {
+  assertWritable(user);
   const key = scopedKey(user, idempotencyKey);
   const input = parseOrThrow(purchaseInputSchema, raw);
   const { tarjeta: card } = await loadOwnedCard(ctx, user, tarjetaId);
@@ -232,6 +234,7 @@ export async function settleCredit(
   tarjetaId: string,
   idempotencyKey: string,
 ): Promise<SettlementResult> {
+  assertWritable(user);
   const key = scopedKey(user, idempotencyKey);
   const { tarjeta: card } = await loadOwnedCard(ctx, user, tarjetaId);
   if (card.tipo !== "credito") {
@@ -293,6 +296,7 @@ export async function cancelCard(
   user: SessionUser,
   tarjetaId: string,
 ): Promise<TarjetaDoc> {
+  assertWritable(user);
   const { tarjeta: card } = await loadOwnedCard(ctx, user, tarjetaId);
   const session = ctx.client.startSession();
   try {

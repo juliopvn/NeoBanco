@@ -1,6 +1,6 @@
 import type { Db, MongoClient } from "mongodb";
 import { auditCreate, auditUpdate } from "@/domain/audit";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { parseOrThrow } from "@/domain/cuentas";
 import type { SolicitudPrestamoDoc } from "@/domain/entities";
 import { DomainError } from "@/domain/errors";
@@ -29,6 +29,7 @@ export async function requestLoan(
   user: SessionUser,
   raw: unknown,
 ): Promise<SolicitudPrestamoDoc> {
+  assertWritable(user);
   const input = parseOrThrow(loanInputSchema, raw);
   const cuenta = await loadOwnedAccount(ctx, user, input.cuentaId);
   if (cuenta.estado !== "abierta")
@@ -94,6 +95,7 @@ export async function getLoan(ctx: Ctx, user: SessionUser, id: string) {
 }
 
 function assertAdmin(user: SessionUser) {
+  assertWritable(user);
   if (user.role !== "admin") throw new DomainError("FORBIDDEN", "solo el admin valida préstamos");
 }
 
@@ -148,6 +150,7 @@ export async function acceptLoan(
   id: string,
   idempotencyKey: string,
 ): Promise<AcceptResult> {
+  assertWritable(user);
   if (!idempotencyKey?.trim())
     throw new DomainError("VALIDATION_ERROR", "falta la cabecera Idempotency-Key");
   const first = await loadOwnedLoan(ctx, user, id);
@@ -211,6 +214,7 @@ export async function addLoanDocument(
   id: string,
   file: { name: string; contentType: string; bytes: Uint8Array },
 ) {
+  assertWritable(user);
   const loan = await loadOwnedLoan(ctx, user, id);
   validateDocument(file);
   if (loan.estado !== "solicitado")

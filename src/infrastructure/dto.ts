@@ -104,3 +104,27 @@ export const prestamoDto = (
   })),
   ...(rows ? { cuadro: rows } : {}),
 });
+
+import type { UsuarioDoc } from "@/domain/entities";
+
+/** FR-080: el admin ve nombre, email y rol de cada usuario; nunca el DNI. */
+export const usuarioAdminDto = (u: UsuarioDoc, cuentas: number) => ({
+  id: u._id,
+  nombre: u.nombre,
+  email: u.email,
+  role: u.role,
+  cuentas,
+});
+export const cuentaAdminDto = (c: CuentaDoc, titular: string) => ({ ...cuentaDto(c), titular });
+export const prestamoAdminDto = (l: SolicitudPrestamoDoc, solicitante: string) => ({
+  id: l._id,
+  solicitante,
+  usuarioId: l.usuario_id,
+  fecha: l.fecha.toISOString(),
+  cantidadCents: l.cantidadCents,
+  meses: l.meses,
+  tipo: l.tipo,
+  estado: l.estado,
+  documentos: (l.documentos ?? []).map((d) => ({ id: d.id, nombre: d.nombre })),
+});
+export const mandatoAdminDto = (m: DomiciliacionDoc, iban: string) => mandatoDto(m, iban);

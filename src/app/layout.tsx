@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { ImpersonationBanner } from "./impersonation-banner";
 
 export const metadata: Metadata = { title: "NeoBanco", description: "Neobanco de formación" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        <ImpersonationBanner />
+        {children}
+      </body>
     </html>
   );
 }

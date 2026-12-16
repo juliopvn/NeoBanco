@@ -37,4 +37,24 @@ describe("cookie de sesión firmada", () => {
     });
     expect(sessionCookieOptions("production").secure).toBe(true);
   });
+  it("la impersonación (imp) viaja firmada, conserva la caducidad original y no se puede añadir ni quitar sin la clave", () => {
+    const base = signSession("admin1", t0, SECRET);
+    expect(verifySession(base, t0, SECRET)).toEqual({ userId: "admin1", issuedAt: t0 });
+    const imp = signSession("admin1", t0, SECRET, "audit1");
+    expect(verifySession(imp, new Date(t0.getTime() + 1000), SECRET)).toMatchObject({
+      userId: "admin1",
+      imp: "audit1",
+      issuedAt: t0,
+    });
+    // misma caducidad: a los 7 días caduca también con imp
+    expect(verifySession(imp, new Date(t0.getTime() + 7 * DAY), SECRET)).toBeNull();
+    // meter un imp en una cookie sin él, o cambiarlo, invalida la firma
+    const [p, sig] = imp.split(".");
+    const forged = Buffer.from(
+      JSON.stringify({ sub: "admin1", iat: t0.getTime(), imp: "otro" }),
+    ).toString("base64url");
+    expect(verifySession(`${forged}.${sig}`, t0, SECRET)).toBeNull();
+    expect(verifySession(`${p}.${base.split(".")[1]}`, t0, SECRET)).toBeNull();
+    expect(base).not.toBe(imp);
+  });
 });

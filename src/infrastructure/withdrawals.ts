@@ -1,5 +1,5 @@
 import type { Db, MongoClient } from "mongodb";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { parseOrThrow, withdrawalInputSchema } from "@/domain/cuentas";
 import { DomainError } from "@/domain/errors";
 import { loadOwnedAccount } from "./auth";
@@ -9,6 +9,7 @@ type Ctx = { client: MongoClient; db: Db; now?: () => Date };
 
 /** FR-034–FR-036: retirada con destino simulado (solo cargo). Idempotente por usuario y clave. */
 export async function withdraw(ctx: Ctx, user: SessionUser, raw: unknown, idempotencyKey: string) {
+  assertWritable(user);
   if (!idempotencyKey?.trim()) {
     throw new DomainError("VALIDATION_ERROR", "falta la cabecera Idempotency-Key");
   }

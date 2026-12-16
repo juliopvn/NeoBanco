@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cuentaDto } from "@/infrastructure/dto";
+import { assertWritable } from "@/domain/auth";
 import { listAccounts, openAccount } from "@/infrastructure/accounts";
 import { problem, requireUser } from "@/infrastructure/http-auth";
 import { getDb } from "@/infrastructure/mongo";
@@ -19,6 +20,7 @@ export async function GET() {
 export async function POST() {
   try {
     const user = await requireUser("usuario");
+    assertWritable(user);
     const cuenta = await openAccount({ db: await getDb() }, user.userId);
     return NextResponse.json(cuentaDto(cuenta), { status: 201 });
   } catch (e) {

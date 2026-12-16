@@ -4,14 +4,24 @@ import { SESSION_DAYS, sessionIsValid } from "@/domain/auth";
 /** Cookie de sesión firmada con AUTH_SECRET (ADR-003): `payload.firma`, ambas en base64url. */
 export const SESSION_COOKIE = "nb_session";
 
-type Payload = { sub: string; iat: number };
+type Payload = { sub: string; iat: number; imp?: string };
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
 const sign = (data: string, secret: string) =>
   createHmac("sha256", secret).update(data).digest("base64url");
 
-export function signSession(userId: string, now: Date, secret: string): string {
-  const payload = b64(JSON.stringify({ sub: userId, iat: now.getTime() } satisfies Payload));
+/**
+ * `issuedAt` fija la caducidad de 7 días: al iniciar o terminar una impersonación se conserva la original,
+ * así impersonar nunca alarga la sesión. `imp` es el id del registro de auditoría de la impersonación activa.
+ */
+export function signSession(userId: string, issuedAt: Date, secret: string, imp?: string): string {
+  const payload = b64(
+    JSON.stringify({
+      sub: userId,
+      iat: issuedAt.getTime(),
+      ...(imp ? { imp } : {}),
+    } satisfies Payload),
+  );
   return `${payload}.${sign(payload, secret)}`;
 }
 
@@ -20,7 +30,7 @@ export function verifySession(
   value: string | undefined,
   now: Date,
   secret: string,
-): { userId: string; issuedAt: Date } | null {
+): { userId: string; issuedAt: Date; imp?: string } | null {
   if (!value) return null;
   const [payload, sig, extra] = value.split(".");
   if (!payload || !sig || extra !== undefined) return null;
@@ -31,7 +41,10 @@ export function verifySession(
     const p = JSON.parse(Buffer.from(payload, "base64url").toString()) as Partial<Payload>;
     if (typeof p.sub !== "string" || typeof p.iat !== "number") return null;
     const issuedAt = new Date(p.iat);
-    return sessionIsValid(issuedAt, now) ? { userId: p.sub, issuedAt } : null;
+    if (p.imp !== undefined && typeof p.imp !== "string") return null;
+    return sessionIsValid(issuedAt, now)
+      ? { userId: p.sub, issuedAt, ...(p.imp ? { imp: p.imp } : {}) }
+      : null;
   } catch {
     return null;
   }

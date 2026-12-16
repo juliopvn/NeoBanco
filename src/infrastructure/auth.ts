@@ -89,15 +89,37 @@ export async function verifyMagicLink(ctx: Ctx, token: string): Promise<UsuarioD
   return user;
 }
 
-/** Resuelve la sesión de una cookie a un usuario existente (el rol se lee de la base, no de la cookie). */
+/**
+ * Resuelve la sesión de una cookie a un usuario existente (el rol se lee de la base, no de la cookie).
+ * Con una impersonación activa devuelve al usuario impersonado, marcado con `impersonatedBy`. La impersonación
+ * solo vale mientras su registro de auditoría siga abierto: salir (aunque sea desde otra pestaña) la revoca en servidor.
+ */
 export async function sessionUserFromCookie(
   ctx: Ctx & { secret: string },
   cookieValue: string | undefined,
 ): Promise<SessionUser | null> {
   const s = verifySession(cookieValue, nowOf(ctx), ctx.secret);
   if (!s) return null;
-  const user = await collections(ctx.db).usuario.findOne({ _id: s.userId });
-  return user ? { userId: user._id, role: user.role } : null;
+  const cols = collections(ctx.db);
+  const user = await cols.usuario.findOne({ _id: s.userId });
+  if (!user) return null;
+  if (s.imp && user.role === "admin") {
+    const audit = await cols.auditoriaImpersonacion.findOne({
+      _id: s.imp,
+      admin_id: user._id,
+      fin: { $exists: false },
+    });
+    const target = audit ? await cols.usuario.findOne({ _id: audit.usuario_id }) : null;
+    if (audit && target) {
+      return {
+        userId: target._id,
+        role: target.role,
+        impersonatedBy: user._id,
+        impersonationId: audit._id,
+      };
+    }
+  }
+  return { userId: user._id, role: user.role };
 }
 
 /** FR-008: devuelve la cuenta solo si es del usuario; si no existe o es ajena, NOT_FOUND (no revela cuál). */

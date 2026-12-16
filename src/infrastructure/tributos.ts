@@ -1,6 +1,6 @@
 import type { Db, MongoClient } from "mongodb";
 import { auditCreate, auditUpdate } from "@/domain/audit";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { parseOrThrow } from "@/domain/cuentas";
 import type { CuentaDoc, PagoTributoDoc, TributoDoc } from "@/domain/entities";
 import { DomainError } from "@/domain/errors";
@@ -94,6 +94,7 @@ export async function payTributo(
   raw: unknown,
   idempotencyKey: string,
 ): Promise<{ pago: PagoTributoDoc; iban: string; replayed: boolean }> {
+  assertWritable(user);
   if (!idempotencyKey?.trim())
     throw new DomainError("VALIDATION_ERROR", "falta la cabecera Idempotency-Key");
   const input = parseOrThrow(taxPaymentInputSchema, raw);

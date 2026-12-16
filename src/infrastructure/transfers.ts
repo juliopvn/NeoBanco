@@ -1,5 +1,5 @@
 import type { Db, MongoClient } from "mongodb";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { parseOrThrow, transferInputSchema } from "@/domain/cuentas";
 import { DomainError } from "@/domain/errors";
 import { loadOwnedAccount } from "./auth";
@@ -20,6 +20,7 @@ export async function transfer(
   raw: unknown,
   idempotencyKey: string,
 ): Promise<TransferResult> {
+  assertWritable(user);
   if (!idempotencyKey?.trim()) {
     throw new DomainError("VALIDATION_ERROR", "falta la cabecera Idempotency-Key");
   }

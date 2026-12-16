@@ -1,6 +1,6 @@
 import { MongoServerError, type Db } from "mongodb";
 import { auditCreate, auditUpdate } from "@/domain/audit";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { closeBlockers, pageSchema, parseOrThrow } from "@/domain/cuentas";
 import { cuentaSchema, usuarioSchema, type CuentaDoc, type UsuarioDoc } from "@/domain/entities";
 import { DomainError } from "@/domain/errors";
@@ -108,6 +108,7 @@ export async function closeAccount(
   user: SessionUser,
   cuentaId: string,
 ): Promise<CuentaDoc> {
+  assertWritable(user);
   const cuenta = await loadOwnedAccount(ctx, user, cuentaId);
   if (cuenta.estado === "cerrada")
     throw new DomainError("ACCOUNT_CLOSED", "la cuenta ya está cerrada");

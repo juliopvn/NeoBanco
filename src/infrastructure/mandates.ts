@@ -1,6 +1,6 @@
 import { MongoServerError, type Db, type MongoClient } from "mongodb";
 import { auditCreate, auditUpdate } from "@/domain/audit";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { parseOrThrow } from "@/domain/cuentas";
 import type { DomiciliacionDoc } from "@/domain/entities";
 import { DomainError } from "@/domain/errors";
@@ -19,6 +19,7 @@ export async function createMandate(
   user: SessionUser,
   raw: unknown,
 ): Promise<DomiciliacionDoc> {
+  assertWritable(user);
   const input = parseOrThrow(mandateInputSchema, raw);
   const cuenta = await loadOwnedAccount(ctx, user, input.cuentaId);
   if (cuenta.estado !== "abierta")
@@ -69,6 +70,7 @@ export async function cancelMandate(
   user: SessionUser,
   id: string,
 ): Promise<DomiciliacionDoc> {
+  assertWritable(user);
   const mandato = await loadOwnedMandate(ctx, user, id);
   const done = await collections(ctx.db).domiciliacion.findOneAndUpdate(
     { _id: mandato._id, estado: "activa" },
@@ -100,6 +102,7 @@ export async function chargeMandate(
   raw: unknown,
   idempotencyKey: string,
 ): Promise<MandateChargeResult> {
+  assertWritable(admin);
   if (admin.role !== "admin") throw new DomainError("FORBIDDEN", "solo el admin emite cargos");
   if (!idempotencyKey?.trim())
     throw new DomainError("VALIDATION_ERROR", "falta la cabecera Idempotency-Key");

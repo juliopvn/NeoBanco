@@ -23,7 +23,20 @@ export function proxy(req: NextRequest) {
     new Date(),
     getConfig().AUTH_SECRET,
   );
-  if (ok) return NextResponse.next();
+  if (ok) {
+    // BR-07, FR-083: con una impersonación en la cookie solo se permite leer (y salir de ella).
+    const writes = !["GET", "HEAD", "OPTIONS"].includes(req.method);
+    if (ok.imp && writes && pathname !== "/api/admin/impersonar/salir") {
+      return NextResponse.json(
+        {
+          code: "IMPERSONATION_READ_ONLY",
+          message: "impersonación en solo lectura: no se pueden hacer operaciones",
+        },
+        { status: 403 },
+      );
+    }
+    return NextResponse.next();
+  }
   if (pathname.startsWith("/api/")) {
     return NextResponse.json(
       { code: "UNAUTHENTICATED", message: "sesión requerida" },

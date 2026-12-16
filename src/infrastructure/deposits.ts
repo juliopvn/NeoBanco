@@ -1,7 +1,7 @@
 import type { Db, MongoClient } from "mongodb";
 import type Stripe from "stripe";
 import { auditCreate, auditUpdate } from "@/domain/audit";
-import type { SessionUser } from "@/domain/auth";
+import { assertWritable, type SessionUser } from "@/domain/auth";
 import { depositInputSchema, parseOrThrow } from "@/domain/cuentas";
 import { DomainError } from "@/domain/errors";
 import { newId } from "@/domain/ids";
@@ -27,6 +27,7 @@ export async function startDeposit(
   raw: unknown,
   appUrl: string,
 ): Promise<{ depositoId: string; checkoutUrl: string }> {
+  assertWritable(user);
   const input = parseOrThrow(depositInputSchema, raw);
   const cuenta = await loadOwnedAccount(ctx, user, input.cuentaId);
   if (cuenta.estado !== "abierta")
