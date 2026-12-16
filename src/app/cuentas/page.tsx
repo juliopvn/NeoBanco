@@ -16,7 +16,8 @@ export default async function CuentasPage() {
       <LogoutButton />
       <h1>Mis cuentas</h1>
       <p>
-        <Link href="/tarjetas">Mis tarjetas</Link>
+        <Link href="/tarjetas">Mis tarjetas</Link> · <Link href="/mandatos">Mis mandatos</Link> ·{" "}
+        <Link href="/tributos">Tributos</Link>
       </p>
       {cuentas.length === 0 ? (
         <p>Aún no tienes cuentas.</p>

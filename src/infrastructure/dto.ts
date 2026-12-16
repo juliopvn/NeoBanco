@@ -41,3 +41,31 @@ export const tarjetaMovimientoDto = (m: TarjetaMovimientoDoc) => ({
   importeCents: m.importeCents,
   liquidado: m.movimiento_id !== undefined,
 });
+
+import type { DomiciliacionDoc, PagoTributoDoc, TributoDoc } from "@/domain/entities";
+
+/** FR-051: cada mandato muestra el IBAN de su cuenta. */
+export const mandatoDto = (m: DomiciliacionDoc, iban: string) => ({
+  id: m._id,
+  referenciaMandato: m.referenciaMandato,
+  empresa: m.empresa,
+  fecha: m.fecha.toISOString(),
+  estado: m.estado,
+  cuentaId: m.cuenta_id,
+  iban,
+});
+
+export const tributoDto = (t: TributoDoc) => ({ id: t._id, emisora: t.emisora, ayto: t.ayto });
+
+/** FR-062: cada pago muestra la cuenta con la que se pagó. */
+export const pagoTributoDto = (p: PagoTributoDoc, iban: string) => ({
+  id: p._id,
+  tributoId: p.tributo_id,
+  emisora: p.emisora,
+  referencia: p.referencia,
+  importeCents: p.importeCents,
+  fecha: p.fecha.toISOString(),
+  cuentaId: p.cuenta_id,
+  iban,
+  justificante: p.justificanteKey !== undefined,
+});

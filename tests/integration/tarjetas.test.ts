@@ -15,6 +15,7 @@ import { collections } from "@/infrastructure/collections";
 import { tarjetaDto } from "@/infrastructure/dto";
 import { verifyLedgerInvariant } from "@/infrastructure/invariants";
 import { postOperation } from "@/infrastructure/ledger";
+import { looksLikeCardNumber } from "../helpers/cardNumbers";
 import { createTestDb, fakeDni, fakeEmail, type TestDb } from "../helpers/db";
 
 let t: TestDb;
@@ -85,10 +86,12 @@ describe("alta de tarjeta (FR-040, FR-041, FR-042)", () => {
       limiteCents: 5000,
     });
     expect(card.last4).toMatch(/^\d{4}$/);
-    expect(JSON.stringify(card)).not.toMatch(/\d{12,}/); // ningún número largo en el documento
+    expect(looksLikeCardNumber(JSON.stringify(card))).toBe(false); // ningún número largo en el documento
     const dto = tarjetaDto(card, 0);
     expect(dto.numero).toBe(`•••• ${card.last4}`);
-    expect(JSON.stringify(dto)).not.toMatch(/\d{5,}/.source.replace("5", "13")); // nada que parezca un número de tarjeta
+    expect(looksLikeCardNumber(JSON.stringify(dto))).toBe(false); // nada que parezca un número de tarjeta
+    // el detector detecta de verdad un número de 16 dígitos aunque haya UUID alrededor
+    expect(looksLikeCardNumber(`{"id":"${card._id}","numero":"4111111111111111"}`)).toBe(true);
   });
 
   it("sin límite, límite 0, negativo, decimal, texto o tipo inválido: VALIDATION_ERROR sin crear nada", async () => {

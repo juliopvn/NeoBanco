@@ -91,6 +91,8 @@ export const domiciliacionSchema = z.object({
   empresa: z.string().min(1),
   fecha: z.date(),
   estado: z.enum(["activa", "cancelada"]),
+  /** v0.8: contador de concurrencia; el cargo y la cancelación lo incrementan para serializarse. */
+  version: z.number().int().nonnegative().optional(),
 });
 
 export const tributoSchema = z.object({

@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createUser, openAccount } from "../../src/infrastructure/accounts";
 import { postOperation } from "../../src/infrastructure/ledger";
 import { ensureSchema } from "../../src/infrastructure/schema";
+import { looksLikeCardNumber } from "../helpers/cardNumbers";
 import { loadLocalEnv } from "../helpers/envExample";
 
 const env = loadLocalEnv();
@@ -104,7 +105,7 @@ test("tarjetas: alta, compras de débito y crédito, límites, liquidación, can
 
   // la API no expone nunca un número completo
   const lista = JSON.stringify(await (await ana.request.get("/api/tarjetas")).json());
-  expect(lista).not.toMatch(/\d{9,}/);
+  expect(looksLikeCardNumber(lista)).toBe(false);
 
   // débito: compra dentro del límite diario, otra que lo supera
   await ana

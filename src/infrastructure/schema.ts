@@ -109,6 +109,7 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     empresa: str,
     fecha: date,
     estado: { enum: ["activa", "cancelada"] },
+    version: cents(0),
   }),
   tributo: jsonSchema(["emisora", "ayto"], { emisora: str, ayto: str }),
   pagoTributo: jsonSchema(
