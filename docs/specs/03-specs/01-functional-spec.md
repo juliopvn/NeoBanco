@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
+> **Versión:** 0.8 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -51,8 +51,8 @@
 ### Depósitos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| POST | /api/depositos | usuario | Cuerpo `{cuentaId, importeCents}`; crea un `depositoStripe` pendiente y una sesión de Checkout (pago único, EUR) y devuelve `{depositoId, checkoutUrl}`; no cambia el saldo (v0.6) | FR-030 |
-| POST | /api/stripe/webhook | Stripe (firma) | Abona; cuerpo crudo. Abona con `checkout.session.completed` y `checkout.session.async_payment_succeeded` solo si `payment_status` no es `unpaid`; `async_payment_failed` marca el depósito como fallido; otros eventos se ignoran con 200 (v0.6) | FR-031–033 |
+| POST | /api/depositos | usuario | Cuerpo `{cuentaId, importeCents}` (mínimo 50 céntimos, el mínimo de Stripe en EUR; v0.8); crea un `depositoStripe` pendiente y una sesión de Checkout (pago único, EUR) y devuelve `{depositoId, checkoutUrl}`; no cambia el saldo (v0.6) | FR-030 |
+| POST | /api/stripe/webhook | Stripe (firma) | Abona; cuerpo crudo. Abona con `checkout.session.completed` y `checkout.session.async_payment_succeeded` solo si `payment_status` no es `unpaid`; `async_payment_failed` y `checkout.session.expired` (sesión caducada sin pagar) marcan el depósito pendiente como fallido; otros eventos se ignoran con 200 (v0.6, v0.8) | FR-031–033 |
 ### Tarjetas
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
@@ -64,12 +64,12 @@
 ### Mandatos y tributos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
-| POST/GET | /api/mandatos | usuario | Crea / lista con cuenta | FR-050, 051 |
+| POST/GET | /api/mandatos | usuario | Crea (`{cuentaId, referenciaMandato, empresa}`; la fecha es la de alta, la pone el sistema; la referencia es única) / lista con el IBAN de su cuenta (v0.8) | FR-050, 051 |
 | POST | /api/mandatos/{id}/cancelar | usuario | Cancela | FR-052 |
-| POST | /api/admin/mandatos/{id}/cargos | admin | Emite cargo | FR-053–055 |
+| POST | /api/admin/mandatos/{id}/cargos | admin | Emite cargo (`{importeCents}` y cabecera `Idempotency-Key`); movimiento tipo `domiciliacion`. La pantalla del admin llega en A.9 (v0.8) | FR-053–055 |
 | GET | /api/tributos | usuario | Catálogo | FR-060 |
-| POST/GET | /api/pagos-tributo | usuario | Paga / lista con cuenta | FR-061–063 |
-| GET | /api/pagos-tributo/{id}/justificante | usuario | PDF del dueño | FR-064, 065 |
+| POST/GET | /api/pagos-tributo | usuario | Paga (`{tributoId, cuentaId, referencia, importeCents}` y cabecera `Idempotency-Key`) / lista con el IBAN de la cuenta. Cargo y pago en una transacción; el justificante se genera después (v0.8) | FR-061–063 |
+| GET | /api/pagos-tributo/{id}/justificante | usuario | PDF del dueño (`application/pdf`); si no está guardado o no se puede leer, se regenera y se intenta guardar. Otro usuario: 404; el admin: 403 (ruta de usuario) (v0.8) | FR-064, 065 |
 ### Préstamos
 | Método | Ruta | Rol | Descripción | FR |
 |---|---|---|---|---|
