@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.7 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.7 (aprobado)
+> **Versión:** 0.8 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.8 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -153,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.6. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.7. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -193,8 +193,8 @@ Solo lo ejecutado y en verde a cierre de A.6. Un requisito aparece como **parcia
 | FR-026 | `tests/integration/cuentas.test.ts` (destino cerrado revierte el cargo) | A.4 | ✅ |
 | FR-027 | `tests/integration/cuentas.test.ts` (5 transferencias concurrentes de 3000 sobre 10000) | A.4 | ✅ |
 | FR-028 | `tests/integration/cuentas.test.ts` (invariante saldo == Σ movimientos al final) | A.4 | ✅ |
-| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada e importes inválidos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5 | parcial: la creación real de la sesión de Checkout no se ha probado contra Stripe (sin claves en local) |
-| FR-031 | `tests/integration/stripe.test.ts` (abono con movimiento `deposito`, pagos asíncronos), `tests/e2e/depositos.spec.ts` (webhook firmado contra la ruta) | A.5 | ✅ |
+| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada, importes inválidos y mínimo de 50 céntimos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5 | parcial: la creación real de la sesión de Checkout no se ha probado contra Stripe (sin claves en local) |
+| FR-031 | `tests/integration/stripe.test.ts` (abono con movimiento `deposito`, pagos asíncronos, sesión caducada), `tests/e2e/depositos.spec.ts` (webhook firmado contra la ruta) | A.5 | ✅ |
 | FR-032 | `tests/integration/stripe.test.ts` (3 entregas seguidas, 8 simultáneas, completed + async, caída entre abono y marca), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
 | FR-033 | `tests/integration/stripe.test.ts` (cuerpo alterado, otro secreto, firma ausente o vacía, firma antigua), `tests/e2e/depositos.spec.ts` (400) | A.5 | ✅ |
 | FR-034 | `tests/integration/stripe.test.ts` (3000 de 10000 → 7000, tipo `retirada`), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
@@ -211,3 +211,16 @@ Solo lo ejecutado y en verde a cierre de A.6. Un requisito aparece como **parcia
 | FR-048 | `tests/integration/tarjetas.test.ts` (500, compra 501; 5 × 1000 con 3000) | A.6 | ✅ |
 | FR-049 | `tests/integration/tarjetas.test.ts` (débito y crédito, paginados), `tests/e2e/tarjetas.spec.ts` | A.6 | ✅ |
 | FR-095 | `tests/integration/tarjetas.test.ts` (cancelar, crédito con deuda, cerrar cuenta, carrera con una compra) | A.6 | ✅ |
+| FR-013 (cierre con servicios reales) | `tests/integration/cuentas.test.ts` (tarjetas y mandatos creados por sus servicios; cancelar desbloquea el cierre) | A.4, A.8-limpieza | ✅ |
+| FR-050 | `tests/integration/mandatos-tributos.test.ts` (alta, referencia repetida, cuenta ajena o cerrada), `src/domain/mandatos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-051 | `tests/integration/mandatos-tributos.test.ts` (IBAN de cada mandato), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-052 | `tests/integration/mandatos-tributos.test.ts` (cancelar, doble cancelación, ajeno, cierre de cuenta), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-053 | `tests/integration/mandatos-tributos.test.ts` (4500 sobre 10000; solo admin; idempotente; carrera con la cancelación), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ (pantalla del admin en A.9) |
+| FR-054 | `tests/integration/mandatos-tributos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` (`MANDATE_CANCELLED`) | A.7 | ✅ |
+| FR-055 | `tests/integration/mandatos-tributos.test.ts` (10000 sí, 10001 no), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-060 | `tests/integration/mandatos-tributos.test.ts` (catálogo) | A.7 | parcial (el catálogo lo carga el seed, A.10) |
+| FR-061 | `tests/integration/mandatos-tributos.test.ts` (8000 con REF-123; idempotencia; validaciones), `src/domain/mandatos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-062 | `tests/integration/mandatos-tributos.test.ts`, `tests/e2e/mandatos-tributos.spec.ts` (cuenta visible en el pago) | A.7 | ✅ |
+| FR-063 | `tests/integration/mandatos-tributos.test.ts` (10001 con 10000), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-064 | `tests/integration/mandatos-tributos.test.ts` (PDF real en RustFS; S3 caído; clave guardada pero ilegible; caracteres no admitidos), `tests/e2e/mandatos-tributos.spec.ts` | A.7 | ✅ |
+| FR-065 | `tests/integration/mandatos-tributos.test.ts` (Bruno y admin: NOT_FOUND), `tests/e2e/mandatos-tributos.spec.ts` (404, 403, 401) | A.7 | ✅ |
