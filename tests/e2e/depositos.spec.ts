@@ -37,7 +37,8 @@ async function login(page: Page) {
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("recibirás un enlace");
+  // El indicador «Compiling…» de Next en desarrollo también es role="status": se filtra por el texto.
+  await expect(page.getByRole("status").filter({ hasText: "recibirás un enlace" })).toBeVisible();
   const base = `http://localhost:${env.MAILPIT_UI_PORT ?? "8025"}`;
   const found = (await (
     await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)

@@ -108,7 +108,8 @@ async function loginAs(browser: Browser, email: string): Promise<Page> {
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("recibirás un enlace");
+  // El indicador «Compiling…» de Next en desarrollo también es role="status": se filtra por el texto.
+  await expect(page.getByRole("status").filter({ hasText: "recibirás un enlace" })).toBeVisible();
   const base = `http://localhost:${env.MAILPIT_UI_PORT ?? "8025"}`;
   const found = (await (
     await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
@@ -120,18 +121,27 @@ async function loginAs(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-/** Busca una fila recorriendo las páginas de una tabla del panel con «Siguiente →» hasta encontrarla. */
-async function showRow(page: Page, seccion: string, row: RegExp) {
+const TABLAS = {
+  usuarios: "Usuarios",
+  cuentas: "Cuentas",
+  prestamos: "Solicitudes de préstamo pendientes",
+  mandatos: "Mandatos activos",
+} as const;
+
+/** Busca una fila en SU tabla del panel (el nombre de Ana sale en varias) recorriendo sus páginas con «Siguiente →». */
+async function showRow(page: Page, seccion: keyof typeof TABLAS, row: RegExp) {
   const nav = page.getByRole("navigation", { name: `Paginación de ${seccion}` });
+  const rows = () =>
+    page.getByRole("table", { name: TABLAS[seccion] }).getByRole("row", { name: row });
   for (let i = 0; i < 40; i++) {
-    if ((await page.getByRole("row", { name: row }).count()) > 0) break;
+    if ((await rows().count()) > 0) break;
     const next = nav.getByRole("link", { name: /Siguiente/ });
     if ((await next.count()) === 0) break;
     const before = await nav.innerText();
     await next.click();
     await expect(nav).not.toHaveText(before);
   }
-  await expect(page.getByRole("row", { name: row }).first()).toBeVisible();
+  await expect(rows().first()).toBeVisible();
 }
 
 test("panel admin, impersonación en solo lectura con banner y auditoría, y permisos", async ({

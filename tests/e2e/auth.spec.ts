@@ -59,7 +59,8 @@ test("flujo completo: enlace → sesión → reutilización rechazada → logout
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("recibirás un enlace");
+  // El indicador «Compiling…» de Next en desarrollo también es role="status": se filtra por el texto.
+  await expect(page.getByRole("status").filter({ hasText: "recibirás un enlace" })).toBeVisible();
 
   const link = await linkFromMailpit();
   await page.goto(link);
