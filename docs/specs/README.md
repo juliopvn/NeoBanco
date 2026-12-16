@@ -1,6 +1,6 @@
 # Paquete de especificación SDD — NeoBanco
 
-> **Versión:** 0.10 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.10 (aprobado)
+> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
 > Generado por IA a partir de `PROMPT_NeoBanco.md` y la entrevista. No sustituye al `README.md` raíz.
 
 | # | Artefacto | Contenido |
