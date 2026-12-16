@@ -1,8 +1,10 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
+> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
 
 ## 1. Entornos
+> **Estado de construcción (v0.12):** hoy solo existe el entorno `local`. El pipeline, `staging`, `production` y los workflows de esta especificación se construyen en el Bloque B (B.3 a B.6): no hay todavía `.github/`, ni `vercel.json`, ni ningún workflow. Lo que sigue describe el diseño, no algo ya desplegado.
+
 | Entorno | Datos | Integraciones |
 |---|---|---|
 | local | seed local | Mailpit, RustFS, OpenObserve, Stripe CLI |
@@ -27,6 +29,15 @@ Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, n
 - **Datos (iguales en los tres entornos):** el admin (`ADMIN_EMAIL`, sin DNI), 4 usuarios demo (`DEMO_EMAIL_TEMPLATE` con `{n}` = 1..4; DNI sintéticos `9000000n` + `A`), el catálogo de 4 tributos municipales, 6 cuentas (una cerrada) con historial de ingresos, transferencias y retiradas repartido en 60 días, tarjetas de débito y crédito con compras (y una liquidación), mandatos activos y uno cancelado con cargos, 2 pagos de tributo con justificante y 7 préstamos que cubren los cinco estados (uno con documento adjunto).
 - **Cómo se crean:** solo con los servicios de dominio (ledger, tarjetas, mandatos, tributos, préstamos): ningún saldo se escribe a mano. Es idempotente al repetirlo, no al lanzar dos ejecuciones a la vez (el workflow manual lanza una).
 - **Privacidad:** ningún email real va en el código, los seeds ni los documentos; salen de variables de entorno.
+
+## 3.2 Seguridad web (A.11, NFR-005, NFR-015)
+- **Cabeceras en toda respuesta** (HTML, API, redirecciones y errores 401/403), puestas por `proxy.ts`: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (cámara, micrófono, geolocalización, pago y USB desactivados), `Cross-Origin-Opener-Policy: same-origin` y, fuera de `APP_ENV=local`, `Strict-Transport-Security`.
+- **CSP con nonce por petición:** `default-src 'self'`; `script-src 'self' 'nonce-…' 'strict-dynamic'`; `style-src 'self' 'nonce-…'`; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `connect-src 'self'`, `img-src 'self' data:`. Sin `unsafe-inline` ni `unsafe-eval` en producción. Fuera de local añade `upgrade-insecure-requests`.
+- **Excepciones solo en desarrollo** (`next dev`): `script-src` admite `'unsafe-eval'` (HMR) y `style-src` admite `'unsafe-inline'`, porque Next inyecta `<style>` sin nonce. La CSP estricta se verifica con `npm run test:e2e:prod` (compilación de producción). Los componentes no usan atributos `style`: los estilos están en `src/app/globals.css`.
+- **Cookie de sesión:** `httpOnly`, `SameSite=Lax`, 7 días y `Secure` fuera de local (FR-005).
+- **Rate limit:** solo el del magic link (NFR-006: 5 por 15 min y email). No hay límites por IP ni por usuario: requerirían un almacén de contadores que no está en el modelo (decisión de JCPVN, A.11).
+- **Entradas hostiles:** todos los endpoints responden con un 4xx con `code` (nunca 5xx ni detalles internos) ante cuerpos que no son JSON, tipos erróneos, decimales, negativos, números y cadenas enormes, campos extra e ids mal formados; los de cuerpo obligatorio responden `400 VALIDATION_ERROR`.
+- **Accesibilidad (NFR-015):** `axe-core` comprueba las reglas WCAG 2.0 A/AA y 2.1 A/AA en todas las pantallas, también con el banner de impersonación. **Es una comprobación automática y es la única que hay:** no se ha hecho revisión manual (teclado, lector de pantalla, contraste en todos los estados). JCPVN lo acepta así (A.11); cualquier fallo que `axe` no detecte puede existir.
 
 ## 4. Alertas y runbooks
 Fuera de local no hay alertas automáticas (P B.6). Detección manual:
