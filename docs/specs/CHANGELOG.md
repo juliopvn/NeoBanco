@@ -2,6 +2,17 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.9 — 2026-12-15 · Ajustes de A.8 · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Límites de la solicitud [SUPUESTO] | 01-requirements.md (FR-070; v0.7 → v0.9), 02-acceptance-criteria.md (nuevo AC-FR-070-2), 03-specs/01-functional-spec.md | Cantidad de 1 céntimo a 1.000.000 € y 1–480 meses. |
+| Reglas de los adjuntos [SUPUESTO] | 01-requirements.md (FR-079), 02-acceptance-criteria.md (nuevo AC-FR-079-4), 03-specs/01-functional-spec.md | PDF/PNG/JPEG ≤ 4 MB (límite de cuerpo de Vercel), hasta 5, solo en `solicitado`; se valida la firma del archivo. |
+| `documentos[]` en `solicitudPrestamo` | 03-specs/02-structural-spec.md (v0.8 → v0.9) | Referencia de cada adjunto; clave en S3 propia, no el nombre del usuario. |
+| Endpoints de préstamos | 03-specs/01-functional-spec.md (v0.8 → v0.9) | Detalle con cuadro, aceptar con `Idempotency-Key`, adjuntos y descarga (solicitante o admin). |
+| Cobertura por tests de A.8 | 07-traceability-matrix.md (v0.8 → v0.9), 08-validation-gate.md, README.md | §8: FR-070 a FR-079. AC 81 → 83. El listado de solicitudes del admin queda para A.9 (FR-080). |
+
 ## v0.8 — 2026-12-15 · Ajustes de A.7 y limpieza de pendientes · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
