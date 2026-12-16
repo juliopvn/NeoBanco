@@ -33,6 +33,7 @@ const s3 = createS3Storage({
 const downStorage: ObjectStorage = {
   put: () => Promise.reject(new Error("S3 caído")),
   get: () => Promise.reject(new Error("S3 caído")),
+  remove: () => Promise.reject(new Error("S3 caído")),
 };
 
 let t: TestDb;

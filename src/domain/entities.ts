@@ -113,6 +113,14 @@ export const pagoTributoSchema = z.object({
   justificanteKey: z.string().min(1).optional(),
 });
 
+export const loanDocumentSchema = z.object({
+  id: id,
+  key: z.string().min(1),
+  nombre: z.string().min(1),
+  contentType: z.string().min(1),
+  sizeBytes: z.number().int().positive(),
+});
+
 export const solicitudPrestamoSchema = z.object({
   ...base,
   usuario_id: id,
@@ -128,6 +136,8 @@ export const solicitudPrestamoSchema = z.object({
   fechaRechazo: z.date().optional(),
   fechaAceptacion: z.date().optional(),
   fechaExpiracion: z.date().optional(),
+  /** v0.9: documentos adjuntos (FR-079), guardados en S3 con clave propia. */
+  documentos: z.array(loanDocumentSchema).optional(),
 });
 
 export const depositoStripeSchema = z.object({

@@ -17,7 +17,7 @@ export default async function CuentasPage() {
       <h1>Mis cuentas</h1>
       <p>
         <Link href="/tarjetas">Mis tarjetas</Link> · <Link href="/mandatos">Mis mandatos</Link> ·{" "}
-        <Link href="/tributos">Tributos</Link>
+        <Link href="/tributos">Tributos</Link> · <Link href="/prestamos">Préstamos</Link>
       </p>
       {cuentas.length === 0 ? (
         <p>Aún no tienes cuentas.</p>

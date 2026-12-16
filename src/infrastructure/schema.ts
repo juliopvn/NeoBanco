@@ -137,6 +137,14 @@ export const VALIDATORS: Record<CollectionName, Document> = {
       estado: { enum: ["solicitado", "aprobado", "rechazado", "aceptado", "expirado"] },
       validadoPor: str,
       motivoRechazo: str,
+      documentos: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["id", "key", "nombre", "contentType", "sizeBytes"],
+          properties: { id: str, key: str, nombre: str, contentType: str, sizeBytes: cents(1) },
+        },
+      },
     },
   ),
   depositoStripe: jsonSchema(["cuenta_id", "sessionId", "importeCents", "estado"], {

@@ -69,3 +69,38 @@ export const pagoTributoDto = (p: PagoTributoDoc, iban: string) => ({
   iban,
   justificante: p.justificanteKey !== undefined,
 });
+
+import type { SolicitudPrestamoDoc } from "@/domain/entities";
+import type { AmortizationRow } from "@/domain/prestamos";
+
+/** FR-070, FR-078: la solicitud con su TIN y, en el detalle, el cuadro informativo. */
+export const prestamoDto = (
+  l: SolicitudPrestamoDoc,
+  s: {
+    tinPercent: number;
+    cuotaMensualCents: number;
+    totalInteresesCents: number;
+    totalCents: number;
+  },
+  rows?: AmortizationRow[],
+) => ({
+  id: l._id,
+  cuentaId: l.cuenta_id,
+  fecha: l.fecha.toISOString(),
+  cantidadCents: l.cantidadCents,
+  meses: l.meses,
+  tipo: l.tipo,
+  estado: l.estado,
+  motivoRechazo: l.motivoRechazo ?? null,
+  tinPercent: s.tinPercent,
+  cuotaMensualCents: s.cuotaMensualCents,
+  totalInteresesCents: s.totalInteresesCents,
+  totalCents: s.totalCents,
+  documentos: (l.documentos ?? []).map((d) => ({
+    id: d.id,
+    nombre: d.nombre,
+    contentType: d.contentType,
+    sizeBytes: d.sizeBytes,
+  })),
+  ...(rows ? { cuadro: rows } : {}),
+});

@@ -1,10 +1,16 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getConfig, type Config } from "./config";
 
 /** Almacenamiento de objetos tras una abstracción (NFR-012): RustFS en local, R2 desplegado; ambos hablan S3. */
 export interface ObjectStorage {
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;
   get(key: string): Promise<Uint8Array>;
+  remove(key: string): Promise<void>;
 }
 
 const TIMEOUT_MS = 5000; // 06-resilience
@@ -28,6 +34,11 @@ export function createS3Storage(c: S3Config): ObjectStorage {
     maxAttempts: 2,
   });
   return {
+    async remove(key) {
+      await client.send(new DeleteObjectCommand({ Bucket: c.S3_BUCKET, Key: key }), {
+        abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    },
     async put(key, body, contentType) {
       await client.send(
         new PutObjectCommand({
