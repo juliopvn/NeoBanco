@@ -2,6 +2,21 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.11 — 2026-12-15 · Ajustes de A.10 y limpieza de pendientes · Firmado JCPVN 2026-12-15
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Significado de `operacionId` en los logs | 01-requirements.md (NFR-011; v0.10 → v0.11) | La operación de dinero si el log trata de ella; si no, la petición o el proceso. |
+| Observabilidad concreta | 03-specs/04-operational-spec.md (v0.2 → v0.11) | Qué se registra, qué se enmascara y qué trazas hay; telemetría solo con `OTEL_ENABLED=true`. |
+| Seeds | 03-specs/04-operational-spec.md (§3.1) | Comandos, guardas (`--env` = `APP_ENV`; reset bloqueado en producción), datos de demo, idempotencia secuencial. |
+| Cobertura por tests de A.10 | 07-traceability-matrix.md (v0.10 → v0.11), 08-validation-gate.md, README.md | §8: FR-007, 060, 092, 093, NFR-007, 010, 011, 017, REG-002 y OPS-003 (parcial: el workflow llega en B.3). |
+| Cuenta destino cerrada | 02-acceptance-criteria.md (nuevo AC-FR-073-2; v0.10 → v0.11), 03-specs/01-functional-spec.md, 07-traceability-matrix.md | Aceptar con la cuenta destino cerrada da `ACCOUNT_CLOSED`, sin cambios; el préstamo sigue aprobado hasta expirar. Ya lo cubría un test de A.8. AC 87 → 88. |
+| Paginación visual del panel | 03-specs/01-functional-spec.md (v0.10 → v0.11), 07-traceability-matrix.md | 10 por página y un parámetro por tabla; sustituye al tope de 100 filas. |
+| e2e con entorno propio | AGENTS.md | Puerto 3100, base `neobanco_e2e` y `.next-e2e`: los e2e no se mezclan con el desarrollo ni con los seeds. |
+| Node 22.9 como mínimo | package.json (`engines`), AGENTS.md | Los scripts de seeds usan `--env-file-if-exists`; el CI de B.3 usará Node 22. |
+| AGENTS.md | AGENTS.md (v0.8 → v0.11) | Comandos de seeds y regla de no usar `console.log`. |
+
 ## v0.10 — 2026-12-15 · Ajustes de A.9 · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
