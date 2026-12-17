@@ -13,3 +13,6 @@ playwright-report
 test-results
 coverage
 .vercel
+
+# Guías personales de alta de servicios (B.1): nunca se versionan
+docs/despliegue/
