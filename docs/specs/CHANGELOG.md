@@ -2,6 +2,21 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.13 — 2026-12-15 · Cierre de A.12, diseño y limpieza de pendientes · Firmado JCPVN 2026-12-16
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Cobertura del gate local | 07-traceability-matrix.md (§8; v0.12 → v0.13), 08-validation-gate.md, README.md | Arranque en frío, seeds, tests, e2e y recorrido a mano de F1 a F10. FR-030 pasa a ✅ tras probarlo contra Stripe en modo test. |
+| Diseño de la interfaz (CON-11) | 01-requirements.md (nueva CON-11), 03-specs/04-operational-spec.md (§3.3), 07-traceability-matrix.md, AGENTS.md | El PROMPT pedía la skill `frontend-design` y no se había hecho ni recogido en la spec. Se aplica y se declara que su revisión visual es humana y está pendiente. |
+| Identidad de sesión, paleta y landing | 03-specs/04-operational-spec.md (§3.3), 07-traceability-matrix.md | La barra muestra quién ha iniciado sesión (nombre y rol); colores algo más vivos con el mismo contraste AA; portada con capacidades y pasos, y acceso a dos columnas con landing. 2 e2e nuevos (17). |
+| Revisión visual humana | 03-specs/04-operational-spec.md (§3.3), 07-traceability-matrix.md (CON-11) | JCPVN probó la app y la aprueba (pruebas rápidas, 2026-12-16); CON-11 pasa a ✅ con la salvedad de que no hay regresión visual automática. |
+| Tablas en móvil | 03-specs/04-operational-spec.md (§3.3) | Se declara como límite conocido que en pantallas estrechas se desplazan en horizontal. |
+| Claves de Stripe | AGENTS.md | Fuera de local, clave restringida `rk_`; en local vale `sk_test_` ignorada por git. |
+| Fallo intermitente del e2e | docs/RETROSPECTIVA.md | Cerrado como observación sin causa (1 en unas 60 ejecuciones, sin reproducir). |
+| Residuos de e2e | AGENTS.md | Las ejecuciones correctas no dejan artefactos pesados; se documenta cómo liberar `test-results` y `.next-e2e` (~400 MB). Un borrado automático no aportaba nada. |
+| Retrospectiva | docs/RETROSPECTIVA.md (nuevo, v0.13) | Qué se construyó, qué no está verificado, dónde se equivocó la IA y qué queda. |
+
 ## v0.12 — 2026-12-15 · Ajustes de A.11 y limpieza de pendientes · Firmado JCPVN 2026-12-15
 Cambios quirúrgicos autorizados por JCPVN:
 
