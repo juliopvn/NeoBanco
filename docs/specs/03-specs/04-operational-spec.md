@@ -1,6 +1,6 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.15 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.15 (aprobado)
+> **Versión:** 0.16 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.16 (aprobado)
 
 ## 1. Entornos
 > **Estado de construcción (v0.12):** hoy solo existe el entorno `local`. El pipeline, `staging`, `production` y los workflows de esta especificación se construyen en el Bloque B (B.3 a B.6): no hay todavía `.github/`, ni `vercel.json`, ni ningún workflow. Lo que sigue describe el diseño, no algo ya desplegado.
@@ -17,6 +17,15 @@ flowchart LR
  I[install]-->L[lint+typecheck]-->U[unit]-->G[integration]-->E[e2e]-->B[build]-->S[deploy staging]-->SS[smoke]-->|tag v*, aprobación|P[deploy prod]-->PS[smoke]
 ```
 Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en `vercel.json`; prod con Environment `production` y aprobación manual; seeds por `workflow_dispatch`; rollback re-promoviendo el despliegue anterior (OPS-004). Migraciones: sin scripts de migración; índices y `$jsonSchema` se aplican de forma idempotente con `npm run schema -- --env=…`, que el pipeline ejecuta antes de publicar (v0.15), y también al sembrar (E2).
+
+### 2.1 Implementación (B.3, v0.16)
+- **Archivos:** `.github/workflows/ci.yml` (lint, formato, tipos, unitarios; integración y e2e con `docker compose` como en local; build; trazas de e2e como artefacto al fallar), `deploy.yml` (llama a `ci.yml`; push a `main` → staging; tag `v*` → producción) y `seed.yml` (manual por entorno); `vercel.json` con `git.deploymentEnabled=false` y región `iad1` (la de Atlas); `scripts/smoke.mjs`.
+- **e2e en CI:** corre `npm run test:e2e:prod` (CSP estricta y la compilación que se despliega), no el servidor de desarrollo.
+- **Variables:** no se duplican en GitHub. Los jobs hacen `vercel pull`/`vercel env pull` con las variables de Preview (staging) o Production; en GitHub solo hay `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` y `SMOKE_EMAIL`.
+- **Orden del deploy:** esquema e índices (`npm run schema`) → `vercel build` → `vercel deploy --prebuilt` → alias de staging (`staging-neobanco.jpavon-tech.com`) → smoke. En producción, además, el tag debe apuntar a un commit de `main` y el Environment `production` exige aprobación.
+- **Smoke:** `/api/health` sano, `/login` con CSP y, con `SMOKE_EMAIL`, que solicitar el enlace mágico responde 202. **No completa el login:** el CI no lee el buzón; lo valida una persona en B.4 y B.5.
+- **Healthcheck con Resend:** la comprobación de correo apunta a `api.resend.com:443` (alcance, no valida la clave); con SMTP sigue siendo `SMTP_HOST:SMTP_PORT`.
+- **Sin ejecutar:** los workflows no se han validado con `actionlint` ni ejecutado en GitHub; su primera ejecución real es B.4.
 
 ## 3. Observabilidad
 Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, no se registra ni se exporta nada). Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, email, número de tarjeta y tokens (v0.11). Health: `/api/health`.
