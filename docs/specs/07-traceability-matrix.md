@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.15 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.15 (aprobado)
+> **Versión:** 0.16 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.16 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -249,7 +249,10 @@ Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parci
 | NFR-011 | `src/infrastructure/observability/observability.test.ts` (JSON con `operacionId` siempre), `tests/integration/logs.test.ts` (una línea por operación confirmada con su `operacionId`) | A.10 | ✅ |
 | REG-002 | los mismos que NFR-007 y `tests/integration/seed.test.ts` (ningún email real versionado) | A.10 | ✅ |
 | NFR-017 | `tests/integration/seed.test.ts` (escaneo de los ficheros versionados) | A.10 | ✅ |
-| OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno) y `tests/integration/seed.test.ts` | A.10 | parcial (el workflow manual en GitHub Actions llega en B.3) |
+| OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno), `tests/integration/seed.test.ts` y `.github/workflows/seed.yml` | A.10, B.3 | parcial (el workflow está escrito, sin ejecutar en GitHub hasta B.4) |
+| OPS-001, OPS-002 | `.github/workflows/ci.yml` y `deploy.yml` (verde obligatorio; staging en push a `main`; producción en tag `v*` con aprobación) | B.3 | parcial (escritos y con YAML válido; no validados con `actionlint` ni ejecutados en GitHub hasta B.4) |
+| OPS-005 | `AGENTS.md` (pasos del espejo manual); la sección de despliegue del README llega en B.7 | B.3 | parcial |
+| FR-094 | `src/infrastructure/health.test.ts` (`mailTarget`: con Resend se comprueba la API de Resend) | B.3 | ✅ |
 | NFR-005 | `src/infrastructure/security-headers.test.ts` (política y cabeceras), `tests/e2e/seguridad.spec.ts` (cabeceras en HTML, API 401 y redirecciones; nonce distinto por respuesta y presente en los scripts; sin violaciones de CSP en todas las pantallas, también con el banner de impersonación). La CSP estricta se verifica con `npm run test:e2e:prod`; en `next dev` hay dos excepciones documentadas en 03.4 §3.2 | A.11 | ✅ |
 | NFR-006 | `tests/integration/auth.test.ts`, `tests/e2e/auth.spec.ts` (sexta solicitud: 429). Único límite de tasa de la spec; sin límites por IP ni por usuario (decisión de JCPVN) | A.3 | ✅ |
 | NFR-012 | `src/infrastructure/mailer.test.ts` (adaptador de Resend con `fetch` simulado: URL, clave, remitente, tiempo límite y errores), `config.test.ts`; la pasarela de Stripe y el almacenamiento S3 se prueban tras su interfaz con una pasarela falsa y con RustFS | A.11 | parcial (Resend, Stripe y R2 reales sin probar: Bloque B) |
