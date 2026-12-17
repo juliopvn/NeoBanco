@@ -1,6 +1,6 @@
 # 03.1 — Especificación funcional
 
-> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
+> **Versión:** 0.16 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.16 (aprobado)
 
 ## 1. Convenciones
 - Superficie: route handlers `/api/**` (JSON UTF-8) y server actions de Next.js 16 que delegan en los mismos servicios. Los contratos están en `../04-contracts.ts`.
@@ -87,7 +87,7 @@
 | GET | /api/admin/usuarios, /cuentas, /prestamos?estado=solicitado, /mandatos | admin | Listados paginados (`?page=&size=`). Usuarios sin DNI; préstamos por estado (por defecto `solicitado`) con la expiración al día; mandatos activos (ampliación v0.10). La pantalla es `/admin`, con aprobar/rechazar y cargo de mandato; cada tabla pagina de 10 en 10 con su propio parámetro (`?usuarios=2&cuentas=1…`), una página inexistente muestra la última y una inválida, la primera (v0.11) | FR-080, 053, 071 |
 | POST | /api/admin/impersonar/{usuarioId} | admin | Inicia una impersonación de solo lectura sobre un `usuario`: registra `inicio`, cierra cualquier registro anterior abierto del admin y marca la cookie (`imp`) sin alargar la sesión. Un no admin recibe 403 sin dejar rastro (v0.10) | FR-081, 084, 086 |
 | POST | /api/admin/impersonar/salir | admin (impersonando) | Registra `fin` y devuelve la sesión normal del admin; sin impersonación activa: `INVALID_TRANSITION`. Es la única petición no GET que se admite durante la impersonación (v0.10) | FR-085 |
-| GET | /api/health | público | Mongo, SMTP, S3 | FR-094 |
+| GET | /api/health | público | Mongo, correo (SMTP en local; con `EMAIL_PROVIDER=resend`, alcance de `api.resend.com:443`), S3 | FR-094 |
 
 Ejemplo crítico: `POST /api/transferencias` con `Idempotency-Key: k1`
 ```json
