@@ -389,3 +389,53 @@ test("ningún endpoint devuelve 5xx ni filtra datos ante entradas hostiles; todo
   }
   expect(fallos).toEqual([]);
 });
+
+test("la barra muestra quién ha iniciado sesión (nombre y rol), también durante una impersonación", async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const page = await loginAs(browser, ana.email);
+  await page.goto("/cuentas");
+  const barra = page.getByRole("banner");
+  await expect(barra).toContainText("Sesión iniciada como");
+  await expect(barra.locator(".sesion__nombre")).toHaveText(ana.nombre);
+  await expect(barra).toContainText("Usuario");
+  await expect(barra.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+
+  const adm = await loginAs(browser, admin.email);
+  await adm.goto("/admin");
+  await expect(adm.getByRole("banner").locator(".sesion__nombre")).toHaveText("Admin SG");
+  await expect(adm.getByRole("banner")).toContainText("Administrador");
+
+  // Impersonando: la sesión que se ve es la de Ana, marcada como de solo lectura, y no se ofrece cerrar sesión
+  await showRow(adm, "usuarios", new RegExp(ana.nombre));
+  await adm.getByRole("button", { name: `Impersonar a ${ana.nombre}` }).click();
+  await expect(adm.getByTestId("impersonation-banner")).toBeVisible();
+  const barraImp = adm.getByRole("banner");
+  await expect(barraImp.locator(".sesion__nombre")).toHaveText(ana.nombre);
+  await expect(barraImp).toContainText("Vista de solo lectura");
+  await expect(barraImp.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(0);
+});
+
+test("la portada y el acceso presentan NeoBanco: qué se puede hacer y cómo se entra", async ({
+  browser,
+}) => {
+  const anon = await (await browser.newContext({ baseURL: E2E_URL })).newPage();
+  await anon.goto("/");
+  await expect(anon.getByRole("heading", { name: "NeoBanco", level: 1 })).toBeVisible();
+  await expect(anon.getByRole("heading", { name: "Qué puedes hacer" })).toBeVisible();
+  await expect(anon.getByRole("heading", { name: "Préstamos" })).toBeVisible();
+  await expect(anon.getByRole("heading", { name: "Cómo se entra" })).toBeVisible();
+  await expect(anon.getByRole("listitem").filter({ hasText: "Abre el enlace" })).toBeVisible();
+  await expect(anon.getByRole("link", { name: "Acceder" })).toBeVisible();
+
+  await anon.goto("/login");
+  await expect(anon.getByRole("heading", { name: "Acceder a NeoBanco", level: 1 })).toBeVisible();
+  await expect(anon.getByText("Cuentas y transferencias")).toBeVisible(); // la landing acompaña al formulario
+  await expect(anon.getByLabel("Correo electrónico")).toBeVisible();
+  await expect(
+    anon.getByText("Proyecto de formación: los pagos se hacen en modo de prueba."),
+  ).toBeVisible();
+  // sin sesión no hay datos de nadie en la barra
+  await expect(anon.getByRole("banner")).not.toContainText("Sesión iniciada como");
+});

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { currentUserOrNull } from "@/infrastructure/http-auth";
+import { Capacidades } from "./capacidades";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,29 @@ export default async function Home() {
         </p>
       </section>
       <div className="inicio__sello guilloche" aria-hidden="true" />
+      {!user && (
+        <>
+          <section className="inicio__mas" aria-labelledby="que-puedes-hacer">
+            <h2 id="que-puedes-hacer">Qué puedes hacer</h2>
+            <Capacidades />
+          </section>
+          <section className="inicio__mas" aria-labelledby="como-se-entra">
+            <h2 id="como-se-entra">Cómo se entra</h2>
+            <ol className="pasos">
+              <li>
+                <strong>Escribe tu correo.</strong> Si está registrado, te enviamos un enlace.
+              </li>
+              <li>
+                <strong>Abre el enlace.</strong> Es de un solo uso y caduca a los 15 minutos.
+              </li>
+              <li>
+                <strong>Gestiona tu dinero.</strong> Cada movimiento queda anotado en el libro
+                contable.
+              </li>
+            </ol>
+          </section>
+        </>
+      )}
     </main>
   );
 }

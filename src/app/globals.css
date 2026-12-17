@@ -9,22 +9,22 @@
   /* Paleta */
   --tinta: #0e1b2c;
   --tinta-suave: #41546a;
-  --billete: #e9eff2;
+  --billete: #e1edf4;
   --papel: #ffffff;
-  --panel-suave: #f3f7f9;
-  --borde: #cbd6dd;
-  --borde-fuerte: #8da1b0;
-  --imprenta: #0b3a5b;
-  --imprenta-viva: #124b73;
-  --linea: rgba(143, 203, 240, 0.3);
-  --verde: #0b6b5a;
-  --verde-hover: #095647;
-  --verde-claro: #ddf1ea;
-  --verde-texto: #064b3f;
-  --alerta: #b42318;
-  --alerta-claro: #fde8e6;
-  --alerta-texto: #7a1710;
-  --aviso-claro: #fff1cc;
+  --panel-suave: #edf5fa;
+  --borde: #c0d4e1;
+  --borde-fuerte: #6b88a0;
+  --imprenta: #054a7f;
+  --imprenta-viva: #07529d;
+  --linea: rgba(120, 205, 255, 0.34);
+  --verde: #057a5d;
+  --verde-hover: #04624a;
+  --verde-claro: #d6f5eb;
+  --verde-texto: #025540;
+  --alerta: #c31f13;
+  --alerta-claro: #fde4e2;
+  --alerta-texto: #77140d;
+  --aviso-claro: #ffecb3;
   --aviso-texto: #5c3a00;
   --foco: #0b5fff;
 
@@ -134,7 +134,7 @@ a:hover {
   border-radius: 50%;
   background:
     repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.28) 0 2deg, transparent 2deg 9deg),
-    repeating-radial-gradient(circle, var(--imprenta) 0 1.5px, #6fb0d8 1.5px 2.6px);
+    repeating-radial-gradient(circle, var(--imprenta) 0 1.5px, #6cc0f5 1.5px 2.6px);
   box-shadow: inset 0 0 0 2px var(--imprenta);
 }
 
@@ -233,7 +233,7 @@ section > p {
 
 /* ---------- Paneles ---------- */
 
-main:not(.inicio) > section:not(.libreta):not(.tarjeta-visual) {
+main:not(.inicio):not(.acceso) > section:not(.libreta):not(.tarjeta-visual) {
   background: var(--papel);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
@@ -244,7 +244,7 @@ main:not(.inicio) > section:not(.libreta):not(.tarjeta-visual) {
   align-items: flex-start;
   gap: 0.75rem;
 }
-main:not(.inicio) > section:not(.libreta):not(.tarjeta-visual) > h2 {
+main:not(.inicio):not(.acceso) > section:not(.libreta):not(.tarjeta-visual) > h2 {
   margin: 0;
 }
 section > button + button {
@@ -252,7 +252,7 @@ section > button + button {
 }
 
 /* Secciones que contienen una tabla: ocupan todo el ancho y la tabla es su propia tarjeta (sin doble marco) */
-main:not(.inicio) > section:not(.libreta):not(.tarjeta-visual):has(table) {
+main:not(.inicio):not(.acceso) > section:not(.libreta):not(.tarjeta-visual):has(table) {
   grid-column: 1 / -1;
   background: transparent;
   border: 0;
@@ -541,7 +541,7 @@ td button + span {
 .etiqueta[data-estado="aceptado"],
 .etiqueta[data-estado="completado"] {
   background: var(--verde-claro);
-  border-color: #8fcdbd;
+  border-color: #7fd6bb;
   color: var(--verde-texto);
 }
 .etiqueta[data-estado="solicitado"],
@@ -553,7 +553,7 @@ td button + span {
 .etiqueta[data-estado="rechazado"],
 .etiqueta[data-estado="fallido"] {
   background: var(--alerta-claro);
-  border-color: #eba79f;
+  border-color: #f0a199;
   color: var(--alerta-texto);
 }
 .etiqueta[data-estado="cerrada"],
@@ -583,12 +583,12 @@ nav[aria-label^="Paginación"] {
   color: #fff;
   background-color: var(--imprenta);
   background-image:
-    radial-gradient(130% 150% at 100% 0%, rgba(18, 75, 115, 0.95), transparent 62%),
+    radial-gradient(130% 150% at 100% 0%, rgba(7, 82, 157, 0.95), transparent 62%),
     repeating-radial-gradient(circle at 92% 20%, transparent 0 5px, var(--linea) 5px 6px),
     repeating-radial-gradient(
       circle at 78% 90%,
       transparent 0 7px,
-      rgba(143, 203, 240, 0.2) 7px 8px
+      rgba(120, 205, 255, 0.24) 7px 8px
     );
 }
 .guilloche::before {
@@ -751,21 +751,21 @@ main.inicio > * {
   border-radius: 50%;
   box-shadow: var(--sombra);
   background-image:
-    radial-gradient(80% 80% at 30% 20%, rgba(18, 75, 115, 0.95), transparent 70%),
+    radial-gradient(80% 80% at 30% 20%, rgba(7, 82, 157, 0.95), transparent 70%),
     repeating-radial-gradient(
       circle at 50% 50%,
       transparent 0 5px,
-      rgba(143, 203, 240, 0.32) 5px 6px
+      rgba(120, 205, 255, 0.36) 5px 6px
     ),
     repeating-radial-gradient(
       circle at 36% 64%,
       transparent 0 8px,
-      rgba(143, 203, 240, 0.22) 8px 9px
+      rgba(120, 205, 255, 0.26) 8px 9px
     ),
     repeating-radial-gradient(
       circle at 66% 36%,
       transparent 0 11px,
-      rgba(143, 203, 240, 0.16) 11px 12px
+      rgba(120, 205, 255, 0.2) 11px 12px
     );
 }
 .inicio__sello::before {
@@ -778,23 +778,193 @@ main.inicio > * {
   mask-image: radial-gradient(circle at 50% 50%, #000 0, transparent 70%);
 }
 
-/* ---------- Acceso ---------- */
+/* ---------- Acceso: landing + formulario ---------- */
 
 main.acceso {
-  display: block;
-  max-width: 30rem;
-  margin: 3rem auto;
-  padding: 2rem;
+  max-width: 62rem;
+  margin: 2.5rem auto;
+  padding: 0 1.25rem;
+  gap: 0;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: stretch;
   background: var(--papel);
   border: 1px solid var(--borde);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: var(--sombra);
+  overflow: hidden;
+  padding: 0;
 }
-main.acceso > * + * {
-  margin-top: 1rem;
+main.acceso > section {
+  grid-column: auto;
+}
+.acceso__landing {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 2.25rem 2rem;
+}
+.acceso__sobre {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.acceso__landing h2 {
+  color: #fff;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+  font-weight: 650;
+  font-stretch: 85%;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.acceso__pie {
+  margin: auto 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+.acceso__form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.25rem 2rem;
+}
+.acceso__form h1 {
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
 }
 .acceso__nota {
+  margin: 0;
   color: var(--tinta-suave);
+}
+
+/* ---------- Capacidades y pasos (landing) ---------- */
+
+.capacidades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.capacidades li {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--sombra);
+}
+.capacidades h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--f-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.capacidades p {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.95rem;
+}
+.capacidades--compacta {
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+.capacidades--compacta li {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+  padding: 0.7rem 0.9rem;
+}
+.capacidades--compacta h3,
+.capacidades--compacta p {
+  color: #fff;
+}
+.capacidades--compacta h3 {
+  font-size: 0.98rem;
+  margin-bottom: 0.1rem;
+}
+.capacidades--compacta p {
+  font-size: 0.88rem;
+  opacity: 0.92;
+}
+.pasos {
+  list-style: none;
+  counter-reset: paso;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.pasos li {
+  counter-increment: paso;
+  position: relative;
+  padding: 1rem 1.2rem 1rem 4rem;
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+.pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 1.1rem;
+  top: 0.55rem;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--imprenta-viva);
+}
+main.inicio > .inicio__mas {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* ---------- Quién ha iniciado sesión ---------- */
+
+.sesion {
+  margin: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.sesion__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--imprenta);
+  color: #fff;
+  font-family: var(--f-display);
+  font-weight: 650;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 2px rgba(120, 205, 255, 0.5);
+}
+.sesion__texto {
+  display: grid;
+  line-height: 1.2;
+}
+.sesion__etiqueta {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.sesion__nombre {
+  font-weight: 650;
+}
+.sesion__rol {
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+}
+.cabecera__interior > .sesion + button {
+  margin-left: 0;
 }
 
 /* ---------- Pantallas pequeñas ---------- */
@@ -813,8 +983,18 @@ main.acceso > * + * {
     order: -1;
   }
   main.acceso {
+    grid-template-columns: 1fr;
     margin: 1rem;
-    padding: 1.25rem;
+  }
+  .acceso__form {
+    order: -1;
+    padding: 1.5rem 1.25rem;
+  }
+  .acceso__landing {
+    padding: 1.5rem 1.25rem;
+  }
+  .sesion {
+    margin-left: 0;
   }
   table {
     display: block;
