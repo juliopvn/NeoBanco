@@ -52,6 +52,27 @@ export const envSchema = z
       need(!c.STRIPE_SECRET_KEY, "STRIPE_SECRET_KEY", "obligatoria fuera de local");
       need(!c.STRIPE_WEBHOOK_SECRET, "STRIPE_WEBHOOK_SECRET", "obligatoria fuera de local");
       need(c.OTEL_ENABLED, "OTEL_ENABLED", "debe ser false fuera de local (ADR-007)");
+      // B.2: lo desplegado usa los servicios reales; un valor de local aquí es un error de configuración.
+      need(c.EMAIL_PROVIDER !== "resend", "EMAIL_PROVIDER", "debe ser resend fuera de local");
+      need(!c.APP_URL.startsWith("https://"), "APP_URL", "debe ser https fuera de local");
+      need(
+        !c.MONGODB_URI.startsWith("mongodb+srv://"),
+        "MONGODB_URI",
+        "debe ser una URI mongodb+srv:// (Atlas) fuera de local",
+      );
+      need(!c.S3_ENDPOINT.startsWith("https://"), "S3_ENDPOINT", "debe ser https fuera de local");
+      need(
+        !c.STRIPE_SECRET_KEY.startsWith("rk_"),
+        "STRIPE_SECRET_KEY",
+        "debe ser una clave restringida rk_ fuera de local",
+      );
+      need(
+        !c.STRIPE_WEBHOOK_SECRET.startsWith("whsec_"),
+        "STRIPE_WEBHOOK_SECRET",
+        "debe empezar por whsec_",
+      );
+      const db = c.APP_ENV === "production" ? "neobanco_prod" : "neobanco_staging";
+      need(c.MONGODB_DB !== db, "MONGODB_DB", `con APP_ENV=${c.APP_ENV} debe ser ${db}`);
     }
   });
 
