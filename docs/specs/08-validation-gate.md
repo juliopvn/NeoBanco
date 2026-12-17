@@ -1,6 +1,6 @@
 # 08 — Gate de validación
 
-> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
+> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
 > La IA propone el estado; **la aprobación es solo humana**.
 
 ## 1–4. Comprobaciones
