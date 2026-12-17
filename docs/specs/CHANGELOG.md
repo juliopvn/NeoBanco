@@ -2,6 +2,13 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.14 — 2026-12-16 · B.1 Preparación de servicios · Firmado JCPVN 2026-12-16
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Guía de alta de servicios (solo local, no se versiona) | docs/despliegue/B1-preparacion-servicios.md | Guía personal de JCPVN, ignorada por git y nunca se sube al repositorio. Pasos manuales para GitHub, Atlas, R2, Resend, Stripe, Vercel y DNS de Cloudflare, con comprobaciones, tabla de variables por entorno y riesgos aceptados. |
+
 ## v0.13 — 2026-12-15 · Cierre de A.12, diseño y limpieza de pendientes · Firmado JCPVN 2026-12-16
 Cambios quirúrgicos autorizados por JCPVN:
 
