@@ -2,6 +2,16 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.16 — 2026-12-16 · B.3 Espejo y pipeline CI/CD · Firmado JCPVN 2026-12-16
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Pipeline y smoke | 03-specs/04-operational-spec.md (nueva §2.1) | Workflows de CI, deploy y seeds; `vercel.json`; smoke con solicitud del enlace mágico (decisión de JCPVN: no completa el login). |
+| Healthcheck con Resend | 03-specs/01-functional-spec.md (FR-094) | Con `EMAIL_PROVIDER=resend` se comprueba el alcance de `api.resend.com:443`; antes habría dado 503 con el SMTP ficticio. |
+| Cobertura | 07-traceability-matrix.md §8 | OPS-001, 002, 003, 005 como parcial (sin ejecutar en GitHub) y FR-094. |
+| Espejo y pipeline | AGENTS.md | Sección «Entrega» completada con los pasos del espejo y los secretos de GitHub. |
+
 ## v0.15 — 2026-12-16 · B.2 Adaptación al entorno desplegado · Firmado JCPVN 2026-12-16
 Cambios quirúrgicos autorizados por JCPVN:
 
