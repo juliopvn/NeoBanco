@@ -1,0 +1,77 @@
+# Servicios locales de NeoBanco. Arrancar: docker compose up -d --wait
+# Si el puerto 27017 está ocupado por otro mongod del equipo: MONGO_PORT=27018 en un fichero `.env` (no versionado)
+# y el mismo puerto en MONGODB_URI de `.env.local`.
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "${MONGO_PORT:-27017}"]
+    ports: ["${MONGO_PORT:-27017}:${MONGO_PORT:-27017}"]
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      # Inicializa rs0 (un nodo) si no existe y solo da OK cuando el nodo es primario (transacciones).
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --port
+        - "${MONGO_PORT:-27017}"
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:${MONGO_PORT:-27017}'}]}) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 5s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfsadmin
+    volumes: ["rustfs-data:/data"]
+
+  rustfs-init:
+    image: amazon/aws-cli:latest
+    depends_on: [rustfs]
+    restart: "no"
+    environment:
+      AWS_ACCESS_KEY_ID: rustfsadmin
+      AWS_SECRET_ACCESS_KEY: rustfsadmin
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for i in $$(seq 1 30); do
+          aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket neobanco 2>/dev/null && exit 0
+          aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket neobanco 2>/dev/null && exit 0
+          sleep 2
+        done
+        echo "no se pudo crear el bucket" >&2; exit 1
+
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:latest
+    ports: ["5080:5080"]
+    environment:
+      ZO_ROOT_USER_EMAIL: root@example.com
+      ZO_ROOT_USER_PASSWORD: Complexpass#123
+    volumes: ["openobserve-data:/data"]
+
+  # Opcional: docker compose --profile stripe up -d  (requiere STRIPE_SECRET_KEY en el entorno; se usa desde A.5)
+  stripe-cli:
+    profiles: ["stripe"]
+    image: stripe/stripe-cli:latest
+    command: listen --api-key ${STRIPE_SECRET_KEY:-} --forward-to http://host.docker.internal:3000/api/stripe/webhook
+
+volumes:
+  mongo-data:
+  rustfs-data:
+  openobserve-data:

@@ -1,0 +1,76 @@
+# Retrospectiva del Bloque A (A.0 a A.12)
+
+> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
+> Escrita por la IA con los datos del repositorio. Lo que no se ha verificado se dice como tal.
+
+## 1. Qué hay construido
+
+NeoBanco local, con F1 a F10 funcionando sobre Mongo (réplica `rs0`), Mailpit, RustFS y OpenObserve levantados con Docker Compose.
+
+| F | Capacidad | Dónde se prueba |
+|---|---|---|
+| F1 | Abrir y cerrar cuentas (IBAN, abierta/cerrada) | `cuentas.test.ts`, `cuentas.spec.ts` |
+| F2 | Transferencias internas y externas simuladas | `ledger.test.ts`, `cuentas.test.ts`, `cuentas.spec.ts` |
+| F3 | Tarjetas de débito y crédito, límite, movimientos | `tarjetas.test.ts`, `tarjetas.spec.ts` |
+| F4 | Mandatos de domiciliación con su cuenta visible | `mandatos-tributos.test.ts`, `.spec.ts` |
+| F5 | Pago de tributos con su cuenta y justificante PDF | `mandatos-tributos.test.ts`, `.spec.ts` |
+| F6 | Depósitos por Stripe Checkout, abono por webhook idempotente | `stripe.test.ts`, `depositos.spec.ts` (con webhook firmado y pasarela falsa) |
+| F7 | Retiradas | `cuentas.test.ts`, `depositos.spec.ts` |
+| F8 | Préstamos: solicitar, validar (admin), aceptar, adjuntos | `prestamos.test.ts`, `prestamos.spec.ts` |
+| F9 | Impersonación del admin, solo lectura, auditada | `admin.test.ts`, `admin.spec.ts` |
+| F10 | Magic link por Mailpit | `auth.test.ts`, `auth.spec.ts` |
+
+Cifras a cierre de A.11 y A.12 (contadas, no estimadas): 116 tests unitarios, 223 de integración y 17 e2e (15 al cierre de A.12 y 2 añadidos con los ajustes de diseño) (los mismos 15 también contra `next build` + `next start`); unas 6 960 líneas de código de aplicación y unas 6 880 de tests; 124 commits en la rama, de ellos 96 de documentación firmada; spec en la v0.12.
+
+## 2. Verificado en A.12 con un arranque en frío
+
+`docker compose down -v` y `up -d --wait`, sobre volúmenes vacíos: seeds (dos veces, sin duplicados), formato, lint, tipos, unitarios, integración, e2e en desarrollo (3 veces seguidas), e2e en producción y build. Todo en verde. Después, un recorrido a mano con un navegador real sobre los datos sembrados: F1 a F10 se comportan como describe la spec.
+
+**F6 contra Stripe en modo test:** con una clave `sk_test_` en `.env.local` y `stripe listen` reenviando a `localhost`, un depósito de 25,00 € creó una sesión real de Checkout, se pagó con la tarjeta de prueba 4242 en la página de Stripe y volvió a la cuenta con el saldo +25,00 €. El mismo evento real, reenviado dos veces con `stripe events resend`, devolvió 200 las dos veces y no cambió el saldo (1 depósito completado, 1 movimiento).
+
+## 3. Lo que NO está verificado
+
+- **Stripe en producción y un webhook desplegado.** F6 se probó contra Stripe en **modo test** con el webhook reenviado por Stripe CLI a `localhost` (ver §2); no se ha probado un endpoint de webhook en una URL pública ni con claves de producción. La clave usada en local es una `sk_test_` completa, no la clave restringida `rk_` que recomienda la guía de Stripe.
+- **Resend, Cloudflare R2, Atlas y Vercel:** nada de esto existe todavía (Bloque B). El adaptador de Resend se prueba con `fetch` simulado.
+- **Accesibilidad:** solo `axe` automático; no hay revisión manual (decisión de JCPVN).
+- **Diseño visual:** aplicado con la skill `frontend-design`; JCPVN lo probó (pruebas rápidas) y lo aprueba. No hay revisión visual exhaustiva ni pruebas de regresión visual.
+- **Latencia:** p95 de unos 30 ms con peticiones seguidas; no se midió con carga concurrente ni hay perfil de carga definido.
+- **Límite de adjuntos de 4 MB en Vercel:** no se ha podido probar sin despliegue.
+- **Dos ejecuciones simultáneas del seed** no están soportadas (documentado).
+
+## 4. Dónde se equivocó la IA (y cómo se encontró)
+
+Cada fila es algo que estuvo mal y se descubrió al revisar, no en el primer intento.
+
+| Qué | Cómo se detectó | Lección |
+|---|---|---|
+| Un test de aserciones sobre el libro pasaba aunque el bloqueo de la tarjeta no escribía nada (`$set` idéntico) | Mutación a propósito: la carrera dejaba una tarjeta cancelada con deuda | Un `$set` con el mismo valor no genera conflicto de escritura; hay que usar `$inc` |
+| El test hostil de entradas inválidas pasaba sin ejercitar la validación del cuerpo | Al mutar la validación, el test no fallaba: la petición moría antes por faltar `Idempotency-Key` | Un test que pasa a la primera hay que romperlo a propósito |
+| Tests que buscaban números largos en JSON daban falsos positivos con UUID | Fallos esporádicos de un test | Los datos aleatorios en los tests de «no hay números de tarjeta» necesitan filtrar UUID |
+| `POST /api/depositos` daba 503 con cualquier cuerpo | Test de entradas hostiles | Validar antes de pedir configuración externa |
+| El adaptador de Resend no tenía test pero la matriz lo daba por cubierto | Revisión crítica de A.11 | La trazabilidad puede afirmar cobertura que no existe |
+| La spec operativa describía pipeline y entornos remotos en presente sin que existan | Revisión crítica de A.11 | «La documentación no miente»: lo no construido se marca |
+| Un e2e se rompió al paginar el panel (la fila ya no estaba en la primera página) | Fallo en la ejecución completa, no al ejecutarlo solo | Los e2e en paralelo comparten datos |
+| Un `role=status` ambiguo con el indicador «Compiling…» de Next en desarrollo | Fallo intermitente reproducido tras muchas ejecuciones | Los localizadores deben filtrar por texto |
+| Mi propio recorrido manual daba «OK» a F6 sin comprobar nada | Lo vi al revisarlo antes de reportar; F6 se verificó después de verdad contra Stripe | Un resultado en verde puesto a mano no demuestra nada |
+| El diseño visual (skill `frontend-design`) pedido en el PROMPT no se hizo: se entregó una interfaz de campos simples, y el humano lo detectó al probarla | Lo señaló JCPVN al correr la app | Una restricción del PROMPT que no pasa a la spec ni a una fase no se cumple sola |
+| El e2e de depósitos pasó a crear sesiones reales en Stripe en cuanto `.env.local` tuvo una clave | Falló el 503 esperado sin clave al probar el diseño | Los e2e deben aislar sus variables de entorno de las del desarrollador |
+| Mi script de pruebas agotó el límite del magic link (5 por 15 min) con un mismo usuario | El login se quedó sin «enlace enviado» | El límite funciona; los scripts de prueba deben repartir usuarios |
+
+## 5. Decisiones que tomó el humano y la IA no habría tomado sola
+
+Saldo como proyección con invariante; débito inmediato y crédito acumulado; transferencias externas solo simuladas; cuenta cerrada no cierra con saldo, tarjetas ni mandatos activos; impersonación de solo lectura; DNI opcional solo para el admin; sin estado de usuario; límites de préstamo y de adjuntos como supuestos firmados; CSP estricta con nonce; un único rate limit; accesibilidad solo automática; claves de Stripe restringidas (`rk_`).
+
+## 6. Pendientes que quedan
+
+- **Stripe:** cerrado en modo test (§2). Falta un webhook en una URL pública y las claves de cada entorno (Bloque B), y sustituir la clave local por una restringida `rk_`.
+- **Fallo intermitente del recorrido 1:** cerrado como observación sin causa: 1 fallo en unas 60 ejecuciones (cifra estimada, no contada una a una), sin reproducir. Si reaparece, las trazas y capturas de `test-results/<fecha>/` permiten diagnosticarlo; no se añaden reintentos automáticos.
+- **Bloque B:** GitLab → GitHub → Vercel, Resend, R2, Atlas, workflow manual de seeds (OPS-003 sigue parcial), Node 22 en el CI y README (B.7).
+- **Fusión a `main`:** sin hacer, y sin push a ningún remoto.
+
+## 7. Para quien repita el ejercicio
+
+1. Pedir mutaciones, no solo tests en verde: los fallos más caros se vieron al romper cosas a propósito.
+2. Revisar siempre una cifra citada en la documentación con un script (rutas, scripts, endpoints, dependencias).
+3. Separar la base de los e2e de la de desarrollo desde el principio.
+4. Marcar en la spec lo que es diseño y lo que está construido desde la fase A.0.
