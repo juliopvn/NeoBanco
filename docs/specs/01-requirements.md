@@ -1,6 +1,6 @@
 # 01 — Requisitos de NeoBanco
 
-> **Versión:** 0.11 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.11 (aprobado)
+> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
 > **Fuentes:** `IDEAS.md` (I), `IDEAS2.md` (I2), `README.md` (R), `PROMPT_NeoBanco.md` (P), entrevista (E1 = respuestas del usuario a la sección 4 del PROMPT; E2 = decisiones de JCPVN del 2026-12-15 sobre pendientes y conflictos).
 > **Regla:** nada fuera de estas fuentes entra como hecho. ⏳ = pendiente de decisión humana; ⚠️ = conflicto.
 > La IA redacta; **la validación, confirmación y firma son humanas**.
@@ -41,6 +41,7 @@ Cubrir desde el login por magic link hasta operar cuentas, tarjetas, mandatos, t
 | CON-08 | No crear README.md; solo actualizarlo en B.7 | P §0 |
 | CON-09 | Una abstracción por servicio externo (`EmailSender`, `ObjectStorage`, `PaymentProvider`, `Telemetry`) | P §2 |
 | CON-10 | Todos los archivos de spec versionados y firmados JCPVN; cada cambio registrado y autorizado | P cabecera |
+| CON-11 | Diseño de la interfaz con la skill `frontend-design` o equivalente (añadida en v0.13: el PROMPT lo pedía en su tabla de stack y la spec no lo recogía) | P §2 (tabla de stack) |
 
 ## 2. Stakeholders
 | Nombre | Cargo | Interés | Entrevista |
