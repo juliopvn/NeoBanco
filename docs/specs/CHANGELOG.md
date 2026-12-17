@@ -2,6 +2,16 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.15 — 2026-12-16 · B.2 Adaptación al entorno desplegado · Firmado JCPVN 2026-12-16
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Esquema como paso del pipeline | 03-specs/04-operational-spec.md §1 y nueva §3.1b | Decisión de JCPVN: `npm run schema` antes del deploy en lugar de aplicarlo al arrancar. |
+| Validación por entorno | 03-specs/04-operational-spec.md §3.1b, matriz NFR-008 | Valores de local rechazados fuera de local; base propia por entorno. |
+| Conexión y webhook | 03-specs/04-operational-spec.md §3.1b | Pool pequeño, esperas de 5 s, runtime Node y `maxDuration` 10 s. |
+| Comando `schema` | AGENTS.md | Fila nueva en la tabla de comandos. |
+
 ## v0.14 — 2026-12-16 · B.1 Preparación de servicios · Firmado JCPVN 2026-12-16
 Cambios quirúrgicos autorizados por JCPVN:
 
