@@ -1,6 +1,6 @@
 # AGENTS.md — NeoBanco
 
-> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
+> **Versión:** 0.15 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.15 (aprobado)
 
 Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs aprobadas en `docs/specs/` (gate firmado v0.1; cambios firmados en `docs/specs/CHANGELOG.md`). Contexto completo: `PROMPT_NeoBanco.md`.
 
@@ -14,6 +14,7 @@ Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs apr
 | Lint / formato / tipos | `npm run lint` · `npm run format:check` · `npm run typecheck` |
 | Tests | `npm run test:unit` · `npm run test:integration` (requiere servicios) · `npm run test:e2e` · `npm run test:e2e:prod` (los mismos e2e contra `next build` + `next start`: CSP estricta) |
 | Build | `npm run build` |
+| Esquema | `npm run schema -- --env=local\|staging\|production` (aplica `$jsonSchema` e índices únicos; idempotente; el deploy lo ejecuta antes de publicar) |
 | Seeds | `npm run seed -- --env=local` · `npm run seed:reset -- --env=local` (el `--env` debe coincidir con `APP_ENV`; el reset está bloqueado en producción) |
 
 Si el puerto 27017 lo ocupa otro `mongod` del equipo: crear `.env` con `MONGO_PORT=27018` y usar ese puerto en `MONGODB_URI` de `.env.local`. Se usa Mongo 7 porque Mongo 8 no arranca con kernels Linux ≥ 6.19 (VM de Docker).
