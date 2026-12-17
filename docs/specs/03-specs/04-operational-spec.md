@@ -1,6 +1,6 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
+> **Versión:** 0.15 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.15 (aprobado)
 
 ## 1. Entornos
 > **Estado de construcción (v0.12):** hoy solo existe el entorno `local`. El pipeline, `staging`, `production` y los workflows de esta especificación se construyen en el Bloque B (B.3 a B.6): no hay todavía `.github/`, ni `vercel.json`, ni ningún workflow. Lo que sigue describe el diseño, no algo ya desplegado.
@@ -16,7 +16,7 @@
 flowchart LR
  I[install]-->L[lint+typecheck]-->U[unit]-->G[integration]-->E[e2e]-->B[build]-->S[deploy staging]-->SS[smoke]-->|tag v*, aprobación|P[deploy prod]-->PS[smoke]
 ```
-Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en `vercel.json`; prod con Environment `production` y aprobación manual; seeds por `workflow_dispatch`; rollback re-promoviendo el despliegue anterior (OPS-004). Migraciones: sin scripts de migración; índices y `$jsonSchema` se aplican de forma idempotente al arrancar/seed (E2).
+Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en `vercel.json`; prod con Environment `production` y aprobación manual; seeds por `workflow_dispatch`; rollback re-promoviendo el despliegue anterior (OPS-004). Migraciones: sin scripts de migración; índices y `$jsonSchema` se aplican de forma idempotente con `npm run schema -- --env=…`, que el pipeline ejecuta antes de publicar (v0.15), y también al sembrar (E2).
 
 ## 3. Observabilidad
 Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, no se registra ni se exporta nada). Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, email, número de tarjeta y tokens (v0.11). Health: `/api/health`.
@@ -29,6 +29,13 @@ Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, n
 - **Datos (iguales en los tres entornos):** el admin (`ADMIN_EMAIL`, sin DNI), 4 usuarios demo (`DEMO_EMAIL_TEMPLATE` con `{n}` = 1..4; DNI sintéticos `9000000n` + `A`), el catálogo de 4 tributos municipales, 6 cuentas (una cerrada) con historial de ingresos, transferencias y retiradas repartido en 60 días, tarjetas de débito y crédito con compras (y una liquidación), mandatos activos y uno cancelado con cargos, 2 pagos de tributo con justificante y 7 préstamos que cubren los cinco estados (uno con documento adjunto).
 - **Cómo se crean:** solo con los servicios de dominio (ledger, tarjetas, mandatos, tributos, préstamos): ningún saldo se escribe a mano. Es idempotente al repetirlo, no al lanzar dos ejecuciones a la vez (el workflow manual lanza una).
 - **Privacidad:** ningún email real va en el código, los seeds ni los documentos; salen de variables de entorno.
+
+## 3.1b Entorno desplegado (B.2, v0.15)
+- **Validación por `APP_ENV`:** fuera de local la configuración exige `EMAIL_PROVIDER=resend`, `APP_URL` y `S3_ENDPOINT` en https, `MONGODB_URI` `mongodb+srv://`, `STRIPE_SECRET_KEY` restringida `rk_`, `STRIPE_WEBHOOK_SECRET` `whsec_` y la base propia del entorno (`neobanco_staging` o `neobanco_prod`, nunca la del otro). Un valor de local en un entorno desplegado impide arrancar.
+- **Conexión a Atlas:** cliente único por instancia con `maxPoolSize` 5, `maxIdleTimeMS` 30 s y esperas de 5 s (`06-resilience`).
+- **Webhook de Stripe:** runtime Node, cuerpo crudo (`req.text()`) para la firma y `maxDuration` 10 s.
+- **Esquema:** `npm run schema -- --env=staging|production` (solo `ensureSchema`, idempotente, sin datos); el entorno pedido debe coincidir con `APP_ENV`.
+- **[SUPUESTO] pendiente de B.3:** el workflow de deploy ejecutará el paso de esquema antes de publicar.
 
 ## 3.2 Seguridad web (A.11, NFR-005, NFR-015)
 - **Cabeceras en toda respuesta** (HTML, API, redirecciones y errores 401/403), puestas por `proxy.ts`: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (cámara, micrófono, geolocalización, pago y USB desactivados), `Cross-Origin-Opener-Policy: same-origin` y, fuera de `APP_ENV=local`, `Strict-Transport-Security`.
