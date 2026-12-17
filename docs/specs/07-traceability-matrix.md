@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
+> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -153,7 +153,7 @@ Conflictos C-01..C-04: resueltos (E2, 2026-12-15).
 
 ## 8. Cobertura por tests (añadida en v0.3; se amplía en cada fase)
 
-Solo lo ejecutado y en verde a cierre de A.11. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
+Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parcial** si el test cubre su regla de dominio pero aún no existe el endpoint o la pantalla (fases posteriores).
 
 | Req | Test(s) | Fase | Cobertura |
 |---|---|---|---|
@@ -193,7 +193,7 @@ Solo lo ejecutado y en verde a cierre de A.11. Un requisito aparece como **parci
 | FR-026 | `tests/integration/cuentas.test.ts` (destino cerrado revierte el cargo) | A.4 | ✅ |
 | FR-027 | `tests/integration/cuentas.test.ts` (5 transferencias concurrentes de 3000 sobre 10000) | A.4 | ✅ |
 | FR-028 | `tests/integration/cuentas.test.ts` (invariante saldo == Σ movimientos al final) | A.4 | ✅ |
-| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada, importes inválidos y mínimo de 50 céntimos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5 | parcial: la creación real de la sesión de Checkout no se ha probado contra Stripe (sin claves en local) |
+| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada, importes inválidos y mínimo de 50 céntimos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5, A.12 | ✅ contra Stripe en modo test (A.12): sesión de Checkout real creada, pago con la tarjeta de prueba en la página de Stripe y abono por el webhook reenviado con Stripe CLI. No se ha probado un endpoint de webhook desplegado (Bloque B) |
 | FR-031 | `tests/integration/stripe.test.ts` (abono con movimiento `deposito`, pagos asíncronos, sesión caducada), `tests/e2e/depositos.spec.ts` (webhook firmado contra la ruta) | A.5 | ✅ |
 | FR-032 | `tests/integration/stripe.test.ts` (3 entregas seguidas, 8 simultáneas, completed + async, caída entre abono y marca), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
 | FR-033 | `tests/integration/stripe.test.ts` (cuerpo alterado, otro secreto, firma ausente o vacía, firma antigua), `tests/e2e/depositos.spec.ts` (400) | A.5 | ✅ |
@@ -260,3 +260,5 @@ Solo lo ejecutado y en verde a cierre de A.11. Un requisito aparece como **parci
 | NFR-018 | Revisión crítica de A.11: los saldos entran solo por servicios de dominio. Las inserciones directas que quedan son pruebas de esquema (`esquema.test.ts`) y una corrupción deliberada del saldo para probar el verificador (`ledger.test.ts`). El catálogo de tributos se carga en los tests con `upsertTributo`, el mismo servicio que el seed | A.11 | ✅ |
 | REG-001 | `tests/integration/stripe.test.ts` (un evento con número de tarjeta, CVC y titular: solo se guardan los campos del esquema y ningún número) y `tests/integration/logs.test.ts` (ningún número de tarjeta en logs). El pago lo gestiona Stripe Checkout | A.11 | ✅ (Stripe real sin probar: A.12) |
 | E2E 1–6 (KPI-03) | 1 `cuentas.spec.ts` (login, abrir cuenta, depósito con webhook firmado, transferencia, movimientos); 2 `tarjetas.spec.ts`; 3 `mandatos-tributos.spec.ts`; 4 `prestamos.spec.ts`; 5 `admin.spec.ts`; 6 `depositos.spec.ts` (retirada mayor que el saldo) y `cuentas.spec.ts` (cuenta ajena). Todos también con `npm run test:e2e:prod` | A.11 | ✅ 6 de 6 |
+| Gate local (A.12) | Arranque en frío (`docker compose down -v` y `up -d --wait`); seeds dos veces sin duplicados; formato, lint y tipos; 116 unitarios, 223 de integración y 15 e2e (17 tras los ajustes de diseño) (en desarrollo 3 veces y en producción); build; recorrido a mano con navegador de F1 a F10 sobre los datos sembrados (informe en `docs/RETROSPECTIVA.md`) | A.12 | ✅ F1 a F10 verificadas; F6 contra Stripe en modo test: depósito de 25,00 € abonado una sola vez y el mismo evento real reenviado dos veces más no vuelve a abonar |
+| CON-11 | `tests/e2e/seguridad.spec.ts` (todas las pantallas con el nuevo diseño: sin violaciones de CSP y sin fallos WCAG 2.1 AA, también con el banner; la barra muestra nombre y rol de la sesión, también al impersonar; portada y acceso con la landing; falla si se empeora el contraste de la paleta), todos los e2e en desarrollo y producción. Capturas revisadas por la IA y pruebas rápidas de JCPVN (2026-12-16) | A.12 | ✅ con salvedad: sin revisión visual exhaustiva ni regresión visual automática |
