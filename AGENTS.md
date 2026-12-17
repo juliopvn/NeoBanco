@@ -1,6 +1,6 @@
 # AGENTS.md — NeoBanco
 
-> **Versión:** 0.12 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.12 (aprobado)
+> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
 
 Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs aprobadas en `docs/specs/` (gate firmado v0.1; cambios firmados en `docs/specs/CHANGELOG.md`). Contexto completo: `PROMPT_NeoBanco.md`.
 
@@ -21,8 +21,8 @@ Si el puerto 27017 lo ocupa otro `mongod` del equipo: crear `.env` con `MONGO_PO
 ## Estructura
 - `src/domain/` — reglas puras (dinero, estados). No importa Next.js, Mongo ni infraestructura (regla de ESLint).
 - `src/infrastructure/` — config zod, Mongo (singleton), esquema e índices, libro contable (`ledger.ts`: `postOperation` y `applyOperation`), auth y sesión, cuentas, transferencias, tarjetas, mandatos, tributos y justificantes, depósitos Stripe, adaptadores (correo, S3, Stripe), observabilidad (`observability/`: logger JSON con `operacionId` y enmascarado; todo log pasa por ahí, nunca `console.log`), seeds y health. Todo movimiento de dinero pasa por el libro.
-- `src/app/` — Next.js 16 App Router (UI y route handlers). Protección de rutas con `proxy.ts` (antes `middleware`).
-- `tests/integration`, `tests/e2e`, `tests/helpers` · `docs/specs/` — especificación. Los tests de integración y e2e usan Mongo rs0, Mailpit (cuyo buzón vacían al empezar) y RustFS reales (`docker compose up -d --wait`); el e2e arranca su propio servidor (puerto 3100, base `neobanco_e2e`, compilación en `.next-e2e`) y no toca `npm run dev` ni la base `neobanco`; cada ejecución guarda trazas y capturas de sus fallos en `test-results/<fecha>/` (no se sobrescriben); fija un `STRIPE_WEBHOOK_SECRET` de prueba en `playwright.config.ts` y firma los eventos con el SDK (sin llamar a Stripe).
+- `src/app/` — Next.js 16 App Router (UI y route handlers). Estilos en `src/app/globals.css` (sin atributos `style`: lo impide la CSP) y componentes compartidos en `ui.tsx`. Protección de rutas con `proxy.ts` (antes `middleware`).
+- `tests/integration`, `tests/e2e`, `tests/helpers` · `docs/specs/` — especificación. Los tests de integración y e2e usan Mongo rs0, Mailpit (cuyo buzón vacían al empezar) y RustFS reales (`docker compose up -d --wait`); el e2e arranca su propio servidor (puerto 3100, base `neobanco_e2e`, compilación en `.next-e2e`) y no toca `npm run dev` ni la base `neobanco`; cada ejecución guarda trazas y capturas de sus fallos en `test-results/<fecha>/` (no se sobrescriben; una ejecución correcta solo deja un marcador `.last-run.json` de 45 bytes). Para liberar espacio: `rm -rf test-results .next-e2e` (esta última es la caché de compilación de los e2e, unos 400 MB, y se regenera); fija un `STRIPE_WEBHOOK_SECRET` de prueba en `playwright.config.ts` y firma los eventos con el SDK (sin llamar a Stripe).
 
 ## Reglas no negociables
 - Dinero en enteros de céntimos (`z.number().int()`), nunca coma flotante.
@@ -41,6 +41,8 @@ Tests en verde, specs y trazabilidad actualizadas, resumen honesto y parada para
 
 ## Añadir una variable de entorno
 1) `.env.example` 2) `src/infrastructure/config.ts` (esquema; un test exige coincidencia 1:1) 3) GitHub Secrets/Environments 4) Vercel.
+
+**Claves de Stripe:** en local vale una `sk_test_` de pruebas en `.env.local` (ignorado por git; los e2e fuerzan `STRIPE_SECRET_KEY` vacío). Fuera de local se usa una clave **restringida** `rk_` con permiso de escritura solo en Checkout Sessions, nunca una `sk_`; la guía de Stripe lo recomienda. El secreto del webhook (`whsec_`) no se escribe en logs ni en el repo.
 
 ## Entrega (espejo GitLab → GitHub) — se completa en B.3
 `git push origin main --tags` (GitLab) y `git push github main --tags` (GitHub); comprobar con `git ls-remote origin main` y `git ls-remote github main`.
