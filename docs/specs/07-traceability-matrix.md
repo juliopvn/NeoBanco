@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
+> **Versión:** 0.15 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.15 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -170,7 +170,7 @@ Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parci
 | NFR-002 | `tests/integration/ledger.test.ts`, `servicios.test.ts` (rollback de Mongo) | A.1–A.2 | ✅ |
 | NFR-003 | `tests/integration/ledger.test.ts` | A.2 | ✅ |
 | NFR-004 | `tests/integration/ledger.test.ts` (300 operaciones aleatorias y verificador) | A.2 | ✅ |
-| NFR-008 | `src/infrastructure/config.test.ts` | A.1 | ✅ |
+| NFR-008 | `src/infrastructure/config.test.ts` (incluye la validación por `APP_ENV` de B.2: valores de local rechazados fuera de local y base de otro entorno) | A.1, B.2 | ✅ |
 | NFR-013 | regla ESLint de `src/domain` + `domain.test.ts` sin I/O | A.1–A.2 | ✅ |
 | NFR-009 | `tests/integration/mongo-singleton.test.ts` (20 llamadas concurrentes, mismo cliente) | A.3 | ✅ |
 | FR-001 | `tests/integration/auth.test.ts` (email en Mailpit; inexistente sin envío), `tests/e2e/auth.spec.ts` (flujo completo) | A.3 | ✅ |
