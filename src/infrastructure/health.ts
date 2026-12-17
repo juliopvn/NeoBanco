@@ -45,13 +45,23 @@ export function tcpCheck(host: string, port: number, timeoutMs = 2000): Checker 
     });
 }
 
+/** El correo se comprueba según el proveedor: SMTP (Mailpit) en local, alcance de la API de Resend desplegado. */
+export function mailTarget(config: Pick<Config, "EMAIL_PROVIDER" | "SMTP_HOST" | "SMTP_PORT">): {
+  host: string;
+  port: number;
+} {
+  return config.EMAIL_PROVIDER === "resend"
+    ? { host: "api.resend.com", port: 443 }
+    : { host: config.SMTP_HOST, port: config.SMTP_PORT };
+}
+
 export function realCheckers(config: Config): Record<"mongo" | "smtp" | "s3", Checker> {
   return {
     mongo: async () => {
       const client = await getMongoClient();
       await client.db("admin").command({ ping: 1 });
     },
-    smtp: tcpCheck(config.SMTP_HOST, config.SMTP_PORT),
+    smtp: tcpCheck(mailTarget(config).host, mailTarget(config).port),
     s3: async () => {
       const s3 = new S3Client({
         endpoint: config.S3_ENDPOINT,

@@ -1,0 +1,115 @@
+# CD de NeoBanco (B.3): push a main → staging; tag v* → producción (con aprobación manual).
+# Los secretos viven solo en GitHub (VERCEL_*, SMOKE_EMAIL) y en Vercel (variables de la app).
+# Un único proyecto de Vercel: staging es un despliegue Preview con alias; producción, Production.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  STAGING_URL: https://staging-neobanco.jpavon-tech.com
+  PRODUCTION_URL: https://neobanco.jpavon-tech.com
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy-staging:
+    name: deploy staging
+    if: github.ref == 'refs/heads/main'
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Variables de staging (las de Preview en Vercel)
+        run: npx vercel pull --yes --environment=preview --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Esquema e índices en la base de staging (antes de publicar)
+        run: |
+          npx vercel env pull .env.local --yes --environment=preview --token="${{ secrets.VERCEL_TOKEN }}"
+          npm run schema -- --env=staging
+      - run: npx vercel build --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Desplegar y apuntar el alias de staging
+        id: deploy
+        run: |
+          url=$(npx vercel deploy --prebuilt --token="${{ secrets.VERCEL_TOKEN }}")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          npx vercel alias set "$url" "${STAGING_URL#https://}" --token="${{ secrets.VERCEL_TOKEN }}"
+
+  smoke-staging:
+    name: smoke staging
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node scripts/smoke.mjs "$STAGING_URL"
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+
+  deploy-production:
+    name: deploy producción
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # El Environment `production` tiene aprobación manual obligatoria y solo admite tags v*.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: El tag debe estar en main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::El tag $GITHUB_REF_NAME no apunta a un commit de main"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Variables de producción (las de Production en Vercel)
+        run: npx vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Esquema e índices en la base de producción (antes de publicar)
+        run: |
+          npx vercel env pull .env.local --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+          npm run schema -- --env=production
+      - run: npx vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+      - run: npx vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
+
+  smoke-production:
+    name: smoke producción
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node scripts/smoke.mjs "$PRODUCTION_URL"
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}

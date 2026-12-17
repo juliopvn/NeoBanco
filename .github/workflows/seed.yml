@@ -1,0 +1,57 @@
+# Seeds manuales por entorno (B.3, OPS-003). Nunca se ejecutan solos.
+# Usa las variables de la app guardadas en Vercel (vercel env pull), sin duplicarlas en GitHub.
+name: Seeds
+
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: Entorno a sembrar
+        type: choice
+        options: [staging, production]
+        required: true
+      accion:
+        description: seed (idempotente) o reset (borra los datos; bloqueado en producción)
+        type: choice
+        options: [seed, reset]
+        default: seed
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    name: ${{ inputs.accion }} ${{ inputs.entorno }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # `production` exige aprobación manual también aquí.
+    environment: ${{ inputs.entorno }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: reset no se permite en producción
+        if: inputs.entorno == 'production' && inputs.accion == 'reset'
+        run: |
+          echo "::error::seed:reset está bloqueado en producción"
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Variables del entorno
+        run: |
+          if [ "${{ inputs.entorno }}" = "production" ]; then target=production; else target=preview; fi
+          npx vercel env pull .env.local --yes --environment="$target" --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Esquema
+        run: npm run schema -- --env=${{ inputs.entorno }}
+      - name: Seeds
+        run: |
+          if [ "${{ inputs.accion }}" = "reset" ]; then
+            npm run seed:reset -- --env=${{ inputs.entorno }}
+          else
+            npm run seed -- --env=${{ inputs.entorno }}
+          fi

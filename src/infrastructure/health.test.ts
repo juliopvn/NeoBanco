@@ -1,6 +1,6 @@
 import net from "node:net";
 import { describe, expect, it } from "vitest";
-import { buildReport, tcpCheck } from "./health";
+import { buildReport, mailTarget, tcpCheck } from "./health";
 
 const ok = async () => {};
 const boom = (m: string) => async () => {
@@ -28,5 +28,17 @@ describe("health", () => {
     await expect(tcpCheck("127.0.0.1", port)()).resolves.toBeUndefined();
     await new Promise((r) => server.close(r));
     await expect(tcpCheck("127.0.0.1", port)()).rejects.toThrow();
+  });
+
+  it("con Resend el correo se comprueba contra la API de Resend y no contra el SMTP ficticio", () => {
+    const base = { SMTP_HOST: "localhost", SMTP_PORT: 1025 };
+    expect(mailTarget({ ...base, EMAIL_PROVIDER: "smtp" })).toEqual({
+      host: "localhost",
+      port: 1025,
+    });
+    expect(mailTarget({ ...base, EMAIL_PROVIDER: "resend" })).toEqual({
+      host: "api.resend.com",
+      port: 443,
+    });
   });
 });
