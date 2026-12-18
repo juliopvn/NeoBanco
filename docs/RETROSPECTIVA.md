@@ -1,7 +1,8 @@
-# Retrospectiva del Bloque A (A.0 a A.12)
+# Retrospectiva de NeoBanco (A.0 a B.8)
 
-> **Versión:** 0.19 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.19 (aprobado)
+> **Versión:** 0.21 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.21 (aprobado)
 > Escrita por la IA con los datos del repositorio. Lo que no se ha verificado se dice como tal.
+> Las secciones 1 a 7 describen el estado al cerrar A.12; las líneas que el Bloque B superó llevan una nota con su remisión. §8 recoge el Bloque B y §9 el cierre.
 
 ## 1. Qué hay construido
 
@@ -30,12 +31,12 @@ Cifras a cierre de A.11 y A.12 (contadas, no estimadas): 116 tests unitarios, 22
 
 ## 3. Lo que NO está verificado
 
-- **Stripe en producción y un webhook desplegado.** F6 se probó contra Stripe en **modo test** con el webhook reenviado por Stripe CLI a `localhost` (ver §2); no se ha probado un endpoint de webhook en una URL pública ni con claves de producción. La clave usada en local es una `sk_test_` completa, no la clave restringida `rk_` que recomienda la guía de Stripe.
-- **Resend, Cloudflare R2, Atlas y Vercel:** nada de esto existe todavía (Bloque B). El adaptador de Resend se prueba con `fetch` simulado.
+- **Stripe en producción y un webhook desplegado.** F6 se probó contra Stripe en **modo test** con el webhook reenviado por Stripe CLI a `localhost` (ver §2); no se ha probado un endpoint de webhook en una URL pública ni con claves de producción. La clave usada en local es una `sk_test_` completa, no la clave restringida `rk_` que recomienda la guía de Stripe. *(Actualizado en §8.4 y §8.5: webhook probado en staging y en producción en modo prueba; sin claves reales y la clave local sigue siendo `sk_test_`.)*
+- **Resend, Cloudflare R2, Atlas y Vercel:** nada de esto existe todavía (Bloque B). El adaptador de Resend se prueba con `fetch` simulado. *(Superado: existen y se verificaron en staging y producción; ver §8.2 y §8.5.)*
 - **Accesibilidad:** solo `axe` automático; no hay revisión manual (decisión de JCPVN).
 - **Diseño visual:** aplicado con la skill `frontend-design`; JCPVN lo probó (pruebas rápidas) y lo aprueba. No hay revisión visual exhaustiva ni pruebas de regresión visual.
 - **Latencia:** p95 de unos 30 ms con peticiones seguidas; no se midió con carga concurrente ni hay perfil de carga definido.
-- **Límite de adjuntos de 4 MB en Vercel:** no se ha podido probar sin despliegue.
+- **Límite de adjuntos de 4 MB en Vercel:** no se ha podido probar sin despliegue. *(Sigue sin probarse tras el despliegue; ver §8.3 y §8.5.)*
 - **Dos ejecuciones simultáneas del seed** no están soportadas (documentado).
 
 ## 4. Dónde se equivocó la IA (y cómo se encontró)
@@ -63,10 +64,10 @@ Saldo como proyección con invariante; débito inmediato y crédito acumulado; t
 
 ## 6. Pendientes que quedan
 
-- **Stripe:** cerrado en modo test (§2). Falta un webhook en una URL pública y las claves de cada entorno (Bloque B), y sustituir la clave local por una restringida `rk_`.
+- **Stripe:** cerrado en modo test (§2). Falta un webhook en una URL pública y las claves de cada entorno (Bloque B), y sustituir la clave local por una restringida `rk_`. *(Superado: ver §8.2 y §8.5.)*
 - **Fallo intermitente del recorrido 1:** cerrado como observación sin causa: 1 fallo en unas 60 ejecuciones (cifra estimada, no contada una a una), sin reproducir. Si reaparece, las trazas y capturas de `test-results/<fecha>/` permiten diagnosticarlo; no se añaden reintentos automáticos.
-- **Bloque B:** GitLab → GitHub → Vercel, Resend, R2, Atlas, workflow manual de seeds (OPS-003 sigue parcial), Node 22 en el CI y README (B.7).
-- **Fusión a `main`:** sin hacer, y sin push a ningún remoto.
+- **Bloque B:** GitLab → GitHub → Vercel, Resend, R2, Atlas, workflow manual de seeds (OPS-003 sigue parcial), Node 22 en el CI y README (B.7). *(Hecho en B.1 a B.7; ver §8. OPS-003 y OPS-005 quedaron cubiertos en la matriz.)*
+- **Fusión a `main`:** sin hacer, y sin push a ningún remoto. *(Superado: `main` está fusionada y subida a GitLab y GitHub; ver §8.4.)*
 
 ## 7. Para quien repita el ejercicio
 
@@ -124,3 +125,13 @@ Otras incidencias: el acceso por SSH a GitHub falló (`Host key verification fai
 - **Documentado, sin código nuevo:** ADR-007 y ADR-006 enumeran las consecuencias de operar sin OpenObserve fuera de local (solo logs de runtime de Vercel, sin trazas ni paneles ni alertas, diagnóstico más lento, rollback manual).
 - **Corrección de la propia matriz:** OPS-004 (rollback) figuraba como cubierto sin que se hubiera ensayado nunca; ahora consta como parcial.
 - **Sin verificar:** el rollback, y que los logs JSON con `operacionId` se vean y estén enmascarados en el panel de Vercel; NFR-011 está probado en local.
+
+## 9. Cierre
+
+- **Qué se entrega:** el repositorio de evaluación en GitLab y su espejo en GitHub, con los dos `main` en el mismo commit; staging (`https://staging-neobanco.jpavon-tech.com`) y producción (`https://neobanco.jpavon-tech.com`) desplegados por el pipeline, producción desde el tag `v0.1.0`; una especificación versionada, firmada por JCPVN en 20 versiones (v0.1 a v0.20) y un README con la sección de despliegue.
+- **Cifras, contadas el 2026-12-17:** 126 tests unitarios, 223 de integración y 17 e2e, todos en verde en el CI de GitHub. La matriz de trazabilidad se comprobó con un script: 75 FR, 18 NFR, 2 REG y 6 OPS están en ella, ningún FR carece de criterio de aceptación y OPS-006 consta como no definido y fuera de alcance.
+- **Qué funciona:** F1 a F10 con tests automáticos en local, y un recorrido manual del autor en producción (cuentas, depósito con Stripe, transferencia, tarjetas, mandato, tributo con PDF, préstamo y panel de administración). El detalle está en §8.2 y §8.5 y en la matriz.
+- **Qué no está verificado:** lo listado en §3, §8.3, §8.5 y §8.6, entre ello los adjuntos de préstamo y su límite de 4 MB en Vercel, aceptar un préstamo y su abono, el rollback, los logs en el panel de Vercel y la accesibilidad más allá de `axe`.
+- **Qué no existe fuera de local:** la telemetría, los paneles y las alertas automáticas (ADR-007).
+- **Dónde se equivocó la IA en el Bloque B:** dio por cubierto OPS-004 (rollback) sin ensayarlo, y se corrigió en la v0.19; el job de e2e del CI no recibía el `.env.local` completo, y se corrigió tras el primer run; y los mensajes de los commits de los ADR dicen «v0.19» cuando los archivos llevan su versión v0.3. Los fallos de configuración (`DEMO_EMAIL_TEMPLATE`, `SMOKE_EMAIL`) los puso la persona al cargar los valores a mano, y la validación del propio código los detuvo.
+- **Qué decidió el humano y la IA no habría decidido sola:** firmar cada versión; Stripe en modo prueba también en producción; telemetría solo en local; no publicar los correos demo de staging y producción; documentar la doble aprobación del Environment de producción en vez de cambiar el pipeline; y lanzar a mano los seeds de cada entorno.
