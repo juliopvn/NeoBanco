@@ -2,6 +2,18 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.18 — 2026-12-17 · B.5 Producción · Firmado JCPVN 2026-12-17
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Producción y reglas operativas | 03-specs/04-operational-spec.md (§2.1) | Despliegue por el tag `v0.1.0`; el Environment `production` pide dos aprobaciones (decisión de JCPVN: documentarlo, no cambiar el pipeline); el seed de producción se lanza desde el tag. |
+| Seed y aprobaciones | AGENTS.md | Comando del seed de producción con `--ref v0.1.0` y las dos aprobaciones. |
+| Cobertura con lo probado en producción | 07-traceability-matrix.md §8 | FR-001, FR-030, OPS-001/002/003 y NFR-012 actualizados, y una fila «Producción, a mano» con lo que JCPVN comprobó y lo que **no**. |
+| Incidencias de B.5 | docs/RETROSPECTIVA.md (nueva §8.5) | Seed rechazado por la protección del Environment, doble aprobación, qué se verificó y qué no. |
+
+Verificado por JCPVN en el panel de Vercel: `staging-neobanco` sigue como Preview con la rama `staging` tras el despliegue de producción (comprobación visual en Domains). Sin cambios de código en este paso.
+
 ## v0.17 — 2026-12-17 · B.4 Staging y limpieza de pendientes · Firmado JCPVN 2026-12-17
 Cambios quirúrgicos autorizados por JCPVN:
 
