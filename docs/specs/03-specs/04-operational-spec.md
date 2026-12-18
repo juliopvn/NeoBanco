@@ -1,6 +1,6 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.16 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.16 (aprobado)
+> **Versión:** 0.17 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.17 (aprobado)
 
 ## 1. Entornos
 > **Estado de construcción (v0.12):** hoy solo existe el entorno `local`. El pipeline, `staging`, `production` y los workflows de esta especificación se construyen en el Bloque B (B.3 a B.6): no hay todavía `.github/`, ni `vercel.json`, ni ningún workflow. Lo que sigue describe el diseño, no algo ya desplegado.
@@ -23,6 +23,7 @@ Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en
 - **e2e en CI:** corre `npm run test:e2e:prod` (CSP estricta y la compilación que se despliega), no el servidor de desarrollo.
 - **Variables:** no se duplican en GitHub. Los jobs hacen `vercel pull`/`vercel env pull` con las variables de Preview (staging) o Production; en GitHub solo hay `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` y `SMOKE_EMAIL`.
 - **Orden del deploy:** esquema e índices (`npm run schema`) → `vercel build` → `vercel deploy --prebuilt` → alias de staging (`staging-neobanco.jpavon-tech.com`) → smoke. En producción, además, el tag debe apuntar a un commit de `main` y el Environment `production` exige aprobación.
+- **Dominio de staging en Vercel:** `staging-neobanco.jpavon-tech.com` está asociado a la rama `staging` (Preview), que existe solo en GitHub como marcador. Sin esa asociación Vercel lo trata como dominio de producción y, según su documentación, un `deploy --prod` podría reasignarlo. El pipeline sigue fijando el alias con `vercel alias set`. **⏳ Pendiente de verificar en B.5:** tras el primer despliegue de producción, `staging-neobanco` debe seguir sirviendo su despliegue Preview; no se ha probado.
 - **Smoke:** `/api/health` sano, `/login` con CSP y, con `SMOKE_EMAIL`, que solicitar el enlace mágico responde 202. **No completa el login:** el CI no lee el buzón; lo valida una persona en B.4 y B.5.
 - **Healthcheck con Resend:** la comprobación de correo apunta a `api.resend.com:443` (alcance, no valida la clave); con SMTP sigue siendo `SMTP_HOST:SMTP_PORT`.
 - **Sin ejecutar:** los workflows no se han validado con `actionlint` ni ejecutado en GitHub; su primera ejecución real es B.4.
