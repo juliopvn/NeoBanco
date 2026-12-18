@@ -1,6 +1,6 @@
 # Retrospectiva del Bloque A (A.0 a A.12)
 
-> **Versión:** 0.17 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.17 (aprobado)
+> **Versión:** 0.18 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.18 (aprobado)
 > Escrita por la IA con los datos del repositorio. Lo que no se ha verificado se dice como tal.
 
 ## 1. Qué hay construido
@@ -110,3 +110,11 @@ Otras incidencias: el acceso por SSH a GitHub falló (`Host key verification fai
 - §3, «Resend, Cloudflare R2, Atlas y Vercel: nada de esto existe todavía»: ya existen y están verificados en staging según §8.2. No hay nada en producción.
 - §3, «Stripe… un webhook desplegado»: probado en staging con claves de prueba (§8.2); sigue sin probarse en producción.
 - §6, «Fusión a `main`… sin push»: `main` está fusionada y subida a GitLab y a GitHub.
+
+### 8.5 B.5: producción
+
+- **Desplegado:** el tag `v0.1.0` (sobre `a07825e`) pasó CI, esquema en `neobanco_prod`, build, despliegue y smoke. `neobanco.jpavon-tech.com` dejó de dar 500: el despliegue nuevo sustituyó al que creó Vercel al importar el repositorio (incidencia 5 de §8.1).
+- **Dos fricciones del pipeline, sin cambiarlo:** (1) el Environment `production` pide **dos aprobaciones**, una por el job de despliegue y otra por el de smoke, porque ambos lo declaran; JCPVN decidió documentarlo y no tocar un pipeline ya probado en producción. (2) El primer intento de Seeds de producción lo rechazó GitHub: el Environment solo admite tags `v*` y el workflow se lanzó desde `main`. La protección funcionó como estaba configurada; se lanzó de nuevo desde el tag y pasó. No hubo ningún efecto sobre la base.
+- **Verificado por JCPVN a mano (2026-12-17)**, con un usuario demo y el admin: ver la matriz (§8, fila «Producción, a mano»). El Stripe de producción usa el sandbox en **modo prueba**: no se han usado claves reales.
+- **Sigue sin verificarse:** adjuntos de préstamo y su límite de 4 MB en Vercel; aceptar el préstamo y su abono; liquidar el crédito; transferencia a IBAN externo; el banner, la solo lectura y la salida de la impersonación no se comprobaron una a una; `seed:reset` en producción.
+- **Verificado por JCPVN en el panel de Vercel (2026-12-17):** tras el despliegue de producción, `staging-neobanco.jpavon-tech.com` sigue como Preview con la rama `staging` (§8.3). Es una comprobación visual en Domains; no se consultó por terminal qué despliegue sirve.
