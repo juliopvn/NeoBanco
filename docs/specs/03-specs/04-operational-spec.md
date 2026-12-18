@@ -1,6 +1,6 @@
 # 03.4 — Especificación operativa
 
-> **Versión:** 0.18 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.18 (aprobado)
+> **Versión:** 0.19 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.19 (aprobado)
 
 ## 1. Entornos
 > **Estado de construcción (v0.12):** hoy solo existe el entorno `local`. El pipeline, `staging`, `production` y los workflows de esta especificación se construyen en el Bloque B (B.3 a B.6): no hay todavía `.github/`, ni `vercel.json`, ni ningún workflow. Lo que sigue describe el diseño, no algo ya desplegado.
@@ -30,7 +30,7 @@ Reglas: ningún despliegue sin verde (OPS-001); `git.deploymentEnabled=false` en
 - **Sin ejecutar:** los workflows no se han validado con `actionlint` ni ejecutado en GitHub; su primera ejecución real es B.4.
 
 ## 3. Observabilidad
-Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, no se registra ni se exporta nada). Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, email, número de tarjeta y tokens (v0.11). Health: `/api/health`.
+Local: trazas y logs OTel en OpenObserve (solo con `OTEL_ENABLED=true`; si no, no se registra ni se exporta nada). Todos los entornos: logs JSON a stdout con `operacionId`, enmascarando DNI, email, número de tarjeta y tokens (v0.11). Health: `/api/health`. En staging y producción solo hay logs de runtime de Vercel, sin trazas ni paneles ni alertas; consecuencias en ADR-006 y ADR-007.
 - **Qué se escribe:** una línea «operación registrada» por cada operación de dinero confirmada (tras el commit; las repeticiones y los rechazos no la generan) con `operacionId`, `tipo`, `importeCents` y número de patas. Los errores no controlados registran solo el nombre del error.
 - **Enmascarado:** las claves `dni`, `email`, `token`, `tokenHash`, `authorization`, `cookie`, `password`, `secret`, `apiKey`, `numeroTarjeta`, `pan` y `stripe-signature` se tapan siempre; en los textos se sustituyen DNI, emails, números de 13–19 dígitos y cadenas base64url de 40 o más caracteres. Se conservan los UUID, los ids de Stripe (`cs_`, `pi_`, `evt_`) y el IBAN.
 - **Trazas:** las peticiones llevan `operacionId` como atributo del span; `ledger.postOperation` y `stripe.webhook` tienen span propio.
