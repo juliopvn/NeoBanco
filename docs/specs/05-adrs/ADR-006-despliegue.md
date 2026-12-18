@@ -1,7 +1,7 @@
 # ADR-006 — GitLab → espejo GitHub → GitHub Actions → Vercel + Atlas + R2 + Resend
 
-- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-15 · v0.2 (aprobado)
-- **Fecha:** 2026-12-15 · **Versión:** 0.2
+- **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.3 (aprobado)
+- **Fecha:** 2026-12-17 · **Versión:** 0.3
 - **Decisores:** JCPVN
 - **Requisitos:** CON-05, CON-07, OPS-001–OPS-005
 
@@ -23,4 +23,5 @@ El GitLab de entrega no se integra con Vercel (P B.3).
 ## Consecuencias
 - ✅ Despliegue solo con tests verdes.
 - ⚠️ Espejo manual puede desincronizarse: comprobar con `git ls-remote`.
+- ⚠️ El rollback es manual: promover en Vercel el despliegue anterior (RB-01). **No se ha ensayado**: solo existe un despliegue de producción (`v0.1.0`).
 - ⚠️ `0.0.0.0/0` en Atlas: mitigado con usuario de mínimo privilegio.
