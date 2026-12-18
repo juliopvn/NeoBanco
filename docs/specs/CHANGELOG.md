@@ -2,6 +2,16 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.20 — 2026-12-17 · B.7 README · Firmado JCPVN 2026-12-17
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Sección «🌐 Despliegue» | README.md | Solo se añade al final (47 líneas, ninguna borrada): URL de producción y de staging, arranque en local, cuentas demo y estado real. Los correos demo de staging y producción no se publican (decisión de JCPVN). |
+| Cobertura de OPS-005 | 07-traceability-matrix.md §8 | Pasa de parcial a ✅: su criterio solo exige los pasos del espejo y `git ls-remote` en `AGENTS.md`, y ya se aplicaron en B.4 y B.5. |
+
+Sin cambios de código en este paso.
+
 ## v0.19 — 2026-12-17 · B.6 Operación sin telemetría · Firmado JCPVN 2026-12-17
 Cambios quirúrgicos autorizados por JCPVN:
 
