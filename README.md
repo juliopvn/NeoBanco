@@ -101,3 +101,50 @@ Lo que más pesa es que tu Neobanco funcione como se espera y cumpla con todo lo
 
 Recuerda que el enunciado es la guía principal, y no te preocupes, no te penalizaremos por cosas que no se pidan explícitamente en él.
 <!-- END cc:que-se-valora -->
+
+## 🌐 Despliegue
+
+NeoBanco está desplegado en dos entornos. Todo el contenido anterior de este README es el enunciado original y no se ha modificado.
+
+| Entorno | URL |
+| --- | --- |
+| Producción | https://neobanco.jpavon-tech.com |
+| Staging | https://staging-neobanco.jpavon-tech.com |
+
+Cada entorno usa su propia base de datos en Atlas y su propio endpoint de webhook en Stripe. Stripe está en **modo de prueba**: no hay cobros reales.
+
+### Arrancar en local
+
+Requisitos: Node 22.9 o superior y Docker.
+
+```bash
+npm install
+cp .env.example .env.local        # y rellenar AUTH_SECRET: openssl rand -base64 32
+docker compose up -d --wait       # Mongo, Mailpit, RustFS y OpenObserve
+npm run seed -- --env=local       # datos demo, idempotente
+npm run dev                       # http://localhost:3000
+```
+
+El enlace mágico de acceso no se envía a un buzón real en local: se lee en Mailpit, http://localhost:8025. Los depósitos con Stripe necesitan una clave de prueba en `.env.local`; sin ella el depósito responde 503. Otros comandos (tests, esquema, seeds por entorno) están en `AGENTS.md`.
+
+### Cuentas demo
+
+- **En local:** el administrador `admin@example.com` y cuatro usuarios, `demo+1@example.com` a `demo+4@example.com` (Ana, Bruno, Carla y Diego Demo). Ana es la cuenta con más historial.
+- **En staging y producción:** los usuarios demo y el administrador usan alias del buzón del autor y los enlaces de acceso llegan allí, por Resend. Esos correos no se publican. Sin acceso a ese buzón, la forma de probar la aplicación es el arranque local.
+
+### Estado real
+
+**Verificado por el autor a mano en producción:** login por correo real; abrir cuenta; retirada; depósito con Stripe y abono por el webhook; transferencia interna; tarjetas de débito y de crédito con compras simuladas; mandato; pago de un tributo con su justificante en PDF; solicitud de préstamo y su aprobación por el administrador; cargo contra un mandato; listados del panel de administración e impersonación.
+
+**Verificado solo con tests automáticos en local, no a mano en lo desplegado:** el resto de reglas y rechazos de las funcionalidades F1 a F10.
+
+**No verificado:**
+- Los adjuntos de préstamo y su límite de 4 MB en Vercel.
+- Aceptar un préstamo aprobado y ver su abono; liquidar el crédito de una tarjeta; transferir a un IBAN externo simulado.
+- El rollback a un despliegue anterior: el procedimiento está escrito, pero solo existe un despliegue de producción.
+- La accesibilidad más allá de la comprobación automática con axe.
+- Que los logs aparezcan sin datos personales en el panel de Vercel.
+
+**No existe fuera de local:** la telemetría. OpenObserve solo funciona en local; en staging y producción solo hay los logs de ejecución de Vercel, sin trazas ni paneles ni alertas automáticas. Los fallos se detectan con el smoke test del pipeline y revisando esos logs a mano.
+
+El detalle de cada incidencia y de lo pendiente está en `docs/RETROSPECTIVA.md` y en `docs/specs/07-traceability-matrix.md`.
