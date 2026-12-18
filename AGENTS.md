@@ -1,6 +1,6 @@
 # AGENTS.md — NeoBanco
 
-> **Versión:** 0.17 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.17 (aprobado)
+> **Versión:** 0.18 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.18 (aprobado)
 
 Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs aprobadas en `docs/specs/` (gate firmado v0.1; cambios firmados en `docs/specs/CHANGELOG.md`). Contexto completo: `PROMPT_NeoBanco.md`.
 
@@ -55,7 +55,7 @@ El repositorio de entrega vive en GitLab (`origin`); el CI/CD corre en GitHub Ac
 
 La rama `staging` existe **solo en GitHub** y es un marcador: Vercel exige que la rama de un dominio de Preview exista en el repositorio conectado, y `staging-neobanco.jpavon-tech.com` está asociado a ella. No se construye nada por Git (`deploymentEnabled: false`), no dispara workflows, no se sube a GitLab y no debe borrarse.
 
-Pipeline: `.github/workflows/ci.yml` (PR y reutilizado), `deploy.yml` (push a `main` → staging con alias; tag `v*` → producción con aprobación manual en el Environment `production`; el tag debe estar en `main`) y `seed.yml` (manual por entorno). Secretos de GitHub: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` y `SMOKE_EMAIL`; las variables de la app están solo en Vercel y los jobs las traen con `vercel env pull`. Smoke: `node scripts/smoke.mjs <url>`.
+Pipeline: `.github/workflows/ci.yml` (PR y reutilizado), `deploy.yml` (push a `main` → staging con alias; tag `v*` → producción con aprobación manual en el Environment `production` (dos aprobaciones: despliegue y smoke); el tag debe estar en `main`) y `seed.yml` (manual por entorno; el de producción se lanza desde el tag con `--ref v0.1.0`, porque el Environment `production` rechaza `main`). Secretos de GitHub: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` y `SMOKE_EMAIL`; las variables de la app están solo en Vercel y los jobs las traen con `vercel env pull`. Smoke: `node scripts/smoke.mjs <url>`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
