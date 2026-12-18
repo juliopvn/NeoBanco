@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.16 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.16 (aprobado)
+> **Versión:** 0.17 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.17 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -173,7 +173,7 @@ Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parci
 | NFR-008 | `src/infrastructure/config.test.ts` (incluye la validación por `APP_ENV` de B.2: valores de local rechazados fuera de local y base de otro entorno) | A.1, B.2 | ✅ |
 | NFR-013 | regla ESLint de `src/domain` + `domain.test.ts` sin I/O | A.1–A.2 | ✅ |
 | NFR-009 | `tests/integration/mongo-singleton.test.ts` (20 llamadas concurrentes, mismo cliente) | A.3 | ✅ |
-| FR-001 | `tests/integration/auth.test.ts` (email en Mailpit; inexistente sin envío), `tests/e2e/auth.spec.ts` (flujo completo) | A.3 | ✅ |
+| FR-001 | `tests/integration/auth.test.ts` (email en Mailpit; inexistente sin envío), `tests/e2e/auth.spec.ts` (flujo completo) | A.3 | ✅ (en staging, B.4, JCPVN comprobó a mano el login de admin y de usuario demo con el correo real de Resend, 2026-12-17; en producción, pendiente de B.5) |
 | FR-002 | `tests/integration/auth.test.ts` (en base solo el hash) | A.3 | ✅ |
 | FR-003 | `src/domain/auth.test.ts` (14/15/16 min), `tests/integration/auth.test.ts` | A.3 | ✅ |
 | FR-004 | `tests/integration/auth.test.ts` (reutilización y 10 canjes simultáneos), `tests/e2e/auth.spec.ts` | A.3 | ✅ |
@@ -193,7 +193,7 @@ Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parci
 | FR-026 | `tests/integration/cuentas.test.ts` (destino cerrado revierte el cargo) | A.4 | ✅ |
 | FR-027 | `tests/integration/cuentas.test.ts` (5 transferencias concurrentes de 3000 sobre 10000) | A.4 | ✅ |
 | FR-028 | `tests/integration/cuentas.test.ts` (invariante saldo == Σ movimientos al final) | A.4 | ✅ |
-| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada, importes inválidos y mínimo de 50 céntimos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5, A.12 | ✅ contra Stripe en modo test (A.12): sesión de Checkout real creada, pago con la tarjeta de prueba en la página de Stripe y abono por el webhook reenviado con Stripe CLI. No se ha probado un endpoint de webhook desplegado (Bloque B) |
+| FR-030 | `tests/integration/stripe.test.ts` (depósito pendiente sin cambiar saldo; cuenta ajena, cerrada, importes inválidos y mínimo de 50 céntimos), `tests/e2e/depositos.spec.ts` (503 sin claves) | A.5, A.12 | ✅ contra Stripe en modo test (A.12): sesión de Checkout real creada, pago con la tarjeta de prueba en la página de Stripe y abono por el webhook reenviado con Stripe CLI. Probado también en staging (B.4): webhook en la URL pública y depósito de prueba hecho por JCPVN el 2026-12-17 (claves de prueba). Sin probar con claves de producción (B.5) |
 | FR-031 | `tests/integration/stripe.test.ts` (abono con movimiento `deposito`, pagos asíncronos, sesión caducada), `tests/e2e/depositos.spec.ts` (webhook firmado contra la ruta) | A.5 | ✅ |
 | FR-032 | `tests/integration/stripe.test.ts` (3 entregas seguidas, 8 simultáneas, completed + async, caída entre abono y marca), `tests/e2e/depositos.spec.ts` | A.5 | ✅ |
 | FR-033 | `tests/integration/stripe.test.ts` (cuerpo alterado, otro secreto, firma ausente o vacía, firma antigua), `tests/e2e/depositos.spec.ts` (400) | A.5 | ✅ |
@@ -249,13 +249,13 @@ Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parci
 | NFR-011 | `src/infrastructure/observability/observability.test.ts` (JSON con `operacionId` siempre), `tests/integration/logs.test.ts` (una línea por operación confirmada con su `operacionId`) | A.10 | ✅ |
 | REG-002 | los mismos que NFR-007 y `tests/integration/seed.test.ts` (ningún email real versionado) | A.10 | ✅ |
 | NFR-017 | `tests/integration/seed.test.ts` (escaneo de los ficheros versionados) | A.10 | ✅ |
-| OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno), `tests/integration/seed.test.ts` y `.github/workflows/seed.yml` | A.10, B.3 | parcial (el workflow está escrito, sin ejecutar en GitHub hasta B.4) |
-| OPS-001, OPS-002 | `.github/workflows/ci.yml` y `deploy.yml` (verde obligatorio; staging en push a `main`; producción en tag `v*` con aprobación) | B.3 | parcial (escritos y con YAML válido; no validados con `actionlint` ni ejecutados en GitHub hasta B.4) |
+| OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno), `tests/integration/seed.test.ts` y `.github/workflows/seed.yml` | A.10, B.3 | parcial (ejecutado en GitHub contra staging en B.4, verde; en producción, sin ejecutar hasta B.5) |
+| OPS-001, OPS-002 | `.github/workflows/ci.yml` y `deploy.yml` (verde obligatorio; staging en push a `main`; producción en tag `v*` con aprobación) | B.3 | parcial (ejecutados en GitHub en B.4: CI completo, despliegue a staging con alias y smoke en verde; no validados con `actionlint`; el despliegue de producción y su aprobación manual, sin ejecutar hasta B.5) |
 | OPS-005 | `AGENTS.md` (pasos del espejo manual); la sección de despliegue del README llega en B.7 | B.3 | parcial |
 | FR-094 | `src/infrastructure/health.test.ts` (`mailTarget`: con Resend se comprueba la API de Resend) | B.3 | ✅ |
 | NFR-005 | `src/infrastructure/security-headers.test.ts` (política y cabeceras), `tests/e2e/seguridad.spec.ts` (cabeceras en HTML, API 401 y redirecciones; nonce distinto por respuesta y presente en los scripts; sin violaciones de CSP en todas las pantallas, también con el banner de impersonación). La CSP estricta se verifica con `npm run test:e2e:prod`; en `next dev` hay dos excepciones documentadas en 03.4 §3.2 | A.11 | ✅ |
 | NFR-006 | `tests/integration/auth.test.ts`, `tests/e2e/auth.spec.ts` (sexta solicitud: 429). Único límite de tasa de la spec; sin límites por IP ni por usuario (decisión de JCPVN) | A.3 | ✅ |
-| NFR-012 | `src/infrastructure/mailer.test.ts` (adaptador de Resend con `fetch` simulado: URL, clave, remitente, tiempo límite y errores), `config.test.ts`; la pasarela de Stripe y el almacenamiento S3 se prueban tras su interfaz con una pasarela falsa y con RustFS | A.11 | parcial (Resend, Stripe y R2 reales sin probar: Bloque B) |
+| NFR-012 | `src/infrastructure/mailer.test.ts` (adaptador de Resend con `fetch` simulado: URL, clave, remitente, tiempo límite y errores), `config.test.ts`; la pasarela de Stripe y el almacenamiento S3 se prueban tras su interfaz con una pasarela falsa y con RustFS | A.11 | parcial (Resend y Stripe reales verificados en staging en B.4; R2 solo con el healthcheck, sin probar subida de justificantes ni adjuntos; producción, sin probar) |
 | NFR-013 | regla de ESLint que impide importar Next, Mongo e infraestructura desde `src/domain` (`npm run lint`), `src/domain/*.test.ts` sin E/S | A.1 | ✅ |
 | NFR-014 | `tests/e2e/rendimiento.spec.ts` (50 transferencias y 50 retiradas seguidas por HTTP: p95 de unos 30 ms con límite 500 ms, en desarrollo y en producción local; con una espera añadida de 600 ms el test falla) | A.11 | ✅ en local; no medido con carga concurrente |
 | NFR-015 | `tests/e2e/seguridad.spec.ts` (`axe-core`, reglas WCAG 2.0 y 2.1 A y AA en todas las pantallas, también con el banner; falla si a un campo se le quita la etiqueta) | A.11 | ✅ solo con comprobación automática; sin revisión manual (aceptado por JCPVN) |
