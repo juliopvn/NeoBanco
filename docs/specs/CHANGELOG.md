@@ -2,6 +2,19 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.19 — 2026-12-17 · B.6 Operación sin telemetría · Firmado JCPVN 2026-12-17
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Consecuencias de operar sin OpenObserve | 05-adrs/ADR-007 (v0.3) | Solo logs de runtime de Vercel con retención corta (sin cifra, no verificada), sin trazas distribuidas ni paneles ni búsqueda por `operacionId`, sin alertas, diagnóstico más lento; lo verificado y lo no. |
+| Rollback manual | 05-adrs/ADR-006 (v0.3) | Promover el despliegue anterior; **sin ensayar** porque solo existe un despliegue de producción. |
+| Remisión a los ADR | 03-specs/04-operational-spec.md §3 | Una frase. |
+| Corrección de cobertura | 07-traceability-matrix.md §8 | OPS-004 pasa a parcial (rollback sin ensayar) y NFR-011 aclara que los logs en Vercel no se han inspeccionado. |
+| Incidencias de B.6 | docs/RETROSPECTIVA.md (nueva §8.6) | Qué se documentó y qué sigue sin verificar. |
+
+Sin cambios de código en este paso.
+
 ## v0.18 — 2026-12-17 · B.5 Producción · Firmado JCPVN 2026-12-17
 Cambios quirúrgicos autorizados por JCPVN:
 
