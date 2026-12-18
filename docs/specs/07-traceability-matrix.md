@@ -1,6 +1,6 @@
 # 07 — Matriz de trazabilidad
 
-> **Versión:** 0.19 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.19 (aprobado)
+> **Versión:** 0.20 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.20 (aprobado)
 
 Leyenda: Spec = `03-specs/01` funcional (F), `02` estructural (E), `03` comportamental (C), `04` operativa (O). Estados: ✅ cubierto, ⏳ bloqueado por pendiente.
 
@@ -251,7 +251,7 @@ Solo lo ejecutado y en verde a cierre de A.12. Un requisito aparece como **parci
 | NFR-017 | `tests/integration/seed.test.ts` (escaneo de los ficheros versionados) | A.10 | ✅ |
 | OPS-003 | `scripts/seed.ts` (`seed` y `seed:reset` por entorno), `tests/integration/seed.test.ts` y `.github/workflows/seed.yml` | A.10, B.3 | parcial (ejecutado en GitHub contra staging en B.4, verde; en producción se ejecutó en B.5 desde el tag `v0.1.0`; lanzado desde `main` lo rechaza la protección del Environment `production`; el reset en producción no se ha probado) |
 | OPS-001, OPS-002 | `.github/workflows/ci.yml` y `deploy.yml` (verde obligatorio; staging en push a `main`; producción en tag `v*` con aprobación) | B.3 | parcial (ejecutados en GitHub en B.4: CI completo, despliegue a staging con alias y smoke en verde; no validados con `actionlint`; el despliegue de producción por el tag `v0.1.0` con aprobación manual se ejecutó en B.5 y pasó, con dos aprobaciones: despliegue y smoke) |
-| OPS-005 | `AGENTS.md` (pasos del espejo manual); la sección de despliegue del README llega en B.7 | B.3 | parcial |
+| OPS-005 | `AGENTS.md` (pasos del espejo manual y comprobación con `git ls-remote`, que se aplicaron en B.4 y B.5 con GitLab y GitHub en el mismo commit) y la sección «Despliegue» del `README.md` | B.3, B.7 | ✅ |
 | FR-094 | `src/infrastructure/health.test.ts` (`mailTarget`: con Resend se comprueba la API de Resend) | B.3 | ✅ |
 | NFR-005 | `src/infrastructure/security-headers.test.ts` (política y cabeceras), `tests/e2e/seguridad.spec.ts` (cabeceras en HTML, API 401 y redirecciones; nonce distinto por respuesta y presente en los scripts; sin violaciones de CSP en todas las pantallas, también con el banner de impersonación). La CSP estricta se verifica con `npm run test:e2e:prod`; en `next dev` hay dos excepciones documentadas en 03.4 §3.2 | A.11 | ✅ |
 | NFR-006 | `tests/integration/auth.test.ts`, `tests/e2e/auth.spec.ts` (sexta solicitud: 429). Único límite de tasa de la spec; sin límites por IP ni por usuario (decisión de JCPVN) | A.3 | ✅ |
