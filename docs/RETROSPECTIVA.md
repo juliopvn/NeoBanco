@@ -1,6 +1,6 @@
 # Retrospectiva del Bloque A (A.0 a A.12)
 
-> **Versión:** 0.18 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.18 (aprobado)
+> **Versión:** 0.19 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.19 (aprobado)
 > Escrita por la IA con los datos del repositorio. Lo que no se ha verificado se dice como tal.
 
 ## 1. Qué hay construido
@@ -118,3 +118,9 @@ Otras incidencias: el acceso por SSH a GitHub falló (`Host key verification fai
 - **Verificado por JCPVN a mano (2026-12-17)**, con un usuario demo y el admin: ver la matriz (§8, fila «Producción, a mano»). El Stripe de producción usa el sandbox en **modo prueba**: no se han usado claves reales.
 - **Sigue sin verificarse:** adjuntos de préstamo y su límite de 4 MB en Vercel; aceptar el préstamo y su abono; liquidar el crédito; transferencia a IBAN externo; el banner, la solo lectura y la salida de la impersonación no se comprobaron una a una; `seed:reset` en producción.
 - **Verificado por JCPVN en el panel de Vercel (2026-12-17):** tras el despliegue de producción, `staging-neobanco.jpavon-tech.com` sigue como Preview con la rama `staging` (§8.3). Es una comprobación visual en Domains; no se consultó por terminal qué despliegue sirve.
+
+### 8.6 B.6: operación sin telemetría
+
+- **Documentado, sin código nuevo:** ADR-007 y ADR-006 enumeran las consecuencias de operar sin OpenObserve fuera de local (solo logs de runtime de Vercel, sin trazas ni paneles ni alertas, diagnóstico más lento, rollback manual).
+- **Corrección de la propia matriz:** OPS-004 (rollback) figuraba como cubierto sin que se hubiera ensayado nunca; ahora consta como parcial.
+- **Sin verificar:** el rollback, y que los logs JSON con `operacionId` se vean y estén enmascarados en el panel de Vercel; NFR-011 está probado en local.
