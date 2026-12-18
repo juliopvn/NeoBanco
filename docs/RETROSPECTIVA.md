@@ -1,6 +1,6 @@
 # Retrospectiva del Bloque A (A.0 a A.12)
 
-> **Versión:** 0.13 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.13 (aprobado)
+> **Versión:** 0.17 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.17 (aprobado)
 > Escrita por la IA con los datos del repositorio. Lo que no se ha verificado se dice como tal.
 
 ## 1. Qué hay construido
@@ -74,3 +74,39 @@ Saldo como proyección con invariante; débito inmediato y crédito acumulado; t
 2. Revisar siempre una cifra citada en la documentación con un script (rutas, scripts, endpoints, dependencias).
 3. Separar la base de los e2e de la de desarrollo desde el principio.
 4. Marcar en la spec lo que es diseño y lo que está construido desde la fase A.0.
+
+## 8. Bloque B (B.1 a B.4): staging
+
+Añadida en la v0.17. Las secciones 1 a 7 describen el estado al cerrar A.12 y no se reescriben; esta sección dice qué cambió desde entonces y qué fallos aparecieron al desplegar.
+
+### 8.1 Fallos de B.4 y su causa
+
+Ninguno era un fallo del código de la aplicación: ocurrieron porque lo local y lo desplegado no tenían la misma configuración.
+
+| # | Qué falló | Causa | Arreglo | Cómo se detectó |
+| --- | --- | --- | --- | --- |
+| 1 | `e2e` en GitHub Actions | El job copiaba solo `AUTH_SECRET` a `.env.local`; el servidor de e2e arrancaba sin el resto de variables. En local `.env.local` estaba completo. | `cbf24cd`: el CI parte de `.env.example` y ajusta `AUTH_SECRET` y `OTEL_ENABLED`. | El primer run del CI. |
+| 2 | `deploy staging`, paso del esquema | `DEMO_EMAIL_TEMPLATE` en Vercel Preview no contenía `{n}`. Error de configuración manual. | Corregir la variable en Preview y Production; relanzar solo el job fallido. | La validación de `config.ts` paró el paso **antes de tocar Atlas**. |
+| 3 | `smoke staging` | El secreto `SMOKE_EMAIL` no tenía formato de correo y el endpoint respondió 400 (`z.email()`). Error de configuración manual. | Guardar de nuevo el secreto con un correo válido; relanzar solo el smoke. | El propio smoke, tras pasar el healthcheck y la CSP. |
+| 4 | Dominio de staging tratado como producción | `staging-neobanco.jpavon-tech.com` se añadió con `vercel domains add` y Vercel lo marcó como dominio de Production; según su documentación, un `deploy --prod` podría reasignarlo. | Rama marcador `staging` creada solo en GitHub y dominio asociado a ella por la API de Vercel. El primer intento por API falló porque la rama no existía. | Una captura de pantalla de JCPVN. |
+| 5 | `neobanco.jpavon-tech.com` y `neo-banco-livid.vercel.app` devuelven 500 | Existe un despliegue de Production de 21 horas creado por Vercel al importar el repositorio, anterior a nuestro pipeline. Hipótesis, no comprobada con sus logs: se construyó sin las variables de entorno. | Ninguno todavía: lo sustituirá el primer despliegue de B.5. | Una petición a `/api/health` y `vercel ls` (solo lectura). |
+
+Otras incidencias: el acceso por SSH a GitHub falló (`Host key verification failed`) y se cambió el remoto a HTTPS; un token temporal de Vercel se pegó por error en la conversación (el valor no consta en ningún archivo) y se pidió revocarlo, sin confirmación de que se hiciera. Se descartó un cambio de `.gitignore` por redundante.
+
+### 8.2 Qué se verificó en staging
+
+- **Por el pipeline:** CI completo, esquema en Atlas, build, deploy, alias, healthcheck con Mongo, Resend y R2 alcanzables desde Vercel, `/login` con CSP y solicitud del enlace mágico (202).
+- **Por JCPVN a mano (2026-12-17):** workflow Seeds en verde, login como admin y como usuario demo con el correo real recibido por Resend, y un depósito con Stripe en modo test abonado por el webhook en la URL pública.
+
+### 8.3 Qué sigue sin verificarse
+
+- Subida de justificantes y adjuntos a R2 desde Vercel y el límite de 4 MB.
+- Transferencias, tarjetas, mandatos, tributos y préstamos sobre el despliegue real: probados en local, no recorridos en staging.
+- Que `deploy --prod` respete el dominio de staging (B.5).
+- Stripe con claves de producción y su endpoint de webhook (B.5).
+
+### 8.4 Qué cambia respecto a las secciones anteriores
+
+- §3, «Resend, Cloudflare R2, Atlas y Vercel: nada de esto existe todavía»: ya existen y están verificados en staging según §8.2. No hay nada en producción.
+- §3, «Stripe… un webhook desplegado»: probado en staging con claves de prueba (§8.2); sigue sin probarse en producción.
+- §6, «Fusión a `main`… sin push»: `main` está fusionada y subida a GitLab y a GitHub.
