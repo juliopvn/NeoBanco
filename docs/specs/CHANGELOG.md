@@ -2,6 +2,16 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.21 — 2026-12-17 · B.8 Cierre · Firmado JCPVN 2026-12-17
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Retrospectiva final | docs/RETROSPECTIVA.md | Título sin «del Bloque A»; en §3 y §6 se anotan, sin borrar, las líneas que el Bloque B superó; nueva §9 «Cierre» con cifras contadas, qué funciona, qué no se verificó, errores de la IA en el Bloque B y decisiones humanas. §1, §2, §4, §5 y §7 no se tocan. |
+| Trazabilidad | 07-traceability-matrix.md | Sin cambios: verificada por script (75 FR, 18 NFR, 2 REG y 6 OPS en la matriz, ningún FR sin criterio); el resultado consta en la §9 de la retrospectiva. |
+
+Sin cambios de código en este paso.
+
 ## v0.20 — 2026-12-17 · B.7 README · Firmado JCPVN 2026-12-17
 Cambios quirúrgicos autorizados por JCPVN:
 
