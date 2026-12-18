@@ -1,6 +1,6 @@
 # AGENTS.md — NeoBanco
 
-> **Versión:** 0.16 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-16 · v0.16 (aprobado)
+> **Versión:** 0.17 · **Estado:** Aprobado · **Firma:** JCPVN · 2026-12-17 · v0.17 (aprobado)
 
 Neobanco de formación (usuario/admin) construido dirigiendo a una IA. Specs aprobadas en `docs/specs/` (gate firmado v0.1; cambios firmados en `docs/specs/CHANGELOG.md`). Contexto completo: `PROMPT_NeoBanco.md`.
 
@@ -48,10 +48,12 @@ Tests en verde, specs y trazabilidad actualizadas, resumen honesto y parada para
 ## Entrega (espejo GitLab → GitHub) y CI/CD
 El repositorio de entrega vive en GitLab (`origin`); el CI/CD corre en GitHub Actions (no hay `.gitlab-ci.yml`). Espejo manual:
 1. [PERSONA] Repo vacío en GitHub (mismo nombre, sin README): `juliopvn/NeoBanco`.
-2. Una sola vez: `git remote add github git@github.com:juliopvn/NeoBanco.git`.
+2. Una sola vez: `git remote add github https://github.com/juliopvn/NeoBanco.git` (HTTPS; el usuario escribe sus credenciales, la IA no las maneja).
 3. En cada entrega: `git push origin main --tags` (GitLab) y `git push github main --tags` (GitHub).
 4. Opcional, en un solo comando: `git remote set-url --add --push origin <url-gitlab>` y `git remote set-url --add --push origin <url-github>`.
 5. Comprobar que apuntan al mismo commit: `git ls-remote origin main` y `git ls-remote github main`.
+
+La rama `staging` existe **solo en GitHub** y es un marcador: Vercel exige que la rama de un dominio de Preview exista en el repositorio conectado, y `staging-neobanco.jpavon-tech.com` está asociado a ella. No se construye nada por Git (`deploymentEnabled: false`), no dispara workflows, no se sube a GitLab y no debe borrarse.
 
 Pipeline: `.github/workflows/ci.yml` (PR y reutilizado), `deploy.yml` (push a `main` → staging con alias; tag `v*` → producción con aprobación manual en el Environment `production`; el tag debe estar en `main`) y `seed.yml` (manual por entorno). Secretos de GitHub: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` y `SMOKE_EMAIL`; las variables de la app están solo en Vercel y los jobs las traen con `vercel env pull`. Smoke: `node scripts/smoke.mjs <url>`.
 
