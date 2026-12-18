@@ -2,6 +2,18 @@
 
 > Cada cambio se registra aquí y requiere autorización y firma de JCPVN. La IA propone; el humano confirma.
 
+## v0.17 — 2026-12-17 · B.4 Staging y limpieza de pendientes · Firmado JCPVN 2026-12-17
+Cambios quirúrgicos autorizados por JCPVN:
+
+| Cambio | Archivo | Detalle |
+|---|---|---|
+| Remoto de GitHub por HTTPS y rama `staging` | AGENTS.md (sección «Entrega») | La línea 2 del espejo pasa de SSH a HTTPS; se documenta que `staging` existe solo en GitHub como marcador para Vercel. |
+| Dominio de staging en Vercel | 03-specs/04-operational-spec.md (§2.1) | Asociado a la rama `staging` (Preview); la comprobación de que `deploy --prod` no lo reasigna queda **pendiente de verificar en B.5**. |
+| Fallos de B.4 y estado verificado | docs/RETROSPECTIVA.md (nueva §8) | 5 incidencias con su causa (ninguna del código de la aplicación), qué se verificó en staging (pipeline y pruebas manuales de JCPVN), qué no, y qué notas de §3 y §6 han cambiado. §1 a §7 no se tocan. |
+| Cobertura con lo probado en staging | 07-traceability-matrix.md §8 | FR-001, FR-030, OPS-001/002, OPS-003 y NFR-012: se anotan las pruebas de B.4 (las manuales, atribuidas a JCPVN) y lo que sigue sin probar; ninguna fila pasa a completa sin producción. |
+
+Sin cambios de código en este paso. `.gitignore` queda como estaba (ya ignoraba `.env`, `.env.local` y `.env.*.local`).
+
 ## v0.16 — 2026-12-16 · B.3 Espejo y pipeline CI/CD · Firmado JCPVN 2026-12-16
 Cambios quirúrgicos autorizados por JCPVN:
 
